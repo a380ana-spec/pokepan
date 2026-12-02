@@ -534,7 +534,7 @@ VIEWS.menu=()=>{
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
      ${tile("members","👥","みんなの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
-     ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営","予定・メンバー・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
+     ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
    $$("[data-go]",el).forEach(b=>b.onclick=()=>({notice:openNotices,plan:()=>go("plan"),goals:()=>openGoals(),score:openTargetScore,members:openMembers,split:openTeamSplit,play:openPlay,me:openMyPage,notify:()=>openNotifySettings(),tut:()=>openTutorial(false),admin:openAdmin,trial:()=>{if(S.trial)trialSheet();else confirmDel("お試しモードに切り替えますか？サンプルデータで練習できます（共有データはそのまま残ります）",()=>{lsSet("pp-mode","trial");try{location.hash="trial"}catch(e){}location.reload()},"切り替える")}})[b.dataset.go]())}};
  return v;

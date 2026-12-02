@@ -17,6 +17,7 @@
 | `source/src/ext.js` | 予定タブ（独自カレンダー）・出欠・チーム表・週の目標・目標スコア・メニュー |
 | `source/src/notify.js` | 通知（アプリ内／自分の端末への予約プッシュ／運営端末からの自動送信） |
 | `source/src/trial.js` | お試しモード（Firebase 設定がないとき。サンプルデータ） |
+| `source/src/staff.js` | 運営者パネルの「運営メンバー」タブ、運営の赤い枠（`isStaff`）、`saveAdmins`（settings/admins の emails＝権限、uids＝表示用） |
 | `source/src/split.js` | チーム分け（ホームの「チーム分け」。メンバーを選んでその場で作る。運営は `settings/teamsplit` に公開でき、みんなのホームに表示＋通知） |
 | `source/public/` | sw.js・manifest.json・アイコン。アイコンは元画像 `icon-source.png` から `python3 source/tools/make_icons.py` で作る（角の白を緑で埋めた正方形、Android の丸い切り抜き用、タブ・ブックマーク用の favicon、リンクを送ったときのプレビュー画像 `og-image.png`）。アイコンを変えたら `sw.js` の `VERSION` も上げる |
 | `source/build.py` | 上の src を1つの index.html にまとめて `source/dist/` に出力。`dist/firestore.rules` も生成 |

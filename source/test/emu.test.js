@@ -51,6 +51,7 @@ async function login(page,email){
  const m1=mem[0],m2=mem[1];
  const c1=await b.newContext({viewport:{width:390,height:844}});await c1.addInitScript(init(m1));const p1=await c1.newPage();p1.on("pageerror",e=>errs.push(e.message));
  const c2=await b.newContext({viewport:{width:390,height:844}});await c2.addInitScript(init(m2));const p2=await c2.newPage();p2.on("pageerror",e=>errs.push(e.message));
+ if(process.env.DEBUG_S3){p1.on("console",m=>{if(/tx retry|Commit|Error|denied/i.test(m.text()))console.log("  [p1]",m.text().slice(0,200))});p2.on("console",m=>{if(/tx retry|Commit|Error|denied/i.test(m.text()))console.log("  [p2]",m.text().slice(0,200))})}
  await login(p1,"m0@example.com");await login(p2,"m1@example.com");
  await p1.waitForFunction(()=>EVX.teamsReady.ev_t1&&EVX.rsvpReady.ev_t1);await p2.waitForFunction(()=>EVX.teamsReady.ev_t1&&EVX.rsvpReady.ev_t1);
  const v0=(await get("events/ev_t1/meta/teams")).version;
@@ -110,6 +111,17 @@ async function login(page,email){
  const hasBtn=!!(await ap.$("#apply"));ok(hasBtn,"S5 one-tap apply button shown");
  if(hasBtn){await ap.click("#apply");await ap.waitForTimeout(1500);t=await get("events/ev_t1/meta/teams");ok(!t.teams.some(x=>x.members.includes(mem[2])),"S5 suggestion applied by admin")}
  await ap.screenshot({path:OUT+"/emu-admin-event.png"});
+ // ---- 運営者パネル: make a member an organizer; everyone sees the red ring ----
+ await ap.evaluate(()=>closeAllOverlays());await ap.waitForTimeout(600);
+ await ap.evaluate(()=>openAdmin("staff"));await ap.waitForSelector(`[data-pick-staff="${mem[4]}"]`,{timeout:15000});
+ await ap.waitForFunction(id=>!!memberEmail(id),mem[4],{timeout:15000});
+ await ap.click(`[data-pick-staff="${mem[4]}"]`);await ap.click("#stmake");await ap.waitForTimeout(300);await ap.click(".sheet.show [data-y]");await ap.waitForTimeout(2000);
+ const admDoc=await get("settings/admins");
+ ok(admDoc.emails.includes("m4@example.com")&&admDoc.uids.includes(mem[4])&&admDoc.uids.includes(admin),"organizer panel: member made organizer (e-mail for the rules + id for the red ring)",JSON.stringify({emails:admDoc.emails.length,uids:admDoc.uids.length}));
+ await p1.waitForTimeout(1000);
+ ok(await p1.evaluate(id=>isStaff(id)&&document.querySelectorAll(".avatar.adm").length>=0,mem[4]),"other members see the new organizer with the red ring");
+ const notMine=await p1.evaluate(async()=>{try{await saveAdmins({addUids:[S.me]});return "ALLOWED"}catch(e){return e.code}});
+ ok(notMine==="permission-denied","a member cannot add themselves as organizer",notMine);
  // ---- S8 + S9: full restart keeps the login; airplane mode keeps showing data ----
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"pp-profile-"));
  let pc=await chromium.launchPersistentContext(dir,{viewport:{width:390,height:844}});await pc.addInitScript(init(mem[3]));

@@ -158,7 +158,7 @@ async function relayLateChange(eid,uid,r){
 async function adminUids(){
  const mails=new Set([...FOUNDERS,...(S.adminEmails||[])]);
  if(S.mode==="firebase"&&!S.emailMap){S.emailMap={};await Promise.all(Object.keys(S.profiles).map(async id=>{try{const sn=await S.db.doc("emails/"+id).get();if(sn.exists)S.emailMap[id]=dataOf(sn).email}catch(e){}}))}
- return Object.keys(S.profiles).filter(id=>id!==S.me&&mails.has(String((S.emailMap||{})[id]||"").toLowerCase()));
+ return Object.keys(S.profiles).filter(id=>id!==S.me&&(mails.has(String((S.emailMap||{})[id]||"").toLowerCase())||(S.adminUids||[]).includes(id)));
 }
 /* new members */
 let knownProfiles=null;

@@ -622,6 +622,12 @@ body{font-size:16px;line-height:1.65}
 .notice-bar{border-radius:16px;padding:12px 14px;background:var(--late-t);color:var(--late-d);font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center}
 .ios-note{border-radius:16px;padding:14px;background:var(--blue-t);color:var(--ink);font-size:14.5px;line-height:1.6;margin-top:14px}
 .ios-note b{color:var(--blue)}
+.avatar.adm{outline:3px solid var(--ng);outline-offset:2px}
+.avatar.sm.adm{outline-width:2.5px;outline-offset:1.5px}
+.staffbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:6px;padding:14px 16px;background:var(--ng-t);border:2px solid var(--ng);border-radius:18px}
+.staffbar b{font-size:17px;color:var(--ng-d)}
+.staffic{width:44px;height:44px;border-radius:12px;background:var(--ng);color:#fff;display:grid;place-items:center;flex:none}
+.staffgo{position:sticky;bottom:0;padding:12px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
 .trialchip{height:40px;min-width:48px;padding:0 12px;border-radius:999px;background:var(--or-t);color:var(--orange);font-weight:800;font-size:14px;white-space:nowrap;flex:none}
 .trialchip:active{transform:scale(.95)}
 .trialcard{background:var(--or-t);border-color:color-mix(in srgb,var(--late) 35%,var(--line));margin-top:6px}
@@ -751,7 +757,7 @@ const AV_COLORS=["#7A3E9D","#1E5BC6","#0B6B5A","#9C3D10","#8A2D5C","#3D5A1E","#5
 const avColor=id=>AV_COLORS[hueOf(id)%AV_COLORS.length];
 const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const photoOf=id=>{const u=S.profiles[id]&&S.profiles[id].photo;return typeof u==="string"&&u.length<400000&&PHOTO_RE.test(u)?u:null};
-const avatar=(id,cls="")=>{const ph=photoOf(id);return ph?`<span class="avatar ph ${cls}" style="background-image:url(${ph})" aria-hidden="true"></span>`:`<span class="avatar ${cls}" style="background:${avColor(id)}" aria-hidden="true">${esc(initial(nameOf(id)))}</span>`};
+const avatar=(id,cls="")=>{const ph=photoOf(id);if(isStaff(id))cls+=" adm";return ph?`<span class="avatar ph ${cls}" style="background-image:url(${ph})" aria-hidden="true"></span>`:`<span class="avatar ${cls}" style="background:${avColor(id)}" aria-hidden="true">${esc(initial(nameOf(id)))}</span>`};
 function pickImage(size=192){return new Promise(res=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return res(null);if(f.size>15e6){toast("画像が大きすぎます");return res(null)}
   const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");const m=Math.min(img.width,img.height);
@@ -779,7 +785,7 @@ async function bootCloud(be){
  try{S.canEdit=!!(await be.user.canEdit())}catch(e){S.canEdit=false}
  S.adminEmails=[];S.isAdmin=computeAdmin();
  S.db.doc("settings/admins").onSnapshot(async sn=>{const d=sn.exists?dataOf(sn):null;S.adminEmails=((d&&d.emails)||[]).map(x=>String(x).toLowerCase());
-  if(!d&&S.isAdmin){try{await S.db.doc("settings/admins").set({emails:FOUNDERS,updatedAt:Date.now(),by:S.me})}catch(e){}}
+  if(!d&&S.isAdmin){try{await S.db.doc("settings/admins").set({emails:FOUNDERS,uids:[S.me],updatedAt:Date.now(),by:S.me})}catch(e){}}
   const was=S.isAdmin;S.isAdmin=computeAdmin();if(was!==S.isAdmin&&S.shellMounted){closeAllOverlays();setTimeout(mountShell,450)}changed()},()=>{});
  startData();ensureAllRoom();
 }
@@ -976,7 +982,7 @@ async function bootFirebase(cfg){
   S.adminEmails=[];S.isAdmin=computeAdmin();
   S.db.doc("emails/"+u.uid).set({email:(u.email||"").toLowerCase(),verified:!!u.emailVerified,at:Date.now()}).catch(()=>{});
   S.db.doc("settings/admins").onSnapshot(async sn=>{const d=sn.exists?dataOf(sn):null;S.adminEmails=((d&&d.emails)||[]).map(x=>String(x).toLowerCase());
-   if(!d&&u.emailVerified&&FOUNDERS.includes((u.email||"").toLowerCase())){try{await S.db.doc("settings/admins").set({emails:FOUNDERS,updatedAt:Date.now(),by:u.uid})}catch(e){}}
+   if(!d&&u.emailVerified&&FOUNDERS.includes((u.email||"").toLowerCase())){try{await S.db.doc("settings/admins").set({emails:FOUNDERS,uids:[u.uid],updatedAt:Date.now(),by:u.uid})}catch(e){}}
    const was=S.isAdmin;S.isAdmin=computeAdmin();if(was!==S.isAdmin&&S.shellMounted){closeAllOverlays();setTimeout(mountShell,450)}changed()},()=>{});
   startData();ensureAllRoom();
  });
@@ -1103,6 +1109,7 @@ function startData(){
   const ra=(d&&d.resetAt)||0;if(ra!==S.resetAt){S.resetAt=ra;if(S.rawLogs)S.logs=S.rawLogs.filter(l=>!ra||(l.at||0)>=ra).sort((a,b)=>(b.at||0)-(a.at||0))}S.appReady=true;purgeOld();backfillActivity();changed()},()=>{S.appReady=true}));
  subs.push(db.doc("settings/daily").onSnapshot(s=>{S.daily=s.exists?dataOf(s):null;changed()},()=>{}));
  subs.push(db.doc("settings/team").onSnapshot(s=>{S.team=s.exists?dataOf(s):null;subActivity();changed()},dbErr));
+ subs.push(db.doc("settings/admins").onSnapshot(s=>{const d=s.exists?dataOf(s):null;S.adminUids=(d&&d.uids)||[];S.adminReady=true;ensureStaffUid();changed()},()=>{S.adminReady=true}));
  subs.push(db.doc("settings/teamsplit").onSnapshot(s=>{S.teamsplit=s.exists?dataOf(s):null;splitWatch(S.teamsplit);changed()},()=>{}));
  subs.push(db.collection("games").orderBy("at","desc").limit(200).onSnapshot(s=>{S.games=s.docs.map(d=>({id:d.id,...dataOf(d)}));changed()},dbErr));
  ensureDemoMembership();
@@ -1208,7 +1215,7 @@ function headerHtml(){
  const ph=photoOf(S.me);
  return `<span id="appIcon" class="appicon"></span><h1 id="ttl"></h1><span id="net"></span>${S.trial?`<button class="trialchip" id="trialBtn" aria-label="お試しモードのメニュー">🧪 お試し</button>`:""}
   <button class="hbtn" id="bellBtn" aria-label="お知らせ">${I.bell}<span id="bellB"></span></button>
-  <button class="avatar ${ph?"ph":""}" id="meBtn" aria-label="マイページ" style="width:44px;height:44px;${ph?`background-image:url(${ph})`:`background:${avColor(S.me)}`}">${ph?"":esc(initial(myProfile().name))}</button>`;
+  <button class="avatar ${ph?"ph":""} ${isStaff(S.me)?"adm":""}" id="meBtn" aria-label="マイページ" style="width:44px;height:44px;${ph?`background-image:url(${ph})`:`background:${avColor(S.me)}`}">${ph?"":esc(initial(myProfile().name))}</button>`;
 }
 function refreshHeader(){const h=$(".top");if(!h||!S.shellMounted)return;const t=$("#ttl").textContent;h.innerHTML=headerHtml();$("#ttl").textContent=t;bindHeader();applyAppIcon();updateBadges()}
 function bindHeader(){$("#meBtn").onclick=()=>openMyPage();$("#bellBtn").onclick=()=>openNotices();const t=$("#trialBtn");if(t)t.onclick=()=>trialSheet()}
@@ -1321,7 +1328,7 @@ const BANDS=[ // top -> bottom; index from bottom = stage index
 VIEWS.home=()=>{
  let el,launching=false,reached=false,tk=null;
  const v={mount(root){el=root;
-  root.innerHTML=`<section id="h-trial"></section><section id="h-push"></section><section id="h-quick"></section><section id="h-next"></section><section id="h-myteam"></section><section id="h-goal"></section>
+  root.innerHTML=`<section id="h-staff"></section><section id="h-trial"></section><section id="h-push"></section><section id="h-quick"></section><section id="h-next"></section><section id="h-myteam"></section><section id="h-goal"></section>
    <h3 class="sec-t">ロケット</h3><div class="scene" id="scene"><div class="strip" id="strip"></div>
    <div class="hud"><div class="s" id="hwk">今週 0分</div><div class="a" id="alt">0 m</div><div class="s" id="stg">発射台</div></div>
    <div class="rocketwrap" id="rw">${ROCKET}<div class="flame"></div></div>
@@ -1346,6 +1353,7 @@ VIEWS.home=()=>{
     <div class="mstrip">${ids.map(id=>{const s=presOf(id);return `<button class="mchip" data-m="${id}">${statusAvatar(id)}<b>${esc((nameOf(id).split(/\s+/).pop()||"").slice(0,5))}</b><span class="ms ${s.state==="study"?"on":""}">${s.state==="study"?`${s.mins}分`:s.state==="online"?"オンライン":s.state==="away"?agoTxt(s.p.lastSeen).replace("最終ログイン ",""):"-"}</span></button>`}).join("")}</div></div>`);
    $("#mall").onclick=openMembers;$$("#h-mem [data-m]").forEach(b=>b.onclick=()=>memberSheet(b.dataset.m))}
   if(!ready){setH($("#h-quick"),`<div class="qp">${[0,1,2,3].map(()=>`<div class="sk" style="height:124px;border-radius:20px"></div>`).join("")}</div>`);setH($("#h-hero"),`<div class="hero"><div class="sk skl" style="width:50%"></div><div class="sk" style="height:70px;margin-top:10px"></div></div>`);setH($("#h-goal"),skCard(3));setH($("#h-week"),skCard(2));return}
+  if(setH($("#h-staff"),staffBanner())&&S.isAdmin)$("#hstaff").onclick=()=>openAdmin("staff");
   if(setH($("#h-trial"),trialCard()))bindTrialCard($("#h-trial"));
   if(setH($("#h-quick"),quickPanel()))bindQuick($("#h-quick"));
   {const nx=nextEvent();if(setH($("#h-next"),nx?`<div class="card"><h2>📅 次の活動<span class="sp"></span><button class="btn sm ghost" id="hall">予定へ</button></h2>${evCard(nx)}</div>`:`<div class="card"><h2>📅 次の活動</h2><p class="muted" style="margin:0">予定はまだありません</p>${S.isAdmin?`<button class="btn block" id="hadd" style="margin-top:12px">活動日を追加</button>`:""}</div>`)){bindEvCards($("#h-next"));const ha=$("#hall");if(ha)ha.onclick=()=>go("plan");const hd=$("#hadd");if(hd)hd.onclick=()=>eventForm()}}
@@ -1672,10 +1680,10 @@ function editProfile(){
 }
 
 /* ========== ADMIN ========== */
-function openAdmin(){
- if(!S.isAdmin){toast("管理者のみ利用できます");return}
- let seg="events";
- const ov=openOverlay("運営",`<div class="adtabs" id="as">${[["events","活動予定"],["notices","お知らせ"],["members","メンバー"],["team","チーム目標"],["staff","運営メンバー"],["play","あそび"],["app","アプリ"]].map(([k,l])=>`<button class="ck" data-s="${k}">${l}</button>`).join("")}</div><div id="ab"></div>`);
+function openAdmin(first){
+ if(!S.isAdmin){toast("運営のみ利用できます");return}
+ let seg=typeof first==="string"?first:"staff";
+ const ov=openOverlay("運営者パネル",`<div class="adtabs" id="as">${[["staff","運営メンバー"],["events","活動予定"],["notices","お知らせ"],["members","メンバー"],["team","チーム目標"],["play","あそび"],["app","アプリ"]].map(([k,l])=>`<button class="ck" data-s="${k}">${l}</button>`).join("")}</div><div id="ab"></div>`);
  const o=ov.el;const pos=()=>{const b=$(`#as button[data-s="${seg}"]`,o);$$("#as button",o).forEach(x=>x.classList.toggle("on",x===b));try{b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}};
  $$("#as button",o).forEach(b=>b.onclick=()=>{seg=b.dataset.s;vib(6);draw(true)});
  function draw(anim){requestAnimationFrame(pos);const ab=$("#ab",o);if(anim){ab.classList.remove("enter");void ab.offsetWidth;ab.classList.add("enter")}
@@ -1688,13 +1696,7 @@ function openAdmin(){
   else if(seg==="notices"){const list=S.notices;setH(ab,`<button class="btn block" style="margin-top:14px" id="cn">${I.plus.replace('<svg','<svg width="18" height="18"')}お知らせを作成</button>
     <div class="card" style="padding:4px 14px"><div class="list">${list.map(n=>`<div class="li" style="align-items:flex-start"><div class="grow"><b>${esc(n.title)}</b><div class="small muted">${relTime(n.at)} ・ ${n.to==="all"?"全員":esc(n.to.map(nameOf).join("、"))}</div></div><button class="iconbtn" data-dn="${n.id}" aria-label="削除">${I.trash}</button></div>`).join("")||`<div class="empty">送信したお知らせはありません</div>`}</div></div>`);
    $("#cn",ab).onclick=()=>composeNotice();$$("[data-dn]",ab).forEach(b=>b.onclick=()=>confirmDel("このお知らせを削除しますか？",()=>S.db.doc("notices/"+b.dataset.dn).delete()))}
-  else if(seg==="staff"){const myE=((S.account&&S.account.email)||"").toLowerCase();const list=S.mode!=="demo"?[...new Set([...FOUNDERS,...(S.adminEmails||[])])]:[];
-   setH(ab,S.mode==="demo"?`<div class="card"><p class="small muted" style="margin:0">運営メンバーの管理は、共有モードで使えます。</p></div>`:`<div class="card"><h2>${I.shield}運営メンバー</h2><p class="small muted" style="margin:0 0 6px">${S.mode==="cloud"?"ここにあるメールアドレスのclaude.aiアカウントが運営になります。共有設定で「編集者」以上の人も運営です。":"ここにあるメールアドレスで登録・ログインし、メールの確認を済ませた人が運営になります。"}追加と削除は運営だけができます。</p>
-    <div class="list">${list.map(e=>`<div class="li"><div class="grow" style="word-break:break-all"><b class="small">${esc(e)}</b><div>${FOUNDERS.includes(e)?'<span class="chip g">初期運営</span> ':""}${e===myE?'<span class="chip n">あなた</span>':""}</div></div>${!FOUNDERS.includes(e)?`<button class="iconbtn" data-rm="${esc(e)}" aria-label="運営から外す">${I.trash}</button>`:""}</div>`).join("")}</div>
-    <div class="row" style="margin-top:12px"><input class="in-t grow" id="sae" type="email" inputmode="email" autocapitalize="none" placeholder="追加するメールアドレス"><button class="btn sm" id="sadd" style="height:48px">追加</button></div></div>`);
-   const sa=$("#sadd",ab);if(sa)sa.onclick=async()=>{const e=$("#sae",ab).value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){toast("メールアドレスの形式が正しくありません");vib([10,30,10]);return}if(list.includes(e)){toast("すでに運営です");return}
-    try{await S.db.doc("settings/admins").set({emails:[...new Set([...(S.adminEmails||[]),...FOUNDERS,e])],updatedAt:Date.now(),by:S.me});SND.ok();vib([20,40,20]);toast(`${e} を運営に追加しました`)}catch(x){dbErr(x);toast("追加できませんでした")}};
-   $$("[data-rm]",ab).forEach(b=>b.onclick=()=>confirmDel(`${b.dataset.rm} を運営から外しますか？`,()=>S.db.doc("settings/admins").set({emails:(S.adminEmails||[]).filter(x=>x!==b.dataset.rm),updatedAt:Date.now(),by:S.me}),"外す"))}
+  else if(seg==="staff")staffTab(ab,draw);
   else if(seg==="play"){const d=S.daily&&S.daily.date===today()?S.daily:{};const nw=S.games.filter(g=>g.type==="word"&&g.date===today()).length,nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
    setH(ab,`<div class="card"><h2>🎮 今日のあそびを設定</h2><p class="small muted" style="margin:0 0 4px">空欄のままなら自動で出題されます。設定は今日（${fmtMD(today())}）だけ有効です。</p>
     <div class="two"><label class="field"><span>今日のワード（英語）</span><input class="in-t" id="dw" maxlength="30" value="${esc(d.word||"")}" placeholder="${esc(WORDS[(dayNum()*7+3)%WORDS.length][0])}"></label><label class="field"><span>意味（日本語）</span><input class="in-t" id="dm" maxlength="30" value="${esc(d.meaning||"")}"></label></div>
@@ -1717,8 +1719,8 @@ function openAdmin(){
     ${id!==S.me?`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${S.mode!=="demo"?(()=>{const em=memberEmail(id).toLowerCase(),isA=em&&(FOUNDERS.includes(em)||(S.adminEmails||[]).includes(em));return isA?(FOUNDERS.includes(em)?`<span class="chip g">初期運営</span>`:`<button class="btn sm ghost" data-unadm="${esc(em)}">運営から外す</button>`):`<button class="btn sm ghost" data-adm="${id}">運営にする</button>`})():""}<button class="btn sm ${off?"":"line"}" data-tog="${id}">${off?"再開":"停止"}</button><button class="btn sm danger" data-del="${id}">削除</button></div>`:""}</div>`}).join("")}</div></div>
     ${(()=>{const gone=Object.keys(S.disabled||{}).filter(x=>!S.profiles[x]);return gone.length?`<div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 0">削除したメンバー</h2><div class="list">${gone.map(x=>`<div class="li"><span class="grow small muted">ID ${esc(x.slice(0,10))}…</span><button class="btn sm ghost" data-undel="${x}">復帰を許可</button></div>`).join("")}</div></div>`:""})()}`);
    $$("[data-adm]",ab).forEach(b=>b.onclick=()=>{const id=b.dataset.adm,em=memberEmail(id).toLowerCase();if(!em){toast("この人のメールアドレスを取得できませんでした。「運営メンバー」から直接メールアドレスを追加してください");return}
-    confirmDel(`${nameOf(id)}さん（${em}）を運営にしますか？`,()=>S.db.doc("settings/admins").set({emails:[...new Set([...(S.adminEmails||[]),...FOUNDERS,em])],updatedAt:Date.now(),by:S.me}).then(()=>toast("運営にしました")),"運営にする")});
-   $$("[data-unadm]",ab).forEach(b=>b.onclick=()=>confirmDel(`${b.dataset.unadm} を運営から外しますか？`,()=>S.db.doc("settings/admins").set({emails:(S.adminEmails||[]).filter(x=>x!==b.dataset.unadm),updatedAt:Date.now(),by:S.me}).then(()=>toast("運営から外しました")),"外す"));
+    confirmDel(`${nameOf(id)}さん（${em}）を運営にしますか？`,()=>saveAdmins({addEmails:[em],addUids:[id]}).then(()=>toast("運営にしました")),"運営にする")});
+   $$("[data-unadm]",ab).forEach(b=>b.onclick=()=>confirmDel(`${b.dataset.unadm} を運営から外しますか？`,()=>saveAdmins({removeEmails:[b.dataset.unadm],removeUids:Object.keys(S.profiles).filter(id=>String(memberEmail(id)).toLowerCase()===b.dataset.unadm)}).then(()=>toast("運営から外しました")),"外す"));
    $$("[data-del]",ab).forEach(b=>b.onclick=()=>confirmDel(`${nameOf(b.dataset.del)}さんをメンバーから削除しますか？プロフィールが消え、再登録もできなくなります（あとで復帰を許可できます）`,()=>deleteMember(b.dataset.del).then(()=>toast("メンバーを削除しました")),"削除する"));
    $$("[data-undel]",ab).forEach(b=>b.onclick=()=>{const d={...S.disabled};delete d[b.dataset.undel];S.db.doc("settings/members").set({disabled:d}).then(()=>toast("復帰を許可しました"))});
    $("#csv",ab).onclick=exportCsv;
@@ -3166,7 +3168,7 @@ VIEWS.menu=()=>{
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
      ${tile("members","👥","みんなの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
-     ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営","予定・メンバー・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
+     ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
    $$("[data-go]",el).forEach(b=>b.onclick=()=>({notice:openNotices,plan:()=>go("plan"),goals:()=>openGoals(),score:openTargetScore,members:openMembers,split:openTeamSplit,play:openPlay,me:openMyPage,notify:()=>openNotifySettings(),tut:()=>openTutorial(false),admin:openAdmin,trial:()=>{if(S.trial)trialSheet();else confirmDel("お試しモードに切り替えますか？サンプルデータで練習できます（共有データはそのまま残ります）",()=>{lsSet("pp-mode","trial");try{location.hash="trial"}catch(e){}location.reload()},"切り替える")}})[b.dataset.go]())}};
  return v;
@@ -3373,7 +3375,7 @@ async function relayLateChange(eid,uid,r){
 async function adminUids(){
  const mails=new Set([...FOUNDERS,...(S.adminEmails||[])]);
  if(S.mode==="firebase"&&!S.emailMap){S.emailMap={};await Promise.all(Object.keys(S.profiles).map(async id=>{try{const sn=await S.db.doc("emails/"+id).get();if(sn.exists)S.emailMap[id]=dataOf(sn).email}catch(e){}}))}
- return Object.keys(S.profiles).filter(id=>id!==S.me&&mails.has(String((S.emailMap||{})[id]||"").toLowerCase()));
+ return Object.keys(S.profiles).filter(id=>id!==S.me&&(mails.has(String((S.emailMap||{})[id]||"").toLowerCase())||(S.adminUids||[]).includes(id)));
 }
 /* new members */
 let knownProfiles=null;
@@ -3580,6 +3582,77 @@ function openTeamSplit(){
  const sig=()=>[(S.teamsplit||{}).at||0,Object.keys(S.profiles).length,Object.keys(S.disabled).length,S.isAdmin,upcomingEvents().filter(e=>teamsOf(e.id).length).length].join("|");let last=sig();
  const live=()=>{const s2=sig();if(s2===last)return;last=s2;if(box.contains(document.activeElement)&&document.activeElement.matches("input,select"))return;const y=box.parentElement.scrollTop;draw();box.parentElement.scrollTop=y};
  listeners.add(live);ov.cleanup.push(()=>listeners.delete(live));
+}
+
+/* ========== 運営者 (organizers): who they are, the red ring, and the "運営メンバー" picker ==========
+   Organizer rights are granted by e-mail (settings/admins.emails, checked by the Firestore rules).
+   Other members cannot read e-mail addresses, so the same doc also keeps the organizers' account ids
+   (settings/admins.uids) — that is what draws the red ring around an organizer's icon for everybody. */
+function isStaff(id){
+ if(!id)return false;
+ if((S.adminUids||[]).includes(id))return true;
+ if(id===S.me)return !!S.isAdmin;
+ const em=String((S.emailMap||{})[id]||"").toLowerCase();
+ return !!em&&(FOUNDERS.includes(em)||(S.adminEmails||[]).includes(em));
+}
+const isFounderId=id=>{const em=String(memberEmail(id)||(id===S.me&&S.account&&S.account.email)||"").toLowerCase();return !!em&&FOUNDERS.includes(em)};
+async function saveAdmins({addEmails=[],removeEmails=[],addUids=[],removeUids=[]}={}){
+ const ref=S.db.doc("settings/admins");const sn=await ref.get();const d=sn.exists?dataOf(sn)||{}:{};
+ const low=x=>String(x||"").trim().toLowerCase();const rmE=removeEmails.map(low);
+ const emails=[...new Set([...(d.emails||[]),...(S.mode==="demo"?[]:FOUNDERS),...addEmails].map(low).filter(Boolean))].filter(e=>!rmE.includes(e)||FOUNDERS.includes(e));
+ const uids=[...new Set([...(d.uids||[]),...addUids])].filter(u=>!removeUids.includes(u));
+ await ref.set({emails,uids,updatedAt:Date.now(),by:S.me});
+}
+/* an organizer's own device makes sure their id is listed (founders included); in trial mode the switch works both ways */
+let staffSync=false;
+function ensureStaffUid(){
+ if(staffSync||!S.me||!S.db||!S.adminReady)return;const listed=(S.adminUids||[]).includes(S.me);
+ const want=S.isAdmin&&!listed?{addUids:[S.me]}:!S.isAdmin&&listed&&S.mode==="demo"?{removeUids:[S.me]}:null;
+ if(!want)return;staffSync=true;saveAdmins(want).catch(()=>{}).finally(()=>setTimeout(()=>{staffSync=false},3000));
+}
+async function loadEmailMap(){
+ const ids=Object.keys(S.profiles);
+ if(S.mode==="firebase"){S.emailMap=S.emailMap||{};await Promise.all(ids.filter(id=>!S.emailMap[id]).map(async id=>{try{const sn=await S.db.doc("emails/"+id).get();if(sn.exists)S.emailMap[id]=dataOf(sn).email}catch(e){}}))}
+ else if(S.mode==="cloud"){S.emailMap=S.emailMap||{};try{const pr=await S.cuser.profiles(ids);Object.keys(pr).forEach(id=>{if(pr[id]&&pr[id].email)S.emailMap[id]=pr[id].email})}catch(e){}}
+}
+function staffBanner(){
+ if(!S.isAdmin)return "";const n=activeIds().filter(isStaff).length;
+ return `<button class="card li staffbar" id="hstaff"><span class="staffic">${I.shield.replace('width="16" height="16"','width="24" height="24"')}</span><div class="grow" style="min-width:0"><b>運営者パネル</b><div class="small muted">運営メンバーの追加 ・ 活動日 ・ お知らせ ・ メンバー管理（運営 ${n}人）</div></div>${I.right.replace('<svg','<svg width="22" height="22"')}</button>`;
+}
+/* the "運営メンバー" tab of the organizer panel */
+function staffTab(ab,redraw){
+ const st=DRAFT.staff||(DRAFT.staff={sel:[],q:""});
+ if((S.mode==="firebase"||S.mode==="cloud")&&!S.emailMapLoaded){S.emailMapLoaded=true;loadEmailMap().then(()=>redraw(false))}
+ const ids=activeIds().sort((a,b)=>(isStaff(b)?1:0)-(isStaff(a)?1:0)||nameOf(a).localeCompare(nameOf(b),"ja"));
+ const q=st.q.trim(),shown=ids.filter(u=>!q||nameOf(u).includes(q)||String(memberEmail(u)).toLowerCase().includes(q.toLowerCase()));
+ const staffN=ids.filter(isStaff).length;st.sel=st.sel.filter(u=>ids.includes(u)&&!isStaff(u));
+ const row=u=>{const s=isStaff(u),em=memberEmail(u),fd=isFounderId(u);
+  return `<label class="li" style="min-height:60px;${s?"":"cursor:pointer"}">${avatar(u)}<div class="grow" style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap"><b>${esc(nameOf(u))}</b>${u===S.me?'<span class="chip n">あなた</span>':""}${s?`<span class="chip r">${fd?"初期運営":"運営"}</span>`:""}</div><div class="small muted" style="word-break:break-all">${em?esc(em):S.mode==="demo"?"お試しモード":"メールアドレス確認中…"}</div></div>
+   ${s?(fd||u===S.me?"":`<button type="button" class="btn sm ghost" data-unstaff="${u}">外す</button>`):`<input type="checkbox" data-pick-staff="${u}" ${st.sel.includes(u)?"checked":""} style="width:26px;height:26px;accent-color:var(--ng);flex:none" aria-label="${esc(nameOf(u))}を選ぶ">`}</label>`};
+ setH(ab,`<div class="card"><h2>${I.shield}運営メンバー<span class="sp"></span><span class="chip r">${staffN}人</span></h2>
+   <p class="small muted" style="margin:0">運営にしたいメンバーにチェックを入れて、下のボタンを押してください。運営のアイコンは<b style="color:var(--ng-d)">赤い枠</b>で表示されます。</p>
+   ${S.mode==="firebase"?`<p class="small muted" style="margin:6px 0 0">運営になった人は、登録したメールアドレスの確認（確認メールのリンクを開く）が済むと、運営の操作ができるようになります。</p>`:""}
+   <input class="in-t" id="stq" placeholder="名前・メールアドレスで探す" value="${esc(st.q)}" style="margin-top:12px" autocomplete="off">
+   <div class="list" id="stlist" style="margin-top:6px">${shown.map(row).join("")||`<div class="empty">見つかりません</div>`}</div></div>
+  <div class="staffgo"><button class="btn block big" id="stmake" style="background:var(--ng)" ${st.sel.length?"":"disabled"}>${st.sel.length?`選んだ${st.sel.length}人を運営にする`:"運営にする人を選んでください"}</button></div>
+  ${S.mode==="demo"?"":`<details class="card"><summary style="font-weight:800;min-height:32px;cursor:pointer">メールアドレスで直接追加する</summary><p class="small muted">まだ登録していない人も、先にメールアドレスを入れておけます。</p><div class="row"><input class="in-t grow" id="sae" type="email" inputmode="email" autocapitalize="none" placeholder="追加するメールアドレス"><button class="btn sm" id="sadd" style="height:52px">追加</button></div></details>`}`);
+ const refresh=()=>redraw(false);
+ $("#stq",ab).oninput=e=>{st.q=e.target.value;const y=ab.parentElement.scrollTop;ab.__h=null;redraw(false);const i=$("#stq",ab);i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(x){}ab.parentElement.scrollTop=y};
+ $$("[data-pick-staff]",ab).forEach(c=>c.onchange=()=>{const u=c.dataset.pickStaff;st.sel=c.checked?[...new Set([...st.sel,u])]:st.sel.filter(x=>x!==u);vib(6);const b=$("#stmake",ab);b.disabled=!st.sel.length;b.textContent=st.sel.length?`選んだ${st.sel.length}人を運営にする`:"運営にする人を選んでください"});
+ $("#stmake",ab).onclick=()=>{
+  const pick=st.sel.slice();if(!pick.length)return;
+  const noMail=S.mode==="demo"?[]:pick.filter(u=>!memberEmail(u));
+  if(noMail.length){toast(`${noMail.map(nameOf).join("、")}さんのメールアドレスを読み込めていません。少し待ってからもう一度押してください`);loadEmailMap().then(refresh);return}
+  confirmDel(`${pick.map(u=>nameOf(u)+"さん").join("、")}を運営にしますか？`,async()=>{
+   await saveAdmins({addEmails:pick.map(memberEmail).filter(Boolean),addUids:pick});st.sel=[];SND.success();vib([20,40,20]);
+   toast(`${pick.length}人を運営にしました`);
+   const tt=`あなたが運営メンバーになりました`,bd=S.mode==="firebase"?"確認メールのリンクを開いてメールアドレスの確認を済ませると、運営の操作ができます":"メニューの「運営者パネル」から操作できます";
+   S.db.collection("notices").add({title:tt,body:bd,to:pick,by:S.me,at:Date.now(),kind:"notice"}).catch(()=>{});setTimeout(()=>broadcastPush("notice",tt,bd,pick,"./#notice",true),600);
+  },"運営にする")};
+ $$("[data-unstaff]",ab).forEach(b=>b.onclick=()=>{const u=b.dataset.unstaff;confirmDel(`${nameOf(u)}さんを運営から外しますか？`,async()=>{await saveAdmins({removeEmails:[memberEmail(u)].filter(Boolean),removeUids:[u]});toast("運営から外しました")},"外す")});
+ const sa=$("#sadd",ab);if(sa)sa.onclick=async()=>{const e=$("#sae",ab).value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){toast("メールアドレスの形式が正しくありません");vib([10,30,10]);return}
+  const owner=Object.keys(S.profiles).find(id=>String(memberEmail(id)).toLowerCase()===e);
+  try{await saveAdmins({addEmails:[e],addUids:owner?[owner]:[]});SND.ok();toast(`${e} を運営に追加しました`)}catch(x){dbErr(x);toast("追加できませんでした")}};
 }
 
 /* ========== start ========== */

@@ -29,7 +29,7 @@ for i in $(seq 1 90); do grep -q "All emulators ready" "$OUT/emulator.log" 2>/de
 grep -q "All emulators ready" "$OUT/emulator.log" || echo "WARNING: emulator did not start (emu.* and github-pages tests will fail)"
 
 total=0; failed=0
-for t in teams.test.js trial.test.js split.test.js cloud.test.js ui.test.js notify.test.js emu.test.js emu.notify.test.js github-pages.test.js; do
+for t in teams.test.js trial.test.js split.test.js staff.test.js cloud.test.js ui.test.js notify.test.js emu.test.js emu.notify.test.js github-pages.test.js; do
   timeout 400 node "test/$t" > "$OUT/$t.txt" 2>&1
   p=$(grep -c '^PASS' "$OUT/$t.txt"); f=$(grep -c '^FAIL' "$OUT/$t.txt")
   if [ "$f" -gt 0 ] || [ "$p" -eq 0 ]; then failed=$((failed+1)); echo "NG  $t: $p pass / $f fail"; grep '^FAIL' "$OUT/$t.txt"; tail -3 "$OUT/$t.txt"
