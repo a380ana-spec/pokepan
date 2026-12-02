@@ -2,8 +2,8 @@
    Opening the file (or the link) with no Firebase settings starts the app straight away, filled with
    sample members, activities, RSVPs, goals, chat and notices. Everything works and is kept only on
    this device. Once EMBED_CFG is filled in (the circle's real setup), trial mode never appears. */
-const TRIAL_KEY="pp-trial-db-v1",TRIAL_ME="trial_me";
-const TRIAL_PEOPLE=[["田中 あや","3年","TOEIC","720"],["鈴木 けん","2年","TOEIC","610"],["高橋 しょう","1年","英検","2級"],["伊藤 まい","4年","TOEIC","860"],["渡辺 りく","1年","TOEIC","480"],["山本 なな","2年","IELTS","6.0"],["中村 ゆう","3年","TOEIC","780"],["小林 さき","1年","英検","準2級"],["加藤 たく","2年","TOEIC","540"],["吉田 みお","3年","TOEFL","72"],["山田 そら","1年","TOEIC","420"]];
+const TRIAL_KEY="pp-trial-db-v2",TRIAL_ME="trial_me";
+const TRIAL_PEOPLE=[["田中 あや","3年","TOEIC","720"],["鈴木 けん","2年","TOEIC","610"],["高橋 しょう","1年","EIKEN","2級"],["伊藤 まい","4年","TOEIC","860"],["渡辺 りく","1年","TOEIC","480"],["山本 なな","2年","IELTS","6.0"],["中村 ゆう","3年","TOEIC","780"],["小林 さき","1年","EIKEN","準2級"],["加藤 たく","2年","TOEIC","540"],["吉田 みお","3年","TOEFL","72"],["山田 そら","1年","TOEIC","420"]];
 const TRIAL_UNIS=["東京外国語大学","早稲田大学","明治大学","上智大学","法政大学"];
 async function seedTrial(db){
  const now=Date.now(),td=today(),ws=weekStartYmd(),put=(p,d)=>db.doc(p).set(d);

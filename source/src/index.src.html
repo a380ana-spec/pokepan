@@ -683,7 +683,7 @@ function interp(pts,x){if(x<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length
 function levelOf(sc){if(!sc||!sc.exam||sc.value===""||sc.value==null)return null;const e=EXAMS[sc.exam];if(!e)return null;if(e.map)return e.map[sc.value]??null;const v=Number(sc.value);if(isNaN(v))return null;return interp(e.pts,v)}
 const CEFR_L=["Pre-A1","A1","A2","B1","B2","C1","C2"];
 const cefrOf=l=>l==null?"-":CEFR_L[Math.max(0,Math.min(6,Math.floor(l+1e-6)))];
-const scoreTxt=sc=>sc&&sc.exam?`${EXAMS[sc.exam].label} ${sc.value}`:"未設定";
+const scoreTxt=sc=>sc&&sc.exam&&EXAMS[sc.exam]?`${EXAMS[sc.exam].label} ${sc.value}`:"未設定";
 
 /* ========== rocket stages ========== */
 const STAGES=[{f:0,name:"発射台",alt:0},{f:0,name:"上空",alt:1000},{f:.15,name:"雲の上",alt:10000},{f:.35,name:"成層圏",alt:50000},{f:.6,name:"宇宙ステーション",alt:400000},{f:1,name:"月",alt:384400000,goal:true},{f:1.5,name:"火星",alt:7.8e10},{f:2,name:"木星",alt:6.3e11},{f:3,name:"太陽系の外",alt:1.8e13}];
@@ -1084,6 +1084,7 @@ function startData(){
   const ra=(d&&d.resetAt)||0;if(ra!==S.resetAt){S.resetAt=ra;if(S.rawLogs)S.logs=S.rawLogs.filter(l=>!ra||(l.at||0)>=ra).sort((a,b)=>(b.at||0)-(a.at||0))}S.appReady=true;purgeOld();backfillActivity();changed()},()=>{S.appReady=true}));
  subs.push(db.doc("settings/daily").onSnapshot(s=>{S.daily=s.exists?dataOf(s):null;changed()},()=>{}));
  subs.push(db.doc("settings/team").onSnapshot(s=>{S.team=s.exists?dataOf(s):null;subActivity();changed()},dbErr));
+ subs.push(db.doc("settings/teamsplit").onSnapshot(s=>{S.teamsplit=s.exists?dataOf(s):null;splitWatch(S.teamsplit);changed()},()=>{}));
  subs.push(db.collection("games").orderBy("at","desc").limit(200).onSnapshot(s=>{S.games=s.docs.map(d=>({id:d.id,...dataOf(d)}));changed()},dbErr));
  ensureDemoMembership();
  waitReady("profilesReady").then(()=>{route()});
@@ -1329,7 +1330,8 @@ VIEWS.home=()=>{
   if(setH($("#h-trial"),trialCard()))bindTrialCard($("#h-trial"));
   if(setH($("#h-quick"),quickPanel()))bindQuick($("#h-quick"));
   {const nx=nextEvent();if(setH($("#h-next"),nx?`<div class="card"><h2>📅 次の活動<span class="sp"></span><button class="btn sm ghost" id="hall">予定へ</button></h2>${evCard(nx)}</div>`:`<div class="card"><h2>📅 次の活動</h2><p class="muted" style="margin:0">予定はまだありません</p>${S.isAdmin?`<button class="btn block" id="hadd" style="margin-top:12px">活動日を追加</button>`:""}</div>`)){bindEvCards($("#h-next"));const ha=$("#hall");if(ha)ha.onclick=()=>go("plan");const hd=$("#hadd");if(hd)hd.onclick=()=>eventForm()}}
-  {const e=upcomingEvents().find(x=>myTeam(x.id));if(setH($("#h-myteam"),e?`<div style="margin-top:14px;cursor:pointer" data-ev="${e.id}" role="button" tabindex="0">${myTeamCard(e.id)}</div>`:"")&&e)bindEvCards($("#h-myteam"))}
+  {const sc=mySplitCard(),e=upcomingEvents().find(x=>myTeam(x.id));   // a published チーム分け comes first, then the activity's team
+   if(setH($("#h-myteam"),sc?`<div style="margin-top:14px">${sc}</div>`:e?`<div style="margin-top:14px;cursor:pointer" data-ev="${e.id}" role="button" tabindex="0">${myTeamCard(e.id)}</div>`:"")){if(sc)$("#h-myteam [data-split]").onclick=openTeamSplit;else if(e)bindEvCards($("#h-myteam"))}}
   if(setH($("#h-goal"),weekGoalCard())){$("#hwg").onclick=()=>openGoals();$$("[data-htp]",$("#h-goal")).forEach(b=>b.onclick=()=>bumpTask(weekStartYmd(),+b.dataset.htp,1))}
   setH($("#h-hero"),heroCard());const hg=$("#hgo");if(hg)hg.onclick=()=>go("record");
   setH($("#h-badge"),badgeCard());$$("#h-badge [data-b]").forEach(b=>b.onclick=()=>{const x=BADGES.find(y=>y[0]===b.dataset.b);const on=b.classList.contains("on");vib(10);openSheet(`<div style="text-align:center"><div style="font-size:60px;${on?"":"filter:grayscale(1);opacity:.4"}">${x[1]}</div><h3>${esc(x[2])}</h3><p class="muted">${esc(x[3])}</p><span class="chip ${on?"g":"n"}">${on?"獲得済み":"未獲得"}</span></div>`)});
@@ -2415,7 +2417,7 @@ async function deleteMember(id){const d={...S.disabled,[id]:true};await S.db.doc
 const TUT=[
  {art:"🚀",bg:"var(--g-tt)",title:"Poke Pan へようこそ",body:["英会話サークルのみんなで、学習・出欠・チームをまとめて管理するアプリです","ここから1分で使い方を紹介します"]},
  {art:"📅",bg:"var(--blue-t)",title:"予定と出欠はワンタップ",body:["「予定」タブのカレンダーに、サークルの活動日が表示されます","「出席」「遅刻」「欠席」をタップするだけで回答できます","締め切りまでに回答がないと欠席扱いになります（締め切り前と、欠席扱いになったときに通知でお知らせします）","遅刻のときは到着予定の時刻も選べます。回答はいつでも変更できます"]},
- {art:"👥",bg:"var(--g-tt)",title:"チームは自動で決まる",body:["締め切りを過ぎると、出席・遅刻の人でレベルが均等になるようにチームが作られます","当日の欠席や遅刻があっても、動く人が最小になるように自動で再調整されます","チームが変わったら、通知でお知らせします"]},
+ {art:"👥",bg:"var(--g-tt)",title:"チームは自動で決まる",body:["締め切りを過ぎると、出席・遅刻の人でレベルが均等になるようにチームが作られます","当日の欠席や遅刻があっても、動く人が最小になるように自動で再調整されます","ホームの「チーム分け」から、メンバーを選んでその場でチームを作ることもできます"]},
  {art:"🎯",bg:"var(--or-t)",title:"今週の目標と目標スコア",body:["週の合計時間・カテゴリ別の時間・「単語100個」のようなタスクを設定できます","記録した学習は、カテゴリに合う目標に自動で反映されます","目標スコアと受験日を入れると、1週間に必要な学習時間の目安が出ます"]},
  {art:"⏱️",bg:"var(--blue-t)",title:"学習を記録する",body:["「記録」タブで、手入力・ストップウォッチ・タイマーから選べます","カテゴリと一言コメントも残せます"]},
  {art:"🔥",bg:"var(--or-t)",title:"ロケット・レベル・バッジ",body:["ホームの「発射」で、今月の学習時間に応じた高さまで飛びます","記録するほどレベルが上がり、続けると🔥連続日数がのびます"]},
@@ -2446,6 +2448,7 @@ async function purgeOld(){if(purged||!S.appReady||!S.logsReady||!S.resetAt)retur
 /*@@EXT@@*/
 /*@@NOTIFY@@*/
 /*@@TRIAL@@*/
+/*@@SPLIT@@*/
 /* ========== start ========== */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleUnread()});
 boot();

@@ -8,7 +8,7 @@ import os, shutil, json, re, subprocess
 root = os.path.dirname(os.path.abspath(__file__))
 src = lambda *p: os.path.join(root, *p)
 s = open(src('src/index.src.html'), encoding='utf-8').read()
-for mark, f in (('/*@@TEAMS@@*/', 'teams.js'), ('/*@@EXT@@*/', 'ext.js'), ('/*@@NOTIFY@@*/', 'notify.js'), ('/*@@TRIAL@@*/', 'trial.js')):
+for mark, f in (('/*@@TEAMS@@*/', 'teams.js'), ('/*@@EXT@@*/', 'ext.js'), ('/*@@NOTIFY@@*/', 'notify.js'), ('/*@@TRIAL@@*/', 'trial.js'), ('/*@@SPLIT@@*/', 'split.js')):
     assert s.count(mark) == 1, mark
     s = s.replace(mark, open(src('src', f), encoding='utf-8').read())
 # Optional: inject settings at build time (GitHub Actions sets these from repository variables)

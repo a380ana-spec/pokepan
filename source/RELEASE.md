@@ -1,4 +1,4 @@
-# Poke Pan リリース版 v1.4（旧：ピタパン）
+# Poke Pan リリース版 v1.5（旧：ピタパン）
 
 英会話サークル向けの学習・出欠・チーム管理アプリのリリース版です。
 単体HTML（`dist/public/index.html`）＋ PWA一式（manifest・アイコン・Service Worker）＋ Firestore ルールで構成しています。
@@ -26,6 +26,15 @@
   - 「お試し」→「共有モードで使う」に切り替えると、本当のデータを claude.ai に保存して使えます（あなたが運営）。ただし個人プランでは、ほかの人がデータを書き込めるのは「編集者」として招待した人だけで、その人もアプリでは運営扱いになります。サークル全員で使うには、下の「4. GitHub Pages で公開する手順」の版（Firebase）を使ってください。
   - 共有モードでは、プッシュ通知（アプリを閉じているときの通知）は使えません。保存できる件数は全体で約2万5千件までです。
 - `EMBED_CFG` に Firebase の設定を入れた本番用のファイルでは、お試しモードは表示されません。
+
+## 0.6 チーム分け（v1.5）
+
+- ホームの「次のチーム」を「**チーム分け**」に変更。押すとカレンダーではなく、チーム分けの画面が開く（以前は活動予定がないとカレンダーに移動していた）。
+- **メンバーを選んでその場でチームを作れる**：全員・活動の出席者・前回と同じ人・名前で検索して選択 → 1チームの人数かチーム数を決める → レベル均等／ランダム／前回と同じ組み合わせを避ける → 「チームを作る」。結果はメンバーをタップして別のチームに移せる。「組み直す」で別の組み合わせ。
+- **運営は「みんなに公開」できる**：選ばれた人のホームに「チーム分け：あなたは Bチーム」が3日間表示され、通知が届く（運営キーがあればプッシュ通知も）。公開の取り消しも可。メンバーは自分の画面で試せるが、公開はできない（ルールで `settings` は運営のみ書き込み可。ルールの変更は不要）。
+- 活動ごとの自動のチーム（出欠から作られるもの）はこれまでどおり。チーム分けの画面から「活動のチームを見る」で開ける。
+- メニューにも「チーム分け」を追加。
+- 修正：お試しモードのサンプルの試験名が正しくなく（「英検」→ 正しくは EIKEN）、スコアを表示する画面が止まることがあった。試験名が不明でも止まらないようにし、サンプルを作り直した。
 
 ## 1. 設計
 
@@ -288,7 +297,7 @@ GitHub Pages はファイルを配るだけの仕組みなので、ログイン�
 ## 7. 完了前の確認結果
 
 テスト環境：Chromium（Playwright）＋ Firebase Emulator（Auth・Firestore、本番と同じルール）＋ チーム分けの単体テスト。
-実行コマンド：`node test/teams.test.js` / `node test/ui.test.js` / `node test/notify.test.js` / `node test/emu.test.js` / `node test/emu.notify.test.js`（エミュレーターと `dist/public` を配信した状態で）。`node test/github-pages.test.js`（GitHub Pages 形式）/ `node test/trial.test.js`（ファイルを直接開く）/ `node test/cloud.test.js`（claude.ai 版）。合計 146 項目すべて合格。まとめて実行するには `bash source/test/run_all.sh`
+実行コマンド：`node test/teams.test.js` / `node test/ui.test.js` / `node test/notify.test.js` / `node test/emu.test.js` / `node test/emu.notify.test.js`（エミュレーターと `dist/public` を配信した状態で）。`node test/github-pages.test.js`（GitHub Pages 形式）/ `node test/trial.test.js`（ファイルを直接開く）/ `node test/cloud.test.js`（claude.ai 版）。合計 161 項目すべて合格。まとめて実行するには `bash source/test/run_all.sh`
 
 | # | シナリオ | 結果 | 実測 |
 |---|---|---|---|

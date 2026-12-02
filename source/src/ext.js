@@ -532,11 +532,11 @@ VIEWS.menu=()=>{
    setH(el,`<div class="row" style="gap:14px;margin:8px 2px 4px">${avatar(S.me,"lg")}<div class="grow"><b style="font-size:19px">${esc(p?p.name:"")}</b><div class="small muted">${esc(p?[p.university,p.grade].filter(Boolean).join(" "):"")}</div></div></div>
     <div class="mtiles">${tile("notice","📣","お知らせ",nu?`未読 ${nu}件`:"すべて既読",nu)}${tile("plan","📅","予定・出欠",un?`未回答 ${un}件`:"回答済み",un)}
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
-     ${tile("members","👥","みんなの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("play","🎮","あそぶ","ワード・ゲーム")}
+     ${tile("members","👥","みんなの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
      ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営","予定・メンバー・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
-   $$("[data-go]",el).forEach(b=>b.onclick=()=>({notice:openNotices,plan:()=>go("plan"),goals:()=>openGoals(),score:openTargetScore,members:openMembers,play:openPlay,me:openMyPage,notify:()=>openNotifySettings(),tut:()=>openTutorial(false),admin:openAdmin,trial:()=>{if(S.trial)trialSheet();else confirmDel("お試しモードに切り替えますか？サンプルデータで練習できます（共有データはそのまま残ります）",()=>{lsSet("pp-mode","trial");try{location.hash="trial"}catch(e){}location.reload()},"切り替える")}})[b.dataset.go]())}};
+   $$("[data-go]",el).forEach(b=>b.onclick=()=>({notice:openNotices,plan:()=>go("plan"),goals:()=>openGoals(),score:openTargetScore,members:openMembers,split:openTeamSplit,play:openPlay,me:openMyPage,notify:()=>openNotifySettings(),tut:()=>openTutorial(false),admin:openAdmin,trial:()=>{if(S.trial)trialSheet();else confirmDel("お試しモードに切り替えますか？サンプルデータで練習できます（共有データはそのまま残ります）",()=>{lsSet("pp-mode","trial");try{location.hash="trial"}catch(e){}location.reload()},"切り替える")}})[b.dataset.go]())}};
  return v;
 };
 function openNotices(){
@@ -557,20 +557,20 @@ function openNotices(){
 /* ========== home cards ========== */
 function quickPanel(){
  const nx=nextEvent(),un=unansweredEvents(),td=sumMin(S.logs.filter(l=>l.date===today())),wp=weekProgress();
- const tEv=upcomingEvents().find(e=>e.date===today()&&myTeam(e.id))||upcomingEvents().find(e=>myTeam(e.id));const mt=tEv&&myTeam(tEv.id);
+ const tEv=upcomingEvents().find(e=>e.date===today()&&myTeam(e.id))||upcomingEvents().find(e=>myTeam(e.id));const mt=mySplitTeam()||(tEv&&myTeam(tEv.id));
  const r=nx&&myRsvp(nx.id);
  const rs=!nx?["予定なし",""]:un.length?["未回答","attn"]:r?[RSVP_L[r.status],r.status==="going"?"good":r.status==="late"?"attn":""]:absentByDefault(nx)?["欠席扱い","attn"]:["—",""];
  return `<div class="qp">
   <button class="qt ${rs[1]}" data-q="rsvp"><span class="qi">📅</span><div><b>出欠を回答</b><div class="qs sm">${rs[0]}</div></div>${un.length?`<span class="badge">${un.length}</span>`:""}</button>
   <button class="qt ${td?"good":""}" data-q="rec"><span class="qi">⏱️</span><div><b>学習を記録</b><div class="qs">今日 ${fmtMin(td)}</div></div></button>
-  <button class="qt ${mt?"good":""}" data-q="team"><span class="qi">👥</span><div><b>${tEv&&tEv.date===today()?"今日のチーム":"次のチーム"}</b><div class="qs ${mt?"":"sm"}">${mt?teamName(mt.id):nx?"未発表":"なし"}</div></div></button>
+  <button class="qt ${mt?"good":""}" data-q="team"><span class="qi">👥</span><div><b>チーム分け</b><div class="qs ${mt?"":"sm"}">${mt?teamName(mt.id):S.isAdmin?"作る":"まだ"}</div></div></button>
   <button class="qt ${wp.pct>=100?"good":""}" data-q="goal"><span class="qi">🎯</span><div><b>今週の目標</b><div class="qs ${wp.items.length?"":"sm"}">${wp.items.length?wp.pct+"%":"未設定"}</div></div></button></div>`;
 }
 function bindQuick(root){
  $$("[data-q]",root).forEach(b=>b.onclick=()=>{const q=b.dataset.q;
   if(q==="rsvp"){const u=unansweredEvents()[0]||nextEvent();if(u)openEvent(u.id);else go("plan")}
   else if(q==="rec")go("record");
-  else if(q==="team"){const e=upcomingEvents().find(x=>myTeam(x.id))||nextEvent();if(e)openEvent(e.id);else go("plan")}
+  else if(q==="team")openTeamSplit();
   else openGoals()});
 }
 function weekGoalCard(){
