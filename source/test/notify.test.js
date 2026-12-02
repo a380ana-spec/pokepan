@@ -78,7 +78,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  await p.evaluate(()=>{PUSH.prefs.exam=true});
  // ---- organizer flows ----
  await p.evaluate(()=>{__P.length=0;eventForm(S.events.find(e=>e.id==="evR24"))});await p.waitForTimeout(500);
- const chk0=await p.isChecked("#enot");await p.fill("#ep","4号館 301");await p.waitForTimeout(200);const chk1=await p.isChecked("#enot");const lab=await p.textContent("#enotl");
+ const chk0=await p.isChecked("#enot");await p.fill("#ep","4号館 301");await p.waitForTimeout(200);const chk1=await p.isChecked("#enot");const lab=(await p.textContent("#enotl")).replace(/\u200B/g,"");
  await p.click("#esv");await p.waitForTimeout(1200);
  const chg=await p.evaluate(()=>S.notices.find(n=>/^活動予定の変更：来週の準備会/.test(n.title)));
  ok(!chk0&&chk1&&/1件の変更/.test(lab)&&chg&&/場所：201 → 4号館 301/.test(chg.body),"editing the place turns on '変更内容を全員に知らせる' and the notice says what changed",chg&&chg.body.split("\n")[0]);

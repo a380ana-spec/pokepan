@@ -8,7 +8,7 @@ import os, shutil, json, re, subprocess
 root = os.path.dirname(os.path.abspath(__file__))
 src = lambda *p: os.path.join(root, *p)
 s = open(src('src/index.src.html'), encoding='utf-8').read()
-for mark, f in (('/*@@TEAMS@@*/', 'teams.js'), ('/*@@EXT@@*/', 'ext.js'), ('/*@@NOTIFY@@*/', 'notify.js'), ('/*@@TRIAL@@*/', 'trial.js'), ('/*@@SPLIT@@*/', 'split.js'), ('/*@@STAFF@@*/', 'staff.js')):
+for mark, f in (('/*@@TEAMS@@*/', 'teams.js'), ('/*@@EXT@@*/', 'ext.js'), ('/*@@NOTIFY@@*/', 'notify.js'), ('/*@@TRIAL@@*/', 'trial.js'), ('/*@@SPLIT@@*/', 'split.js'), ('/*@@STAFF@@*/', 'staff.js'), ('/*@@PHRASE@@*/', 'phrase.js')):
     assert s.count(mark) == 1, mark
     s = s.replace(mark, open(src('src', f), encoding='utf-8').read())
 # Optional: inject settings at build time (GitHub Actions sets these from repository variables)
@@ -28,6 +28,9 @@ if site:
     site = site.rstrip('/') + '/'
     assert s.count('content="og-image.png"') == 2 and s.count('<meta property="og:url" content="./">') == 1
     s = s.replace('content="og-image.png"', 'content="' + site + 'og-image.png"').replace('<meta property="og:url" content="./">', '<meta property="og:url" content="' + site + '">')
+# Japanese phrase model for line breaking (BudouX, Apache-2.0)
+assert s.count('/*@@BUDOUX@@*/{}') == 1
+s = s.replace('/*@@BUDOUX@@*/{}', open(src('tools', 'budoux-ja.json'), encoding='utf-8').read().strip())
 out = src('dist'); pub = os.path.join(out, 'public')
 os.makedirs(pub, exist_ok=True)
 open(os.path.join(pub, 'index.html'), 'w', encoding='utf-8').write(s)

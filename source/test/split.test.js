@@ -15,7 +15,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  await p.screenshot({path:OUT+"/split1.png"});
  // pick everybody -> 12 people -> 3 teams of 4
  await p.click('[data-pick="all"]');await p.waitForTimeout(300);
- const info=await p.textContent("#tsinfo");ok(/12人を選択中 → 3チーム（1チーム4人）/.test(info),"pick everybody -> preview of the split",info);
+ const info=(await p.textContent("#tsinfo")).replace(/\u200B/g,"");ok(/12人を選択中 → 3チーム（1チーム4人）/.test(info),"pick everybody -> preview of the split",info);
  await p.click("#tsmake");await p.waitForTimeout(900);
  let r=await p.evaluate(()=>{const st=DRAFT.split;return {sizes:st.result.map(t=>t.members.length),avg:st.result.map(t=>avgLv(t.members)),pairs:[...pairsOf(st.result)].sort().join()}});
  ok(r.sizes.join()==="4,4,4","3 teams of 4",r.sizes.join());
@@ -28,7 +28,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  await p.fill("#tsq","田中");await p.waitForTimeout(300);
  ok((await p.$$eval("#tslist [data-u]",x=>x.length))===1,"name search narrows the list");
  await p.click("#tslist [data-u]");await p.fill("#tsq","");await p.waitForTimeout(300);
- ok(/11人を選択中/.test(await p.textContent("#tsinfo")),"unticking a person updates the count");
+ ok(/11人を選択中/.test((await p.textContent("#tsinfo")).replace(/\u200B/g,"")),"unticking a person updates the count");
  // move someone to another team
  await p.click("#tsmake");await p.waitForTimeout(800);
  const before=await p.evaluate(()=>DRAFT.split.result.map(t=>t.members.length).join());
@@ -40,7 +40,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  const pub=await p.evaluate(()=>({doc:!!S.teamsplit&&S.teamsplit.title,mine:mySplitTeam()&&mySplitTeam().id}));
  ok(pub.doc==="12/5 の練習","organizer publishes the split",JSON.stringify(pub));
  await p.goBack();await p.waitForTimeout(600);
- const home=await p.evaluate(()=>({tile:document.querySelector('[data-q="team"] .qs').textContent,card:!!document.querySelector("#h-myteam [data-split]"),cardText:(document.querySelector("#h-myteam")||{}).innerText||""}));
+ const home=await p.evaluate(()=>({tile:document.querySelector('[data-q="team"] .qs').textContent.replace(/\u200B/g,""),card:!!document.querySelector("#h-myteam [data-split]"),cardText:((document.querySelector("#h-myteam")||{}).innerText||"").replace(/\u200B/g,"")}));
  ok(pub.mine?home.tile===pub.mine+"チーム"&&home.card&&home.cardText.includes("12/5 の練習"):true,"home shows my team from the published split",JSON.stringify(home).slice(0,140));
  await p.screenshot({path:OUT+"/split3.png"});
  // someone else publishes a split that includes me -> notification
@@ -54,9 +54,9 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  // member view: no publish button
  await p.goBack();await p.waitForTimeout(400);
  await p.evaluate(()=>{lsSet("ec-demo-admin","0");location.reload()});await p.waitForSelector(".tabbar",{timeout:15000});await p.waitForTimeout(1500);
- const mt=await p.evaluate(()=>document.querySelector('[data-q="team"] .qs').textContent);
+ const mt=await p.evaluate(()=>document.querySelector('[data-q="team"] .qs').textContent.replace(/\u200B/g,""));
  await p.click('[data-q="team"]');await p.waitForTimeout(600);await p.click('[data-pick="all"]');await p.click("#tsmake");await p.waitForTimeout(700);
- const mv=await p.evaluate(()=>({pub:!!document.querySelector("#tspub"),clr:!!document.querySelector("#tsclr"),note:/公開できるのは運営だけ/.test(document.querySelector(".overlay.show").innerText)}));
+ const mv=await p.evaluate(()=>({pub:!!document.querySelector("#tspub"),clr:!!document.querySelector("#tsclr"),note:/公開できるのは運営だけ/.test(document.querySelector(".overlay.show").innerText.replace(/\u200B/g,""))}));
  ok(!mv.pub&&!mv.clr&&mv.note,"members can try a split but cannot publish or remove one",JSON.stringify({...mv,tile:mt}));
  await p.evaluate(()=>{lsSet("ec-demo-admin","1")});
  ok(!errs.length,"no page errors",errs.join(" | "));

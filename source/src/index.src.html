@@ -612,7 +612,10 @@ body{font-size:16px;line-height:1.65}
 .gl{display:grid;gap:14px}
 .gl .row b.num{font-size:15px}
 .pctbig{font-family:var(--num);font-size:40px;font-weight:800;line-height:1;color:var(--g-d)}
-.task{display:flex;align-items:center;gap:10px;min-height:52px}
+.task{display:flex;align-items:center;gap:10px;min-height:52px;flex-wrap:wrap}
+.task>b.grow{flex:1 1 140px;min-width:0}
+.task .cnt{white-space:nowrap}
+.catrow{flex-wrap:wrap}.catrow>b{flex:1 1 auto;min-width:max-content}.catrow>.stepper{flex:1 1 190px;max-width:240px;margin-left:auto}
 .task .cnt{font-family:var(--num);font-weight:800;font-size:18px;min-width:64px;text-align:center}
 .task.done b{text-decoration:line-through;color:var(--ink2)}
 .chk2{width:48px;height:48px;border-radius:14px;border:2px solid var(--ink3);display:grid;place-items:center;flex:none;background:var(--card)}
@@ -689,6 +692,12 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--g)}
 .hero .streak:not(.on) span{filter:none;opacity:.85}
 .wcard .wword,.wcard .qen{color:#fff}
 
+/* ===== 改行：単語・文節の途中で切らない ===== */
+html{line-break:strict}
+body{word-break:auto-phrase;overflow-wrap:break-word}
+html.phrase-js body{word-break:keep-all}
+h1,h2,h3,h4,.btn,.qt b,.mtile b,.mtile small,.evt,.tn,.sec-t,.nb b,#toast,.empty,.tut-slide h2,.staffbar b,.li b,.card>b,.tm h4{text-wrap:balance}
+p,.small,li,.muted,.nb p,.tut-slide li,.bubble{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -989,7 +998,7 @@ function configuredHtml(cfg){
 }
 async function downloadText(name,text,type="text/html"){
  if(window.claude&&typeof window.claude.use==="function"){try{const d=await window.claude.use("downloads");if(d){await d.save({filename:name,data:new Blob([text],{type})});return}}catch(e){if(e&&e.code==="declined")return;console.warn(e)}}const blob=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();return ok}}
+async function copyText(t){t=String(t??"").replace(/\u200B/g,"");try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();return ok}}
 function showSetup(msg){
  const cur=getFbConfig();
  $("#app").innerHTML=`<div class="login enter" style="justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px))">
@@ -1895,7 +1904,7 @@ function openNotifySettings(){
  function pushSection(){
   if(PUSH.server===null)return skCard(2);
   if(!PUSH.server){const bp=("Notification"in window)?Notification.permission:"unsupported";const canAsk=bp==="default"&&!inIframe();
-   return `<div class="card"><h2>アプリを閉じているときの通知</h2><p class="small muted" style="margin:0 0 10px">この版では、アプリを開いている間（ほかのアプリを見ていても、このページが開いたままなら）通知します。完全に閉じていても届くプッシュ通知には、通知用サーバー（english-circle-pwa.zip）の公開が必要です。</p>
+   return `<div class="card"><h2>アプリを閉じているときの通知</h2><p class="small muted" style="margin:0 0 10px">この版では、アプリを開いている間（ほかのアプリを見ていても、このページが開いたままなら）通知します。完全に閉じていても届くプッシュ通知には、通知用サーバーの公開が必要です。</p>
     ${canAsk?`<button class="btn block ghost" id="bperm">ブラウザの通知を許可する</button>`:bp==="granted"?`<div class="row small"><span class="chip g">許可済み</span><span class="muted">別のタブを見ている間も通知します</span></div>`:""}</div>`}
   if(ENV.ios&&ENV.inApp)return `<div class="card"><h2>Safariで開き直してください</h2><p class="small muted" style="margin:0 0 6px">LINEなどのアプリ内ブラウザでは、ホーム画面に追加できません。</p><div class="list">${step(1,"","画面の「…」または共有ボタンをタップ")}${step(2,"","「Safariで開く」を選ぶ")}${step(3,"","開いたSafariで、この通知設定をもう一度開く")}</div></div>`;
   if(ENV.ios&&ENV.iosVer&&ENV.iosVer<16.4)return `<div class="card"><h2>iOSのアップデートが必要です</h2><p class="small muted" style="margin:0">iPhoneでのプッシュ通知は iOS 16.4 以降で使えます。</p></div>`;
@@ -2146,7 +2155,7 @@ function openWordGame(){
  const mine=()=>S.games.find(g=>g.id===id);
  const drawChoices=()=>{const m=mine();$("#wch",o).innerHTML=q.choices.map((c,i)=>`<button class="choice ${m?(c===q.answer?"right":c===m.choice?"wrong":"dim"):""}" data-i="${i}" ${m?"disabled":""}>${esc(c)}</button>`).join("")+(m?`<p class="small muted" style="text-align:center;margin:10px 0 0">${m.correct?`正解です${gameStreak()>1?`（${gameStreak()}日連続）`:""}`:`正解は「${esc(q.answer)}」`}。また明日挑戦しましょう</p>`:"");
   $$("#wch .choice",o).forEach(b=>b.onclick=async()=>{if(mine())return;const c=q.choices[+b.dataset.i],ok=c===q.answer;
-   $$("#wch .choice",o).forEach(x=>x.disabled=true);b.classList.add(ok?"right":"wrong");if(!ok){$("#wc",o).classList.add("shake");$$("#wch .choice",o).forEach(x=>{if(x.textContent===q.answer)x.classList.add("right")})}
+   $$("#wch .choice",o).forEach(x=>x.disabled=true);b.classList.add(ok?"right":"wrong");if(!ok){$("#wc",o).classList.add("shake");$$("#wch .choice",o).forEach(x=>{if(stripZW(x.textContent)===q.answer)x.classList.add("right")})}
    if(ok){SND.success();vib([30,50,30,50,90]);confetti()}else{SND.bad();vib([60,40,60])}
    try{await logGame(id,{type:"word",date:today(),correct:ok,choice:c},{game:"word",correct:ok})}catch(e){toast("結果を保存できませんでした")}setTimeout(drawChoices,900)})};
  drawChoices();drawRes();listeners.add(drawRes);ov.cleanup.push(()=>listeners.delete(drawRes));
@@ -2249,7 +2258,7 @@ function heroCard(){
  return `<div class="hero">
   <div class="row" style="gap:12px;align-items:center">
    <div class="lvb"><small>Lv.</small><b class="num">${lv.L}</b></div>
-   <div class="grow" style="min-width:0"><div class="row" style="gap:6px"><b class="grow">${esc(lv.title)}</b><span class="small muted num">次のLvまで ${fmtMin(lv.left)}</span></div>
+   <div class="grow" style="min-width:0"><b style="display:block">${esc(lv.title)}</b><div class="small muted num">次のLvまで ${fmtMin(lv.left)}</div>
     <div class="xpbar"><i style="width:${lv.pct}%"></i></div></div>
    <div class="streak ${sk.todayDone?"on":""}" title="連続学習日数"><span style="font-size:13px;font-weight:800;letter-spacing:.06em">STREAK</span><b class="num">${sk.n}</b><small>日連続</small></div>
   </div>
@@ -2530,6 +2539,7 @@ async function purgeOld(){if(purged||!S.appReady||!S.logsReady||!S.resetAt)retur
 /*@@TRIAL@@*/
 /*@@SPLIT@@*/
 /*@@STAFF@@*/
+/*@@PHRASE@@*/
 /* ========== start ========== */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleUnread()});
 boot();

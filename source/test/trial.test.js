@@ -46,7 +46,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  ok(await p.evaluate(()=>!myRsvp("tr_next")&&teamsOf("tr_next").length===0),"サンプルを最初に戻す restores the sample data");
  // setup path and back
  await p.evaluate(()=>{lsSet("pp-setup","1");location.reload()});await p.waitForTimeout(1500);
- const setup=await p.evaluate(()=>/サークルの初期設定/.test(document.body.innerText)&&!!document.querySelector("#totrial"));
+ const setup=await p.evaluate(()=>/サークルの初期設定/.test(document.body.innerText.replace(/\u200B/g,""))&&!!document.querySelector("#totrial"));
  ok(setup,"'サークルで使う設定へ' shows the Firebase setup with a way back");
  await p.click("#totrial");await p.waitForSelector(".tabbar",{timeout:15000});ok(true,"back to trial");
  // dark mode look
