@@ -22,6 +22,12 @@ pb = os.environ.get('POKEPAN_PUSH_BASE', '').strip().rstrip('/')
 if pb:
     assert s.count('const PUSH_BASE="";') == 1
     s = s.replace('const PUSH_BASE="";', 'const PUSH_BASE=' + json.dumps(pb) + ';')
+# link previews need absolute addresses: POKEPAN_SITE_URL is the published URL (publish.py reads it from site.json)
+site = os.environ.get('POKEPAN_SITE_URL', '').strip()
+if site:
+    site = site.rstrip('/') + '/'
+    assert s.count('content="og-image.png"') == 2 and s.count('<meta property="og:url" content="./">') == 1
+    s = s.replace('content="og-image.png"', 'content="' + site + 'og-image.png"').replace('<meta property="og:url" content="./">', '<meta property="og:url" content="' + site + '">')
 out = src('dist'); pub = os.path.join(out, 'public')
 os.makedirs(pub, exist_ok=True)
 open(os.path.join(pub, 'index.html'), 'w', encoding='utf-8').write(s)
@@ -56,6 +62,10 @@ for old in ('<!doctype html>\n<html lang="ja">\n<head>\n', '<meta charset="utf-8
             '</head>\n<body>\n', '</body>\n</html>\n'):
     assert art.count(old) == 1, old
     art = art.replace(old, '')
+import re as _re
+# no PWA files / site link tags on claude.ai; its own link preview comes from thumb.png
+art = _re.sub(r'^<(?:link rel="icon"|link rel="apple-touch-icon"|meta property="og:|meta name="twitter:|meta name="msapplication)[^\n]*\n', '', art, flags=_re.M)
+art = art.replace('<title>Poke Pan</title>\n', '<title>Poke Pan</title>\n<link rel="artifact-thumbnail" href="thumb.png">\n', 1)
 os.makedirs(os.path.join(out, 'artifact'), exist_ok=True)
 open(os.path.join(out, 'artifact', 'pokepan.html'), 'w', encoding='utf-8').write(art)
 print("built", os.path.join(pub, 'index.html'), len(s), "bytes;", rules.count('\n'), "lines of rules")

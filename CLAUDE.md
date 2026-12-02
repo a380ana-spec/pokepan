@@ -18,10 +18,11 @@
 | `source/src/notify.js` | 通知（アプリ内／自分の端末への予約プッシュ／運営端末からの自動送信） |
 | `source/src/trial.js` | お試しモード（Firebase 設定がないとき。サンプルデータ） |
 | `source/src/split.js` | チーム分け（ホームの「チーム分け」。メンバーを選んでその場で作る。運営は `settings/teamsplit` に公開でき、みんなのホームに表示＋通知） |
-| `source/public/` | sw.js・manifest.json・アイコン。アイコンは元画像 `icon-source.png` から `python3 source/tools/make_icons.py` で作る（角の白を緑で埋めた正方形と、Android の丸い切り抜き用）。アイコンを変えたら `sw.js` の `VERSION` も上げる |
+| `source/public/` | sw.js・manifest.json・アイコン。アイコンは元画像 `icon-source.png` から `python3 source/tools/make_icons.py` で作る（角の白を緑で埋めた正方形、Android の丸い切り抜き用、タブ・ブックマーク用の favicon、リンクを送ったときのプレビュー画像 `og-image.png`）。アイコンを変えたら `sw.js` の `VERSION` も上げる |
 | `source/build.py` | 上の src を1つの index.html にまとめて `source/dist/` に出力。`dist/firestore.rules` も生成 |
 | `source/publish.py` | `site-config.json`（Firebase 設定）を組み込んで組み立て、いちばん上へコピー |
 | `source/site-config.json` | Firebase プロジェクト `pokepan-91ae3` の Web 設定（公開して問題ない値） |
+| `source/site.json` | 公開URL（リンクのプレビュー画像 `og:image` などを絶対URLにするため。公開先を変えたらここも変える） |
 | `source/test/` | 自動テスト。`run_all.sh` で全部実行 |
 | `source/RELEASE.md` | 設計・仕様の決定事項・通知一覧・変更履歴・確認結果 |
 

@@ -1,4 +1,4 @@
-# Poke Pan リリース版 v1.5（旧：ピタパン）
+# Poke Pan リリース版 v1.6（旧：ピタパン）
 
 英会話サークル向けの学習・出欠・チーム管理アプリのリリース版です。
 単体HTML（`dist/public/index.html`）＋ PWA一式（manifest・アイコン・Service Worker）＋ Firestore ルールで構成しています。
@@ -26,6 +26,12 @@
   - 「お試し」→「共有モードで使う」に切り替えると、本当のデータを claude.ai に保存して使えます（あなたが運営）。ただし個人プランでは、ほかの人がデータを書き込めるのは「編集者」として招待した人だけで、その人もアプリでは運営扱いになります。サークル全員で使うには、下の「4. GitHub Pages で公開する手順」の版（Firebase）を使ってください。
   - 共有モードでは、プッシュ通知（アプリを閉じているときの通知）は使えません。保存できる件数は全体で約2万5千件までです。
 - `EMBED_CFG` に Firebase の設定を入れた本番用のファイルでは、お試しモードは表示されません。
+
+## 0.7 アイコン（v1.6）
+
+- アプリのアイコンを新しいデザインに変更（ホーム画面・Android の丸い切り抜き用）。
+- リンクを送ったときのプレビュー画像（LINE・iMessage・X・Slack など。`og:image` / `twitter:card`）と、ブラウザのタブ・ブックマークのアイコン（favicon 16/32/48・192、apple-touch-icon）もこのアイコンに統一。
+- 以前に送ったリンクのプレビューは、各アプリの保存（キャッシュ）が切れるまで古いままのことがある。
 
 ## 0.6 チーム分け（v1.5）
 
@@ -297,7 +303,7 @@ GitHub Pages はファイルを配るだけの仕組みなので、ログイン�
 ## 7. 完了前の確認結果
 
 テスト環境：Chromium（Playwright）＋ Firebase Emulator（Auth・Firestore、本番と同じルール）＋ チーム分けの単体テスト。
-実行コマンド：`node test/teams.test.js` / `node test/ui.test.js` / `node test/notify.test.js` / `node test/emu.test.js` / `node test/emu.notify.test.js`（エミュレーターと `dist/public` を配信した状態で）。`node test/github-pages.test.js`（GitHub Pages 形式）/ `node test/trial.test.js`（ファイルを直接開く）/ `node test/cloud.test.js`（claude.ai 版）。合計 161 項目すべて合格。まとめて実行するには `bash source/test/run_all.sh`
+実行コマンド：`node test/teams.test.js` / `node test/ui.test.js` / `node test/notify.test.js` / `node test/emu.test.js` / `node test/emu.notify.test.js`（エミュレーターと `dist/public` を配信した状態で）。`node test/github-pages.test.js`（GitHub Pages 形式）/ `node test/trial.test.js`（ファイルを直接開く）/ `node test/cloud.test.js`（claude.ai 版）。合計 162 項目すべて合格。まとめて実行するには `bash source/test/run_all.sh`
 
 | # | シナリオ | 結果 | 実測 |
 |---|---|---|---|

@@ -6,6 +6,8 @@
 - 元画像は角の外側が白い「角丸の四角」。白い角をまわりの緑で埋めて、全面の正方形にする
   （iPhone・Android はそれぞれ自分で角を丸めるため、白い角が残らないように）
 - icon-192.png / icon-512.png / apple-touch-icon.png : 全面の正方形
+- favicon-16/32.png・favicon.ico : ブラウザのタブ・ブックマーク用（角が透明な角丸のアイコン）
+- og-image.png : リンクを送ったときのプレビュー画像（1200×630。中央に置くので正方形に切り取られても欠けない）
 - icon-maskable-512.png : Android の丸・しずく形の切り抜き用。白い絵と文字だけを取り出し、中央80%の円に収まる大きさで、なめらかな緑の上に配置
 """
 import os
@@ -74,3 +76,24 @@ bg.alpha_composite(fg, ((S - inner) // 2, (S - inner) // 2))
 bg = bg.convert('RGB')
 save(bg, 'icon-maskable-512.png', 512)
 print(f'rounded square {x0},{y0} size {side}, corner radius ~{radius}px -> icons written')
+
+# 4) the design itself with transparent corners (tabs, bookmarks, link previews)
+rmask = Image.new('L', (side, side), 0)
+ImageDraw.Draw(rmask).rounded_rectangle([0, 0, side - 1, side - 1], radius=radius, fill=255)
+rounded = box.convert('RGBA')
+rounded.putalpha(rmask)
+for n in (16, 32):
+    rounded.resize((n, n), Image.LANCZOS).save(os.path.join(pub, f'favicon-{n}.png'), optimize=True)
+rounded.resize((48, 48), Image.LANCZOS).save(os.path.join(pub, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
+
+# 5) link preview: 1200x630, soft green background, the icon centred (survives a square crop)
+og = Image.new('RGBA', (1200, 630), (234, 246, 239, 255))
+ic = rounded.resize((520, 520), Image.LANCZOS)
+shadow = Image.new('RGBA', (1200, 630), (0, 0, 0, 0))
+sm = Image.new('L', (520, 520), 0)
+ImageDraw.Draw(sm).rounded_rectangle([0, 0, 519, 519], radius=int(radius * 520 / side), fill=70)
+shadow.paste((20, 90, 55, 255), (340, 67), sm)
+og.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)))
+og.alpha_composite(ic, (340, 55))
+og.convert('RGB').save(os.path.join(pub, 'og-image.png'), optimize=True)
+print('favicons + og-image written')

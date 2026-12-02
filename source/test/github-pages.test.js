@@ -32,6 +32,11 @@ async function login(page,email){
  ok(sw==="http://localhost:8090/pokepan/","service worker registered for the subpath",sw);
  const mf=await pg.evaluate(async()=>{const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json();return {start:new URL(m.start_url,document.querySelector('link[rel=manifest]').href).href,scope:new URL(m.scope,document.querySelector('link[rel=manifest]').href).href,icon:(await fetch(new URL(m.icons[0].src,document.querySelector('link[rel=manifest]').href))).status}});
  ok(mf.start==="http://localhost:8090/pokepan/#home"&&mf.scope==="http://localhost:8090/pokepan/"&&mf.icon===200,"manifest start_url / scope / icons resolve inside /pokepan/",JSON.stringify(mf));
+ const assets=await pg.evaluate(async()=>{const out={};
+  for(const l of document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')){const r=await fetch(l.href);out[l.getAttribute("href")]=r.status}
+  const og=document.querySelector('meta[property="og:image"]').content,tw=document.querySelector('meta[name="twitter:image"]').content;
+  const r=await fetch(new URL(og,location.href));const bl=await r.blob();const im=await createImageBitmap(bl);out.og=r.status+" "+im.width+"x"+im.height;out.tw=tw===og;out.title=document.querySelector('meta[property="og:title"]').content;return out});
+ ok(Object.entries(assets).filter(([k])=>!["og","tw","title"].includes(k)).every(([,v])=>v===200)&&assets.og==="200 1200x630"&&assets.tw&&assets.title==="Poke Pan","favicons, home-screen icon and link-preview image (1200x630) all load",JSON.stringify(assets));
  const links=await pg.evaluate(()=>["./#ev=ev_g","./#notice","./#home"].map(x=>new URL(x,"http://localhost:8090/pokepan/").href));
  ok(links.every(x=>x.startsWith("http://localhost:8090/pokepan/#")),"notification links open inside the app (not the domain root)",links.join(" "));
  await pg.evaluate(()=>{location.hash="#ev=ev_g"});await pg.waitForTimeout(1200);
