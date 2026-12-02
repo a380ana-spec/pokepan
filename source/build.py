@@ -26,7 +26,7 @@ out = src('dist'); pub = os.path.join(out, 'public')
 os.makedirs(pub, exist_ok=True)
 open(os.path.join(pub, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in os.listdir(src('public')):
-    if f != 'icon.svg':
+    if f not in ('icon.svg', 'icon-source.png'):   # design sources stay in source/ only
         shutil.copy(src('public', f), os.path.join(pub, f))
 # Firestore rules are defined once, inside the app (FIRESTORE_RULES) -> write them out with node
 js = r'''const fs=require("fs");const h=fs.readFileSync(process.argv[1],"utf8");

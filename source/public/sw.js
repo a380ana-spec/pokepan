@@ -2,7 +2,7 @@
    1) オフライン起動：アプリ本体と Firebase SDK をキャッシュし、機内モードでも開けるようにする
    2) プッシュ通知：/api/push サーバーから届く通知を表示し、タップで該当画面を開く
    既存の sw.js（english-circle-pwa）と同じ形式の通知（JSONの title / body / url / tag）を受け取れます。 */
-const VERSION = "pokepan-v1";
+const VERSION = "pokepan-v2";   // bump when cached files (icons etc.) change
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const FB = "https://www.gstatic.com/firebasejs/";
 
