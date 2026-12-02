@@ -783,7 +783,7 @@ async function boot(){
 /* ▼ リリース時はここに Firebase の設定を貼り付けます（firebaseConfig の { … } 部分）。
    例：const EMBED_CFG={apiKey:"…",authDomain:"…",projectId:"…",storageBucket:"…",messagingSenderId:"…",appId:"…"};
    ここに埋め込むと、iPhone の「ホーム画面に追加」から開いても初期設定画面に戻りません。 */
-const EMBED_CFG=null;
+const EMBED_CFG={"apiKey": "AIzaSyAo6QsyeWvUNvy21VxfL35BY171CHYk0JA", "authDomain": "pokepan-91ae3.firebaseapp.com", "projectId": "pokepan-91ae3", "storageBucket": "pokepan-91ae3.firebasestorage.app", "messagingSenderId": "713260545346", "appId": "1:713260545346:web:c3f0bfcc89e9c63feb04db", "measurementId": "G-BK3QQQGTKH"};
 /* 開発用フラグ：URL に ?dev=1 を付けたときだけ「この端末だけで使う（demo）」を表示します */
 const DEV=/[?&]dev=1\b/.test(location.search)||lsGet("pp-dev")==="1";
 if(/[?&]dev=1\b/.test(location.search))lsSet("pp-dev","1");
