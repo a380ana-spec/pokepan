@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://a380ana-spec.github.io/pokepan/og-image.png">
 <meta name="msapplication-TileColor" content="#3DB884">
 <meta name="msapplication-TileImage" content="icon-512.png">
-<meta name="theme-color" content="#0B7A3E">
+<meta name="theme-color" content="#1E3932">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Poke Pan">
@@ -632,6 +632,63 @@ body{font-size:16px;line-height:1.65}
 .trialchip:active{transform:scale(.95)}
 .trialcard{background:var(--or-t);border-color:color-mix(in srgb,var(--late) 35%,var(--line));margin-top:6px}
 .offline{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:36;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:800;box-shadow:var(--shadow)}
+
+/* ===== Poke Pan redesign: deep green / warm cream (Starbucks-inspired) ===== */
+:root{
+  --bg:#F9F6F1; --surface:#F1EBE2; --surface2:#E7DFD2; --ink:#212721; --ink2:#4B5560; --ink3:#6B7268;
+  --line:#E3DACB; --g:#00704A; --g-d:#1E3932; --g-t:#D4E9E2; --g-tt:#EAF3EF; --on-g:#FFFFFF;
+  --blue:#1E5BC6; --blue-t:#E5EDFC; --orange:#A04A00; --or-t:#FFF0DF;
+  --card:#FFFFFF; --deep:#1E3932; --shadow:0 1px 3px rgba(30,57,50,.06),0 16px 32px -20px rgba(30,57,50,.28);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --g:#00704A; --g-d:#8FD8BC; --g-t:#173B30; --g-tt:#12291F; --line:#2E3B34; }
+}
+:root[data-theme="dark"]{ --g:#00704A; --g-d:#8FD8BC; --g-t:#173B30; --g-tt:#12291F; }
+body{font-size:16px;background:var(--bg)}
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.top h1{color:var(--g-d);letter-spacing:.01em}
+.card{border:none;border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.card h2,.card h3{color:var(--g-d)}
+h2{font-size:17px;letter-spacing:.01em}
+.hero{background:var(--deep);color:#fff;border:none;border-radius:28px;padding:22px 20px;box-shadow:0 18px 36px -18px rgba(30,57,50,.55)}
+.hero .muted,.hero .small.muted{color:rgba(255,255,255,.72)!important}
+.hero .lvb{background:var(--g);box-shadow:none;border-radius:50%}
+.hero .streak{color:#fff}
+.hero .btn{background:#fff;color:var(--g-d)}
+.hero .xpbar{background:rgba(255,255,255,.22)} .hero .xpbar i{background:#CBA258}
+.hero .hstats span{color:rgba(255,255,255,.65)} .hero .hstats b{color:#fff}
+.btn{border-radius:999px;height:52px;letter-spacing:.02em;box-shadow:0 10px 20px -12px rgba(0,112,74,.7)}
+.btn.sm{height:48px;border-radius:999px;padding:0 16px}
+.btn.ghost{background:transparent;color:var(--g-d);border:1.5px solid color-mix(in srgb,var(--g-d) 45%,transparent);box-shadow:none}
+.btn.line{box-shadow:none}
+.chip{font-size:13px}
+.qt{border:none;border-radius:24px;box-shadow:var(--shadow);padding:18px}
+.qi{background:var(--g-t);color:var(--g-d);border-radius:50%;width:44px;height:44px}
+.qi svg{width:22px;height:22px}
+.gcard{border:none;border-radius:24px;box-shadow:var(--shadow);padding:14px 16px}
+.ge{background:var(--g-t);border-radius:50%;width:48px;height:48px;font-size:24px}
+.ge svg{width:24px;height:24px}
+.wcard{background:var(--deep);color:#fff;border-radius:28px;box-shadow:0 18px 36px -18px rgba(30,57,50,.55)}
+.wcard .muted,.wcard .small.muted{color:rgba(255,255,255,.72)!important}
+.wcard .wword{color:#fff}
+.choice{border:none;border-radius:16px;box-shadow:0 1px 3px rgba(30,57,50,.08),0 10px 22px -16px rgba(30,57,50,.3);background:var(--card)}
+.in-t,.in-s,select.in-t,textarea.in-t{border-radius:14px;background:var(--surface);border:1.5px solid transparent}
+.in-t:focus,.in-s:focus{border-color:var(--g);background:var(--card)}
+.tabbar{background:color-mix(in srgb,var(--card) 92%,transparent);border-top:1px solid var(--line)}
+.scene{border-radius:28px}
+.sheet{border-radius:28px 28px 0 0}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--g)}
+:root{--deep:#1E3932}
+.hero .btn{color:var(--deep)}
+.hero .hstats div{background:rgba(255,255,255,.1)}
+.hero .hstats b small{color:rgba(255,255,255,.8)}
+.hero .hstats span,.hero .streak small,.hero .mring small{color:rgba(255,255,255,.8)}
+.hero .hstats .up{color:#9FE3C6}.hero .hstats .down{color:#FFB3AE}
+.hero .mring .rt{stroke:rgba(255,255,255,.2)}.hero .mring .rf{stroke:#CBA258}.hero .mring b{color:#fff}
+.hero .dots14 i{background:rgba(255,255,255,.14)}.hero .dots14 i.l1{background:rgba(203,162,88,.6)}.hero .dots14 i.l2{background:#CBA258}.hero .dots14 i.td{outline-color:#fff}
+.hero .streak:not(.on) span{filter:none;opacity:.85}
+.wcard .wword,.wcard .qen{color:#fff}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -1344,19 +1401,19 @@ VIEWS.home=()=>{
   const ready=S.logsReady&&S.eventsReady&&S.noticesReady;
   // push banner
   const hp=$("#h-push");const showP=PUSH.server&&!PUSH.sub&&lsGet("ec-push-banner")!=="0"&&((ENV.ios&&!ENV.standalone)||!(pushSupported()&&Notification.permission==="denied"));
-  setH(hp,showP?`<div class="card row" style="background:var(--g-tt);border-color:var(--g-t);margin-top:0;margin-bottom:12px"><span style="font-size:24px">🔔</span><div class="grow"><b>${ENV.ios&&!ENV.standalone?"ホーム画面に追加して通知を受け取る":"通知をオンにする"}</b><div class="small muted">アプリを閉じていても届きます</div></div><button class="btn sm" id="hpo">設定</button><button class="iconbtn" id="hpx" aria-label="閉じる">${I.x}</button></div>`:"");
+  setH(hp,showP?`<div class="card row" style="background:var(--g-tt);border-color:var(--g-t);margin-top:0;margin-bottom:12px"><span style="width:40px;height:40px;border-radius:50%;background:var(--g-t);display:grid;place-items:center;color:var(--g-d)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div class="grow"><b>${ENV.ios&&!ENV.standalone?"ホーム画面に追加して通知を受け取る":"通知をオンにする"}</b><div class="small muted">アプリを閉じていても届きます</div></div><button class="btn sm" id="hpo">設定</button><button class="iconbtn" id="hpx" aria-label="閉じる">${I.x}</button></div>`:"");
   if(showP){$("#hpo").onclick=()=>openNotifySettings();$("#hpx").onclick=()=>{lsSet("ec-push-banner","0");v.update()}}
   if(!launching&&!reached){$("#hwk").textContent=`今月 ${fmtMin(monthMin())}`;$("#alt").textContent="0 m";$("#stg").textContent="発射台";}
   // members strip
   if(S.profilesReady){const ids=memberIds().slice(0,12);const nStudy=ids.filter(i=>presOf(i).state==="study").length,nOn=Object.keys(S.profiles).filter(i=>["study","online"].includes(presOf(i).state)).length;
-   setH($("#h-mem"),`<div class="card" style="padding:14px 0 12px"><h2 style="padding:0 16px">みんなの様子<span class="sp"></span>${nStudy?`<span class="chip g">${nStudy}人が勉強中</span>`:`<span class="chip n">${nOn}人オンライン</span>`}<button class="btn sm ghost" id="mall">すべて</button></h2>
+   setH($("#h-mem"),`<div class="card" style="padding:14px 0 12px"><h2 style="padding:0 16px">メンバーの様子<span class="sp"></span>${nStudy?`<span class="chip g">${nStudy}人が勉強中</span>`:`<span class="chip n">${nOn}人オンライン</span>`}<button class="btn sm ghost" id="mall">すべて</button></h2>
     <div class="mstrip">${ids.map(id=>{const s=presOf(id);return `<button class="mchip" data-m="${id}">${statusAvatar(id)}<b>${esc((nameOf(id).split(/\s+/).pop()||"").slice(0,5))}</b><span class="ms ${s.state==="study"?"on":""}">${s.state==="study"?`${s.mins}分`:s.state==="online"?"オンライン":s.state==="away"?agoTxt(s.p.lastSeen).replace("最終ログイン ",""):"-"}</span></button>`}).join("")}</div></div>`);
    $("#mall").onclick=openMembers;$$("#h-mem [data-m]").forEach(b=>b.onclick=()=>memberSheet(b.dataset.m))}
   if(!ready){setH($("#h-quick"),`<div class="qp">${[0,1,2,3].map(()=>`<div class="sk" style="height:124px;border-radius:20px"></div>`).join("")}</div>`);setH($("#h-hero"),`<div class="hero"><div class="sk skl" style="width:50%"></div><div class="sk" style="height:70px;margin-top:10px"></div></div>`);setH($("#h-goal"),skCard(3));setH($("#h-week"),skCard(2));return}
   if(setH($("#h-staff"),staffBanner())&&S.isAdmin)$("#hstaff").onclick=()=>openAdmin("staff");
   if(setH($("#h-trial"),trialCard()))bindTrialCard($("#h-trial"));
   if(setH($("#h-quick"),quickPanel()))bindQuick($("#h-quick"));
-  {const nx=nextEvent();if(setH($("#h-next"),nx?`<div class="card"><h2>📅 次の活動<span class="sp"></span><button class="btn sm ghost" id="hall">予定へ</button></h2>${evCard(nx)}</div>`:`<div class="card"><h2>📅 次の活動</h2><p class="muted" style="margin:0">予定はまだありません</p>${S.isAdmin?`<button class="btn block" id="hadd" style="margin-top:12px">活動日を追加</button>`:""}</div>`)){bindEvCards($("#h-next"));const ha=$("#hall");if(ha)ha.onclick=()=>go("plan");const hd=$("#hadd");if(hd)hd.onclick=()=>eventForm()}}
+  {const nx=nextEvent();if(setH($("#h-next"),nx?`<div class="card"><h2>次のセッション<span class="sp"></span><button class="btn sm ghost" id="hall">予定へ</button></h2>${evCard(nx)}</div>`:`<div class="card"><h2>次のセッション</h2><p class="muted" style="margin:0">予定はまだありません</p>${S.isAdmin?`<button class="btn block" id="hadd" style="margin-top:12px">活動日を追加</button>`:""}</div>`)){bindEvCards($("#h-next"));const ha=$("#hall");if(ha)ha.onclick=()=>go("plan");const hd=$("#hadd");if(hd)hd.onclick=()=>eventForm()}}
   {const sc=mySplitCard(),e=upcomingEvents().find(x=>myTeam(x.id));   // a published チーム分け comes first, then the activity's team
    if(setH($("#h-myteam"),sc?`<div style="margin-top:14px">${sc}</div>`:e?`<div style="margin-top:14px;cursor:pointer" data-ev="${e.id}" role="button" tabindex="0">${myTeamCard(e.id)}</div>`:"")){if(sc)$("#h-myteam [data-split]").onclick=openTeamSplit;else if(e)bindEvCards($("#h-myteam"))}}
   if(setH($("#h-goal"),weekGoalCard())){$("#hwg").onclick=()=>openGoals();$$("[data-htp]",$("#h-goal")).forEach(b=>b.onclick=()=>bumpTask(weekStartYmd(),+b.dataset.htp,1))}
@@ -1367,7 +1424,7 @@ VIEWS.home=()=>{
   // team goal
   const t=S.team,tp=teamProgress();
   if(t&&tp){const top=Object.entries(tp.per).sort((a,b)=>b[1]-a[1]).slice(0,5);
-   setH($("#h-team"),`<div class="card team"><h2>🏁 チーム目標<span class="sp"></span>${tp.pct>=100?'<span class="chip g">達成</span>':tp.upcoming?'<span class="chip n">開始前</span>':tp.ended?'<span class="chip n">終了</span>':`<span class="chip b">あと${Math.max(0,Math.round((parseYmd(t.end)-parseYmd(today()))/864e5))+1}日</span>`}${S.isAdmin?`<button class="btn sm ghost" id="tedit">編集</button>`:""}</h2>
+   setH($("#h-team"),`<div class="card team"><h2>チームの目標<span class="sp"></span>${tp.pct>=100?'<span class="chip g">達成</span>':tp.upcoming?'<span class="chip n">開始前</span>':tp.ended?'<span class="chip n">終了</span>':`<span class="chip b">あと${Math.max(0,Math.round((parseYmd(t.end)-parseYmd(today()))/864e5))+1}日</span>`}${S.isAdmin?`<button class="btn sm ghost" id="tedit">編集</button>`:""}</h2>
     <b>${esc(t.title)}</b><div class="small muted">${fmtMD(t.start)} 〜 ${fmtMD(t.end)}</div>
     <div class="row" style="margin-top:8px"><b class="num" style="font-size:22px">${fmtMin(tp.sum)}</b><span class="muted small grow">/ ${fmtMin(t.minutes)}</span><b class="num">${tp.pct}%</b></div>
     <div class="gbar big"><i style="width:${tp.pct}%"></i></div>
@@ -1377,7 +1434,7 @@ VIEWS.home=()=>{
   const tn=$("#tnew");if(tn)tn.onclick=teamGoalSheet;
   // play
   const w=dailyWord(),myW=S.games.find(g=>g.id===`w_${today()}_${S.me}`),nW=S.games.filter(g=>g.type==="word"&&g.date===today()).length;
-  setH($("#h-play"),`<div class="card"><h2>🎮 あそぶ<span class="sp"></span><button class="btn sm ghost" id="pall">すべて</button></h2>
+  setH($("#h-play"),`<div class="card"><h2>あそぶ<span class="sp"></span><button class="btn sm ghost" id="pall">すべて</button></h2>
    <button class="gcard wide" id="pw"><div class="grow"><div class="small muted">今日のワード ・ ${nW}人が回答</div><b class="wordt">${esc(w.word)}</b></div>${myW?`<span class="chip ${myW.correct?"g":"r"}">${myW.correct?"正解":"不正解"}</span>`:'<span class="chip o">挑戦する</span>'}</button>
    <div class="gmini"><button class="gcard" id="pt"><span>⏱️</span><b>タイムアタック</b></button><button class="gcard" id="pq"><span>💬</span><b>今日のお題</b></button><button class="gcard" id="pg"><span>🎲</span><b>質問ガチャ</b></button></div>
    <div class="gmini" style="grid-template-columns:repeat(5,1fr)">${Object.entries(PARTY).map(([k,g])=>`<button class="gcard" data-hp="${k}"><span>${g.icon}</span><b style="font-size:13px">${g.name.replace("（ワンナイト）","").replace("ゲーム","")}</b></button>`).join("")}</div>
@@ -1391,7 +1448,7 @@ VIEWS.home=()=>{
    <div class="bars">${mins.map((m,i)=>`<div class="b ${days[i]===today()?"today":""}" title="${fmtMin(m)}"><i style="height:${Math.max(4,m/mx*76)}px;animation-delay:${i*50}ms"></i><span>${WD[parseYmd(days[i]).getUTCDay()]}</span></div>`).join("")}</div>
    <p class="small muted" style="margin:10px 0 0">月曜から日曜までの合計です</p></div>`);
   const nn=S.notices.filter(noticeForMe)[0];
-  if(setH($("#h-notice"),nn?`<button class="card li" id="hnot" style="display:block;text-align:left;padding:18px"><h2>📣 お知らせ<span class="sp"></span>${nn.at>(S.reads.notices||0)?`<span class="chip r">未読</span>`:""}</h2><b>${esc(nn.title)}</b><p class="small muted" style="margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(nn.body)}</p></button>`:"")&&nn)$("#hnot").onclick=openNotices;
+  if(setH($("#h-notice"),nn?`<button class="card li" id="hnot" style="display:block;text-align:left;padding:18px"><h2>お知らせ<span class="sp"></span>${nn.at>(S.reads.notices||0)?`<span class="chip r">未読</span>`:""}</h2><b>${esc(nn.title)}</b><p class="small muted" style="margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(nn.body)}</p></button>`:"")&&nn)$("#hnot").onclick=openNotices;
   const sig=Math.round(monthGoal())+"|"+reachIdx(monthRatio());if(!launching&&!reached&&v._sig!==sig){v._sig=sig;buildStrip()}
  }};
  function buildStrip(){const k=reachIdx(monthRatio()),g=monthGoal(),n=BANDS.length;
@@ -1458,7 +1515,7 @@ VIEWS.record=()=>{
  },
  unmount(){clearInterval(tick);document.removeEventListener("visibilitychange",render)},
  update(){if(!el)return;const t=sumMin(S.logs.filter(l=>l.date===today()));$("#todaySum").textContent=`今日 ${fmtMin(t)} ・ 今週 ${fmtMin(weekMin())} / ${fmtMin(weekGoal())}`;
-  const wp=weekProgress();if(setH($("#recGoal"),`<div class="card"><h2>🎯 今週の目標<span class="sp"></span><span class="num" style="font-weight:800">${wp.items.length?wp.pct+"%":""}</span></h2>${wp.items.length?goalBars(wp,5):`<p class="muted" style="margin:0">記録した時間は、カテゴリに合う目標に自動で反映されます。</p>`}<button class="btn block ghost" id="rgo" style="margin-top:12px">${wp.items.length?"目標を見る":"今週の目標を設定"}</button></div>`))$("#rgo").onclick=()=>openGoals()}
+  const wp=weekProgress();if(setH($("#recGoal"),`<div class="card"><h2>今週のゴール<span class="sp"></span><span class="num" style="font-weight:800">${wp.items.length?wp.pct+"%":""}</span></h2>${wp.items.length?goalBars(wp,5):`<p class="muted" style="margin:0">記録した時間は、カテゴリに合う目標に自動で反映されます。</p>`}<button class="btn block ghost" id="rgo" style="margin-top:12px">${wp.items.length?"目標を見る":"今週の目標を設定"}</button></div>`))$("#rgo").onclick=()=>openGoals()}
  };
  function segInd(){const b=$(`#seg button[data-m="${TIMER.mode}"]`);if(!b)return;$$("#seg button").forEach(x=>x.classList.toggle("on",x===b));const ind=$("#seg .ind");ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"}
  function draw(){
@@ -1698,7 +1755,7 @@ function openAdmin(first){
    $("#cn",ab).onclick=()=>composeNotice();$$("[data-dn]",ab).forEach(b=>b.onclick=()=>confirmDel("このお知らせを削除しますか？",()=>S.db.doc("notices/"+b.dataset.dn).delete()))}
   else if(seg==="staff")staffTab(ab,draw);
   else if(seg==="play"){const d=S.daily&&S.daily.date===today()?S.daily:{};const nw=S.games.filter(g=>g.type==="word"&&g.date===today()).length,nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
-   setH(ab,`<div class="card"><h2>🎮 今日のあそびを設定</h2><p class="small muted" style="margin:0 0 4px">空欄のままなら自動で出題されます。設定は今日（${fmtMD(today())}）だけ有効です。</p>
+   setH(ab,`<div class="card"><h2>今日のあそびを設定</h2><p class="small muted" style="margin:0 0 4px">空欄のままなら自動で出題されます。設定は今日（${fmtMD(today())}）だけ有効です。</p>
     <div class="two"><label class="field"><span>今日のワード（英語）</span><input class="in-t" id="dw" maxlength="30" value="${esc(d.word||"")}" placeholder="${esc(WORDS[(dayNum()*7+3)%WORDS.length][0])}"></label><label class="field"><span>意味（日本語）</span><input class="in-t" id="dm" maxlength="30" value="${esc(d.meaning||"")}"></label></div>
     <label class="field"><span>今日のお題（英語）</span><input class="in-t" id="dq" maxlength="140" value="${esc(d.q||"")}" placeholder="例：What's your favorite movie?"></label>
     <label class="field"><span>お題の日本語訳</span><input class="in-t" id="dqj" maxlength="80" value="${esc(d.qja||"")}"></label>
@@ -1710,7 +1767,7 @@ function openAdmin(first){
   else if(seg==="app"){setH(ab,`<div class="card"><h2>アプリのアイコン</h2><p class="small muted" style="margin:0 0 10px">画面左上とブラウザのタブに表示されます。正方形に切り抜かれます。</p><div class="row"><span class="appicon on" style="width:64px;height:64px;border-radius:16px;${S.appIcon?`background-image:url(${S.appIcon})`:"background:var(--surface2)"}"></span><button class="btn sm" id="aip">画像を選ぶ</button>${S.appIcon?`<button class="btn sm line" id="air">削除</button>`:""}</div></div>`);
    $("#aip",ab).onclick=async()=>{const d=await pickImage(256);if(!d)return;try{await S.db.doc("settings/app").set({icon:d,by:S.me,updatedAt:Date.now()});SND.ok();toast("アイコンを変更しました")}catch(e){dbErr(e);toast("保存できませんでした")}};
    const ar=$("#air",ab);if(ar)ar.onclick=()=>S.db.doc("settings/app").delete().then(()=>toast("アイコンを削除しました")).catch(()=>toast("削除できませんでした"))}
-  else if(seg==="team"){const t=S.team,tp=teamProgress();setH(ab,`<div class="card"><h2>🏁 チーム目標</h2>${t&&tp?`<b>${esc(t.title)}</b><div class="small muted">${fmtMD(t.start)} 〜 ${fmtMD(t.end)}</div><div class="row" style="margin-top:8px"><b class="num grow">${fmtMin(tp.sum)} / ${fmtMin(t.minutes)}</b><b class="num">${tp.pct}%</b></div><div class="gbar big"><i style="width:${tp.pct}%"></i></div>`:`<p class="small muted" style="margin:0">設定されたチーム目標はありません。</p>`}<button class="btn block" style="margin-top:14px" id="tge">${t?"編集する":"チーム目標を設定"}</button></div>`);$("#tge",ab).onclick=teamGoalSheet}
+  else if(seg==="team"){const t=S.team,tp=teamProgress();setH(ab,`<div class="card"><h2>チームの目標</h2>${t&&tp?`<b>${esc(t.title)}</b><div class="small muted">${fmtMD(t.start)} 〜 ${fmtMD(t.end)}</div><div class="row" style="margin-top:8px"><b class="num grow">${fmtMin(tp.sum)} / ${fmtMin(t.minutes)}</b><b class="num">${tp.pct}%</b></div><div class="gbar big"><i style="width:${tp.pct}%"></i></div>`:`<p class="small muted" style="margin:0">設定されたチーム目標はありません。</p>`}<button class="btn block" style="margin-top:14px" id="tge">${t?"編集する":"チーム目標を設定"}</button></div>`);$("#tge",ab).onclick=teamGoalSheet}
   else{const ids=Object.keys(S.profiles).sort((a,b)=>(S.profiles[b].totalMinutes||0)-(S.profiles[a].totalMinutes||0));
    if(S.mode==="cloud"&&!S.emailMap){S.emailMap={};S.cuser.profiles(ids).then(pr=>{Object.keys(pr).forEach(id=>{if(pr[id]&&pr[id].email)S.emailMap[id]=pr[id].email});draw(false)}).catch(()=>{})}
    if(S.mode==="firebase"&&!S.emailMap){S.emailMap={};Promise.all(ids.map(async id=>{try{const sn=await S.db.doc("emails/"+id).get();if(sn.exists)S.emailMap[id]=dataOf(sn).email}catch(e){}})).then(()=>draw(false))}
@@ -1838,15 +1895,15 @@ function openNotifySettings(){
  function pushSection(){
   if(PUSH.server===null)return skCard(2);
   if(!PUSH.server){const bp=("Notification"in window)?Notification.permission:"unsupported";const canAsk=bp==="default"&&!inIframe();
-   return `<div class="card"><h2>📱 アプリを閉じているときの通知</h2><p class="small muted" style="margin:0 0 10px">この版では、アプリを開いている間（ほかのアプリを見ていても、このページが開いたままなら）通知します。完全に閉じていても届くプッシュ通知には、通知用サーバー（english-circle-pwa.zip）の公開が必要です。</p>
+   return `<div class="card"><h2>アプリを閉じているときの通知</h2><p class="small muted" style="margin:0 0 10px">この版では、アプリを開いている間（ほかのアプリを見ていても、このページが開いたままなら）通知します。完全に閉じていても届くプッシュ通知には、通知用サーバー（english-circle-pwa.zip）の公開が必要です。</p>
     ${canAsk?`<button class="btn block ghost" id="bperm">ブラウザの通知を許可する</button>`:bp==="granted"?`<div class="row small"><span class="chip g">許可済み</span><span class="muted">別のタブを見ている間も通知します</span></div>`:""}</div>`}
   if(ENV.ios&&ENV.inApp)return `<div class="card"><h2>Safariで開き直してください</h2><p class="small muted" style="margin:0 0 6px">LINEなどのアプリ内ブラウザでは、ホーム画面に追加できません。</p><div class="list">${step(1,"","画面の「…」または共有ボタンをタップ")}${step(2,"","「Safariで開く」を選ぶ")}${step(3,"","開いたSafariで、この通知設定をもう一度開く")}</div></div>`;
   if(ENV.ios&&ENV.iosVer&&ENV.iosVer<16.4)return `<div class="card"><h2>iOSのアップデートが必要です</h2><p class="small muted" style="margin:0">iPhoneでのプッシュ通知は iOS 16.4 以降で使えます。</p></div>`;
-  if(ENV.ios&&!ENV.standalone)return `<div class="card"><h2>📱 ホーム画面に追加すると、閉じていても届きます</h2><div class="list">${step(1,SHARE_IC,"画面下の共有ボタンをタップ","")}${step(2,ADD_IC,"「ホーム画面に追加」を選ぶ","")}${step(3,'<span class="avatar sm" style="border-radius:8px">🚀</span>',"ホーム画面のアイコンから開く","Safariのタブではなく、追加したアイコンから")}${step(4,"","この画面で「プッシュ通知をオンにする」","")}</div></div>`;
+  if(ENV.ios&&!ENV.standalone)return `<div class="card"><h2>ホーム画面に追加すると、閉じていても届きます</h2><div class="list">${step(1,SHARE_IC,"画面下の共有ボタンをタップ","")}${step(2,ADD_IC,"「ホーム画面に追加」を選ぶ","")}${step(3,'<span class="avatar sm" style="border-radius:8px">🚀</span>',"ホーム画面のアイコンから開く","Safariのタブではなく、追加したアイコンから")}${step(4,"","この画面で「プッシュ通知をオンにする」","")}</div></div>`;
   if(!pushSupported())return `<div class="card"><h2>このブラウザはプッシュ通知に対応していません</h2><p class="small muted" style="margin:0">Chrome、Edge、Safari の最新版でお試しください。</p></div>`;
   if(Notification.permission==="denied")return `<div class="card"><h2>プッシュ通知がブロックされています</h2><p class="small muted" style="margin:0">${ENV.ios?"「設定」→「通知」→「Poke Pan」で通知を許可してから、アプリを開き直してください。":"ブラウザのサイト設定で、このサイトの通知を「許可」にしてください。"}</p></div>`;
-  if(!PUSH.sub)return `<div class="card" style="text-align:center"><h2 style="justify-content:center">📱 アプリを閉じていても受け取る</h2><p class="small muted" style="margin:0 0 12px">上で選んだ通知が、ロック画面にも届くようになります。</p><button class="btn block" id="on">プッシュ通知をオンにする</button></div>`;
-  return `<div class="card"><h2>📱 プッシュ通知<span class="sp"></span><span class="chip g">オン</span></h2><p class="small muted" style="margin:0 0 10px">アプリを閉じていても、この端末に届きます。</p>
+  if(!PUSH.sub)return `<div class="card" style="text-align:center"><h2 style="justify-content:center">アプリを閉じていても受け取る</h2><p class="small muted" style="margin:0 0 12px">上で選んだ通知が、ロック画面にも届くようになります。</p><button class="btn block" id="on">プッシュ通知をオンにする</button></div>`;
+  return `<div class="card"><h2>プッシュ通知<span class="sp"></span><span class="chip g">オン</span></h2><p class="small muted" style="margin:0 0 10px">アプリを閉じていても、この端末に届きます。</p>
    <div class="li" ${PUSH.prefs.reminder?"":"hidden"} id="rmw" style="padding-top:0"><b class="grow">リマインダーの時刻</b><input type="time" class="in-t" id="rmt" value="${PUSH.remind}" style="width:auto;height:40px"></div>
    <button class="btn sm line" id="off">プッシュ通知をオフにする</button></div>`;
  }
@@ -2006,7 +2063,7 @@ function actText(a){
  if(a.type==="team")return"チーム目標を達成しました";return"";
 }
 function openMembers(){
- const ov=openOverlay("みんなの様子",`<div id="mbs"></div>`);const box=$("#mbs",ov.el);
+ const ov=openOverlay("メンバーの様子",`<div id="mbs"></div>`);const box=$("#mbs",ov.el);
  const draw=()=>{const ids=memberIds();const st=ids.filter(i=>presOf(i).state==="study"),on=ids.filter(i=>presOf(i).state==="online"),rest=ids.filter(i=>!["study","online"].includes(presOf(i).state));
   const row=id=>`<button class="li" data-m="${id}">${statusAvatar(id)}<div class="grow"><b>${esc(nameOf(id))}${id===S.me?' <span class="small muted">（あなた）</span>':""}</b><div class="small ${presOf(id).state==="study"?"":"muted"}" style="${presOf(id).state==="study"?"color:var(--g-d);font-weight:700":""}">${esc(presText(id))}</div></div><div style="text-align:right"><div class="small muted">今週</div><b class="num small">${fmtMin(memberMin(id,weekStartYmd(),weekEndYmd()))}</b></div></button>`;
   const sec=(t,list)=>list.length?`<div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 0">${t}<span class="sp"></span><span class="chip n num">${list.length}</span></h2><div class="list">${list.map(row).join("")}</div></div>`:"";
@@ -2070,10 +2127,10 @@ function openPlay(){
  const draw=()=>{const w=dailyWord(),mw=S.games.find(g=>g.id===`w_${today()}_${S.me}`),q=dailyIce(),nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
   const best=S.games.filter(g=>g.type==="ta"&&g.week===weekStartYmd()).sort((a,b)=>b.score-a.score)[0];
   setH(box,`<p class="small muted" style="margin:12px 2px 0">毎日ちょっとずつ。結果はみんなに共有されます。</p>
-   <button class="gcard big" id="g1"><span class="ge">📘</span><div class="grow"><b>今日のワード</b><div class="small muted">${mw?(mw.correct?"正解しました":"挑戦済み"):"1日1問。意味を4択で当てよう"}${gameStreak()?` ・ ${gameStreak()}日連続正解`:""}</div></div></button>
-   <button class="gcard big" id="g2"><span class="ge">⏱️</span><div class="grow"><b>単語タイムアタック</b><div class="small muted">30秒で何問解ける？${best?` ・ 今週の1位 ${esc(nameOf(best.by))} ${best.score}点`:""}</div></div></button>
-   <button class="gcard big" id="g3"><span class="ge">💬</span><div class="grow"><b>今日のお題</b><div class="small muted">${esc(q[1])} ・ ${nq}人が回答</div></div></button>
-   <button class="gcard big" id="g4"><span class="ge">🎲</span><div class="grow"><b>質問ガチャ</b><div class="small muted">話題に音声で答えると、英語と日本語で読み上げます</div></div></button>
+   <button class="gcard big" id="g1"><span class="ge" style="font-family:var(--num);font-weight:800;font-size:20px;color:var(--g-d)">Aa</span><div class="grow"><b>今日のワード</b><div class="small muted">${mw?(mw.correct?"正解しました":"挑戦済み"):"1日1問。意味を4択で当てよう"}${gameStreak()?` ・ ${gameStreak()}日連続正解`:""}</div></div></button>
+   <button class="gcard big" id="g2"><span class="ge" style="color:var(--g-d)">${I.rec}</span><div class="grow"><b>単語タイムアタック</b><div class="small muted">30秒で何問解ける？${best?` ・ 今週の1位 ${esc(nameOf(best.by))} ${best.score}点`:""}</div></div></button>
+   <button class="gcard big" id="g3"><span class="ge" style="color:var(--g-d)">${I.chat}</span><div class="grow"><b>今日のお題</b><div class="small muted">${esc(q[1])} ・ ${nq}人が回答</div></div></button>
+   <button class="gcard big" id="g4"><span class="ge" style="font-family:var(--num);font-weight:800;font-size:20px;color:var(--g-d)">?</span><div class="grow"><b>質問ガチャ</b><div class="small muted">話題に音声で答えると、英語と日本語で読み上げます</div></div></button>
    <h3 style="margin:22px 2px 4px;font-size:16px">みんなで遊ぶ</h3><p class="small muted" style="margin:0 2px">対面や通話をしながら、それぞれのスマホで参加します。</p>
    ${Object.entries(PARTY).map(([k,g])=>{const n=(S.prooms||[]).filter(r=>r.game===k&&r.status==="lobby"&&Date.now()-(r.updatedAt||0)<36e5).length;return `<button class="gcard big" data-party="${k}"><span class="ge">${g.icon}</span><div class="grow"><b>${g.name}</b><div class="small muted">${g.min}〜${g.max}人 ・ ${esc(g.desc)}</div></div>${n?`<span class="chip o">${n}部屋募集中</span>`:""}</button>`}).join("")}`);
   $$("[data-party]",box).forEach(b=>b.onclick=()=>partyHub(b.dataset.party));
@@ -2194,11 +2251,11 @@ function heroCard(){
    <div class="lvb"><small>Lv.</small><b class="num">${lv.L}</b></div>
    <div class="grow" style="min-width:0"><div class="row" style="gap:6px"><b class="grow">${esc(lv.title)}</b><span class="small muted num">次のLvまで ${fmtMin(lv.left)}</span></div>
     <div class="xpbar"><i style="width:${lv.pct}%"></i></div></div>
-   <div class="streak ${sk.todayDone?"on":""}" title="連続学習日数"><span>🔥</span><b class="num">${sk.n}</b><small>日連続</small></div>
+   <div class="streak ${sk.todayDone?"on":""}" title="連続学習日数"><span style="font-size:13px;font-weight:800;letter-spacing:.06em">STREAK</span><b class="num">${sk.n}</b><small>日連続</small></div>
   </div>
   <div class="row" style="gap:14px;margin-top:14px;align-items:center">
    <div class="mring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${R}" class="rt"/><circle cx="40" cy="40" r="${R}" class="rf" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pct)}"/></svg><div><b class="num">${ms.done}</b><small>/${ms.target}分</small></div></div>
-   <div class="grow"><div class="small muted" style="font-weight:700">今日のミッション</div><b style="font-size:15.5px">${ms.done>=ms.target?"達成しました 🎉":`あと${ms.target-ms.done}分 勉強しよう`}</b>
+   <div class="grow"><div class="small muted" style="font-weight:700">Today's Mission</div><b style="font-size:15.5px">${ms.done>=ms.target?"達成しました":`あと${ms.target-ms.done}分 勉強しよう`}</b>
     <div class="small muted">${sk.todayDone?`${sk.n}日連続で記録中`:sk.n?`今日記録すると${sk.n+1}日連続`:"今日から連続記録をはじめよう"}</div>
     ${ms.done>=ms.target?"":`<button class="btn sm" id="hgo" style="margin-top:8px">記録する</button>`}</div>
   </div>
@@ -2207,7 +2264,7 @@ function heroCard(){
  </div>`;
 }
 function badgeCard(){const got=new Set(earnedBadges());
- return `<div class="card"><h2>🏅 バッジ<span class="sp"></span><span class="chip g num">${got.size}/${BADGES.length}</span></h2><div class="badges">${BADGES.map(b=>`<button class="bdg ${got.has(b[0])?"on":""}" data-b="${b[0]}"><span>${b[1]}</span><small>${esc(b[2])}</small></button>`).join("")}</div></div>`}
+ return `<div class="card"><h2>バッジ<span class="sp"></span><span class="chip g num">${got.size}/${BADGES.length}</span></h2><div class="badges">${BADGES.map(b=>`<button class="bdg ${got.has(b[0])?"on":""}" data-b="${b[0]}"><span>${b[1]}</span><small>${esc(b[2])}</small></button>`).join("")}</div></div>`}
 /* ========== voice: speech-to-text, translation, text-to-speech ========== */
 let sampleFn;async function getSample(){if(sampleFn!==undefined)return sampleFn;try{sampleFn=window.claude&&typeof window.claude.use==="function"?await Promise.race([window.claude.use("sample"),sleep(10000).then(()=>null)]):null}catch(e){sampleFn=null}return sampleFn}
 const hasJa=t=>/[\u3040-\u30ff\u3400-\u9fff]/.test(t);
@@ -2259,28 +2316,30 @@ const BF_Q=[["What is {n}'s favorite food?","{n}の好きな食べ物は？"],["
 const PARTY={
  wordwolf:{name:"ワードウルフ",icon:"🐺",min:3,max:8,desc:"1人だけ違う英単語を持つ「ウルフ」を、英語の会話で探します。"},
  jinro:{name:"人狼",icon:"🌕",min:4,max:12,desc:"人狼・占い師・騎士・村人に分かれ、決着がつくまで夜と昼をくり返します。"},
- ito:{name:"ito",icon:"🔢",min:2,max:10,desc:"配られた数字の大きさを、お題に沿った言葉で表現して、小さい順に並べます。"},
+ ito:{name:"ito",icon:"🔢",min:2,max:10,desc:"配られた数字の大きさを、お題に沿った言葉で表現して、小さい順に並べます。お題が英単語になる「英単語モード」も選べます。"},
  bestie:{name:"ベストフレンドゲーム",icon:"💞",min:3,max:10,desc:"主役についての質問に、主役の答えを予想して当てます。"}
 };
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function setupParty(game,players,round,prev){
+function setupParty(game,players,round,prev,mode){
  const n=players.length,sh=shuffle(players);
  if(game==="wordwolf"){const pr=shuffle(pick(WW_PAIRS));const wolf=pick(players);const words={};players.forEach(p=>words[p]=p===wolf?pr[1]:pr[0]);return{phase:"talk",data:{words,wolf,endAt:Date.now()+180e3}}}
  if(game==="jinro"){const roles={};const w=n>=7?2:1;const deck=[];for(let i=0;i<w;i++)deck.push("wolf");deck.push("seer");if(n>=5)deck.push("knight");while(deck.length<n)deck.push("villager");sh.forEach((p,i)=>roles[p]=deck[i]);return{phase:"night",data:{roles,alive:players.slice(),day:1,log:[],checks:{}}}}
- if(game==="ito"){const nums={};const pool=shuffle([...Array(100)].map((_,i)=>i+1));players.forEach((p,i)=>nums[p]=pool[i]);return{phase:"express",data:{nums,theme:pick(ITO_THEMES),order:[]}}}
+ if(game==="ito"){const nums={};const pool=shuffle([...Array(100)].map((_,i)=>i+1));players.forEach((p,i)=>nums[p]=pool[i]);if(mode==="enword"){const w=pick(WORDS);return{phase:"express",data:{nums,theme:[w[0],w[1]],themeMode:"enword",order:[]}}}return{phase:"express",data:{nums,theme:pick(ITO_THEMES),themeMode:"normal",order:[]}}}
  if(game==="bestie"){const target=players[(round-1)%n];return{phase:"answer",data:{target,q:pick(BF_Q),scores:(prev&&prev.scores)||{}}}}
 }
-async function createParty(game){
+async function createParty(game,mode){
  const id="pr_"+rid(),now=Date.now();
- try{await S.db.doc("rooms/"+id).set({game,host:S.me,players:[S.me],status:"lobby",phase:"lobby",data:{},round:0,createdAt:now,updatedAt:now});SND.ok();vib([20,40,20]);openParty(id)}catch(e){dbErr(e);toast("部屋を作れませんでした")}
+ try{await S.db.doc("rooms/"+id).set({game,mode:mode||"normal",host:S.me,players:[S.me],status:"lobby",phase:"lobby",data:{},round:0,createdAt:now,updatedAt:now});SND.ok();vib([20,40,20]);openParty(id)}catch(e){dbErr(e);toast("部屋を作れませんでした")}
 }
 function partyHub(game){
- const g=PARTY[game];const open=(S.prooms||[]).filter(r=>r.game===game&&r.status!=="done"&&Date.now()-(r.updatedAt||0)<6*36e5);
+ const g=PARTY[game];let pmode="normal";const open=(S.prooms||[]).filter(r=>r.game===game&&r.status!=="done"&&Date.now()-(r.updatedAt||0)<6*36e5);
  openSheet(`<div class="row" style="gap:12px"><span style="font-size:40px">${g.icon}</span><div class="grow"><h3>${g.name}</h3><div class="small muted">${g.min}〜${g.max}人 ・ 対面や通話をしながら遊ぶのがおすすめ</div></div></div>
   <p style="margin:10px 0 0">${g.desc}</p>
+  ${game==="ito"?`<div class="row" style="gap:8px;margin-top:14px"><button class="btn sm grow" data-pmode="normal">通常モード</button><button class="btn sm ghost grow" data-pmode="enword">英単語モード</button></div><p class="small muted" style="margin:8px 2px 0">英単語モードでは、お題が英単語になります。その単語から連想して、数字の大きさを表現します。</p>`:""}
   <button class="btn block" id="pcr" style="margin-top:14px">部屋を作る</button>
   ${open.length?`<h4 style="margin:16px 0 4px">参加できる部屋</h4><div class="list">${open.map(r=>`<button class="li" data-r="${r.id}">${avatar(r.host,"sm")}<div class="grow"><b class="small">${esc(nameOf(r.host))}の部屋</b><div class="small muted">${r.players.length}人 ・ ${r.status==="lobby"?"参加者を募集中":"プレイ中"}</div></div><span class="chip ${r.players.includes(S.me)?"g":"o"}">${r.players.includes(S.me)?"開く":"参加"}</span></button>`).join("")}</div>`:""}`,(sh,close)=>{
-  $("#pcr",sh).onclick=()=>{close();setTimeout(()=>createParty(game),300)};
+  $$("[data-pmode]",sh).forEach(b=>b.onclick=()=>{pmode=b.dataset.pmode;$$("[data-pmode]",sh).forEach(x=>x.classList.toggle("ghost",x.dataset.pmode!==pmode))});
+  $("#pcr",sh).onclick=()=>{close();setTimeout(()=>createParty(game,pmode),300)};
   $$("[data-r]",sh).forEach(b=>b.onclick=()=>{close();setTimeout(()=>openParty(b.dataset.r),300)});
  });
 }
@@ -2297,7 +2356,7 @@ function openParty(id){
  const cur=()=>{const o={};Object.entries(inputs).forEach(([k,v])=>{if(v&&v.round===room.round)o[k]=v});return o};
  const upd=d=>ref.update({...d,updatedAt:Date.now()}).catch(e=>{dbErr(e);toast("更新できませんでした")});
  const send=v=>S.db.doc(`rooms/${id}/in/${me}`).set({v,round:room.round,at:Date.now()}).then(()=>{vib(12)}).catch(e=>{dbErr(e);toast("送信できませんでした")});
- const start=()=>{const r=(room.round||0)+1;const st=setupParty(room.game,room.players,r,room.data);SND.success();upd({status:"play",round:r,phase:st.phase,data:st.data})};
+ const start=()=>{const r=(room.round||0)+1;const st=setupParty(room.game,room.players,r,room.data,room.mode);SND.success();upd({status:"play",round:r,phase:st.phase,data:st.data})};
  const plist=(ins,label="✓")=>`<div class="pls">${room.players.map(p=>`<span class="${ins&&ins[p]?"ok":""}">${avatar(p,"sm")}<em>${esc((nameOf(p).split(/\s+/).pop()||"").slice(0,4))}</em>${ins&&ins[p]?`<i>${label}</i>`:""}</span>`).join("")}</div>`;
  const timer=endAt=>{const left=Math.max(0,Math.ceil((endAt-Date.now())/1e3));return `<div class="ptimer ${left<=30?"warn":""}"><b class="num">${Math.floor(left/60)}:${pad2(left%60)}</b><span>残り時間</span></div>`};
  const voteBlock=(c,title)=>{const mine=c[me]&&c[me].v;return `<div class="card"><h2>${title}<span class="sp"></span><span class="chip n num">${Object.keys(c).length}/${room.players.length}</span></h2><div class="choices">${room.players.filter(p=>p!==me).map(p=>`<button class="choice ${mine===p?"right":""}" data-act="vote" data-v="${p}"><span class="row" style="gap:10px;justify-content:center">${avatar(p,"sm")}${esc(nameOf(p))}</span></button>`).join("")}</div></div>`};
@@ -2308,7 +2367,7 @@ function openParty(id){
   let html="";
   if(room.status==="done")html=`<div class="empty" style="margin-top:40px">この部屋は終了しました</div>`;
   else if(room.status==="lobby"){
-   html=`<div class="card" style="text-align:center"><div style="font-size:44px">${g.icon}</div><h2 style="justify-content:center">${g.name}</h2><p class="small muted" style="margin:0 0 10px">${g.desc}</p>${plist()}<p class="small muted" style="margin:10px 0 0">${room.players.length}人参加中（${g.min}〜${g.max}人）</p></div>
+   html=`<div class="card" style="text-align:center"><div style="font-size:44px">${g.icon}</div><h2 style="justify-content:center">${g.name}</h2><p class="small muted" style="margin:0 0 10px">${g.desc}</p>${room.game==="ito"&&room.mode==="enword"?'<span class="chip g" style="margin-bottom:10px">英単語モード</span>':""}${plist()}<p class="small muted" style="margin:10px 0 0">${room.players.length}人参加中（${g.min}〜${g.max}人）</p></div>
     ${!inRoom?`<button class="btn block" data-act="join">参加する</button>`:isHost?`<button class="btn block" data-act="start" ${room.players.length<g.min?"disabled":""}>${room.players.length<g.min?`あと${g.min-room.players.length}人で開始できます`:"ゲームを始める"}</button><button class="btn block ghost" data-act="invite" style="margin-top:10px">全体チャットで募集する</button>`:`<p class="small muted" style="text-align:center">ホストが始めるのを待っています…</p>`}`;
   }
   else if(!inRoom)html=`<div class="empty" style="margin-top:40px">このゲームはプレイ中です。次のラウンドから参加できます</div><button class="btn block ghost" data-act="join">参加を予約する</button>`;
@@ -2380,9 +2439,9 @@ function openParty(id){
      ${isHost?`<button class="btn block" data-act="start">もう一度遊ぶ</button>`:""}`}
   }
   if(game==="ito"){
-   const th=`<div class="wcard"><div class="small muted">お題</div><div class="qen">${esc(d.theme[0])}</div><div class="small muted">1が最も小さく、100が最も大きい</div></div>`;
+   const enw=d.themeMode==="enword";const th=`<div class="wcard"><div class="small muted">お題${enw?" ・ 英単語モード":""}</div><div class="qen">${esc(d.theme[0])}</div><div class="small muted">${enw?`${esc(d.theme[1]||"")} ・ この単語から連想して表現しよう。`:""}1が最も小さく、100が最も大きい</div></div>`;
    if(ph==="express"){const mine=c[me];return `${th}<div class="card" style="text-align:center"><div class="small muted">あなたの数字（1〜100）</div><div class="tamin num" data-act="reveal" style="cursor:pointer">${local.reveal?d.nums[me]:"？"}</div><div class="small muted">${local.reveal?"タップで隠す":"タップして表示"}</div></div>
-    <div class="card"><b>数字の大きさを、お題に合うもので表現しよう</b><p class="small muted" style="margin:4px 0 8px">例：お題「人気の食べ物」で 95 → 焼肉、10 → ゴーヤ</p><div class="row"><input class="in-t grow" id="itox" maxlength="40" value="${esc(mine?mine.v:"")}" placeholder="例：焼肉"><button class="btn sm" data-act="itosend" style="height:48px">${mine?"更新":"出す"}</button></div></div>
+    <div class="card"><b>数字の大きさを、お題に合うもので表現しよう</b><p class="small muted" style="margin:4px 0 8px">${d.themeMode==="enword"?`例：お題「brave（勇敢な）」のイメージで 95 → ライオン、10 → 子猫`:`例：お題「人気の食べ物」で 95 → 焼肉、10 → ゴーヤ`}</p><div class="row"><input class="in-t grow" id="itox" maxlength="40" value="${esc(mine?mine.v:"")}" placeholder="${d.themeMode==="enword"?"例：ライオン":"例：焼肉"}"><button class="btn sm" data-act="itosend" style="height:48px">${mine?"更新":"出す"}</button></div></div>
     <div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 0">みんなの表現</h2><div class="list">${room.players.map(p=>`<div class="li">${avatar(p,"sm")}<b class="grow">${c[p]?esc(c[p].v):'<span class="muted">考え中…</span>'}</b></div>`).join("")}</div></div>`}
    if(ph==="order"){const ord=d.order||room.players;return `${th}<div class="card"><h2>小さい順に並べよう<span class="sp"></span>${isHost?'<span class="small muted">↑↓で並べ替え</span>':""}</h2><p class="small muted" style="margin:0 0 8px">みんなで相談して、ホストが並べます。上が小さい数字です。</p>
     <div class="list">${ord.map((p,i)=>`<div class="li"><b class="num" style="width:20px">${i+1}</b>${avatar(p,"sm")}<div class="grow"><b>${esc(c[p]?c[p].v:"-")}</b><div class="small muted">${esc(nameOf(p))}</div></div>${isHost?`<button class="iconbtn" data-act="up" data-v="${i}" ${i===0?"disabled":""}>↑</button><button class="iconbtn" data-act="down" data-v="${i}" ${i===ord.length-1?"disabled":""}>↓</button>`:""}</div>`).join("")}</div></div>
@@ -2443,7 +2502,7 @@ const TUT=[
  {art:"⏱️",bg:"var(--blue-t)",title:"学習を記録する",body:["「記録」タブで、手入力・ストップウォッチ・タイマーから選べます","カテゴリと一言コメントも残せます"]},
  {art:"🔥",bg:"var(--or-t)",title:"ロケット・レベル・バッジ",body:["ホームの「発射」で、今月の学習時間に応じた高さまで飛びます","記録するほどレベルが上がり、続けると🔥連続日数がのびます"]},
  {art:"🔔",bg:"var(--or-t)",title:"大事なことは通知でお知らせ",body:["出欠の締め切り前、活動の2〜3時間前（あなたのチームつき）、チームの決定・変更、週のはじめ、受験日などをお知らせします","「メニュー」→「通知設定」で、受け取る種類を選べます。プッシュ通知をオンにすると、アプリを閉じていても届きます"]},
- {art:"☰",bg:"var(--g-tt)",title:"メニューから全部の機能へ",body:["お知らせ・目標・みんなの様子・あそぶ・マイページ・通知設定は「メニュー」タブにまとまっています","右上のベルからもお知らせを開けます","どの画面も左上の「戻る」か、下のタブで1タップで戻れます"],last:true}
+ {art:"☰",bg:"var(--g-tt)",title:"メニューから全部の機能へ",body:["お知らせ・目標・メンバーの様子・あそぶ・マイページ・通知設定は「メニュー」タブにまとまっています","右上のベルからもお知らせを開けます","どの画面も左上の「戻る」か、下のタブで1タップで戻れます"],last:true}
 ];
 function openTutorial(first){
  let i=0;const el=document.createElement("div");el.className="tut";el.setAttribute("role","dialog");el.setAttribute("aria-label","使い方");
@@ -3067,7 +3126,7 @@ function openGoals(week=weekStartYmd(),{prompt=false}={}){
  const ov=openOverlay(week===weekStartYmd()?"今週の目標":`${fmtMD(week).replace(/（.）/,"")}からの週の目標`,`<div id="gb"></div>`);const box=$("#gb",ov.el);
  const draw=()=>{
   const wp=weekProgress(week);
-  box.innerHTML=`${prompt||!goalOf(week)?`<div class="card" style="background:var(--g-tt);border-color:var(--g)"><h2>📅 新しい週がはじまりました</h2>
+  box.innerHTML=`${prompt||!goalOf(week)?`<div class="card" style="background:var(--g-tt);border-color:var(--g)"><h2>新しい週がはじまりました</h2>
     ${last?`<p class="small muted" style="margin:0 0 8px">先週の結果：達成率 <b class="num" style="color:var(--ink)">${lp.pct}%</b> ・ 合計 ${fmtMin(lp.total)}</p>${goalBars(lp,4)}<button class="btn block big" id="carry" style="margin-top:14px">先週と同じ目標ではじめる</button><p class="small muted" style="margin:8px 2px 0">または、下で調整してから保存できます。</p>`:`<p class="muted" style="margin:0">今週の目標を決めましょう。あとからいつでも変えられます。</p>`}</div>`:""}
    ${goalOf(week)?`<div class="card"><h2>今の進み具合</h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">記録画面で保存した学習は、カテゴリに合う目標に自動で反映されます</span></div>${goalBars(wp)}
     ${(goalOf(week).tasks||[]).length?`<h3 class="sec-t" style="margin-top:18px">タスクを進める</h3>${goalOf(week).tasks.map((t,i)=>`<div class="task ${(t.count||0)>=t.target?"done":""}"><button class="chk2 ${(t.count||0)>=t.target?"on":""}" data-tk="${i}" aria-label="完了にする">${CHECK_SVG}</button><b class="grow">${esc(t.label)}</b><button class="iconbtn" data-tm="${i}" aria-label="1減らす" style="background:var(--surface)">−</button><span class="cnt">${t.count||0}/${t.target}${esc(t.unit||"")}</span><button class="iconbtn" data-tp="${i}" aria-label="1増やす" style="background:var(--surface)">＋</button></div>`).join("")}`:""}</div>`:""}
@@ -3166,7 +3225,7 @@ VIEWS.menu=()=>{
    setH(el,`<div class="row" style="gap:14px;margin:8px 2px 4px">${avatar(S.me,"lg")}<div class="grow"><b style="font-size:19px">${esc(p?p.name:"")}</b><div class="small muted">${esc(p?[p.university,p.grade].filter(Boolean).join(" "):"")}</div></div></div>
     <div class="mtiles">${tile("notice","📣","お知らせ",nu?`未読 ${nu}件`:"すべて既読",nu)}${tile("plan","📅","予定・出欠",un?`未回答 ${un}件`:"回答済み",un)}
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
-     ${tile("members","👥","みんなの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
+     ${tile("members","👥","メンバーの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
      ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
@@ -3195,10 +3254,10 @@ function quickPanel(){
  const r=nx&&myRsvp(nx.id);
  const rs=!nx?["予定なし",""]:un.length?["未回答","attn"]:r?[RSVP_L[r.status],r.status==="going"?"good":r.status==="late"?"attn":""]:absentByDefault(nx)?["欠席扱い","attn"]:["—",""];
  return `<div class="qp">
-  <button class="qt ${rs[1]}" data-q="rsvp"><span class="qi">📅</span><div><b>出欠を回答</b><div class="qs sm">${rs[0]}</div></div>${un.length?`<span class="badge">${un.length}</span>`:""}</button>
-  <button class="qt ${td?"good":""}" data-q="rec"><span class="qi">⏱️</span><div><b>学習を記録</b><div class="qs">今日 ${fmtMin(td)}</div></div></button>
-  <button class="qt ${mt?"good":""}" data-q="team"><span class="qi">👥</span><div><b>チーム分け</b><div class="qs ${mt?"":"sm"}">${mt?teamName(mt.id):S.isAdmin?"作る":"まだ"}</div></div></button>
-  <button class="qt ${wp.pct>=100?"good":""}" data-q="goal"><span class="qi">🎯</span><div><b>今週の目標</b><div class="qs ${wp.items.length?"":"sm"}">${wp.items.length?wp.pct+"%":"未設定"}</div></div></button></div>`;
+  <button class="qt ${rs[1]}" data-q="rsvp"><span class="qi">${I.cal}</span><div><b>出欠を回答</b><div class="qs sm">${rs[0]}</div></div>${un.length?`<span class="badge">${un.length}</span>`:""}</button>
+  <button class="qt ${td?"good":""}" data-q="rec"><span class="qi">${I.rec}</span><div><b>学習を記録</b><div class="qs">今日 ${fmtMin(td)}</div></div></button>
+  <button class="qt ${mt?"good":""}" data-q="team"><span class="qi">${I.group}</span><div><b>チーム分け</b><div class="qs ${mt?"":"sm"}">${mt?teamName(mt.id):S.isAdmin?"作る":"まだ"}</div></div></button>
+  <button class="qt ${wp.pct>=100?"good":""}" data-q="goal"><span class="qi">${I.flag}</span><div><b>今週の目標</b><div class="qs ${wp.items.length?"":"sm"}">${wp.items.length?wp.pct+"%":"未設定"}</div></div></button></div>`;
 }
 function bindQuick(root){
  $$("[data-q]",root).forEach(b=>b.onclick=()=>{const q=b.dataset.q;
@@ -3209,9 +3268,9 @@ function bindQuick(root){
 }
 function weekGoalCard(){
  const wp=weekProgress();
- if(!wp.items.length)return `<div class="card"><h2>🎯 今週の目標</h2><p class="muted" style="margin:0">まだ設定されていません。時間・カテゴリ・タスクを決めましょう。</p><button class="btn block" id="hwg" style="margin-top:12px">今週の目標を設定</button></div>`;
+ if(!wp.items.length)return `<div class="card"><h2>今週のゴール</h2><p class="muted" style="margin:0">まだ設定されていません。時間・カテゴリ・タスクを決めましょう。</p><button class="btn block" id="hwg" style="margin-top:12px">今週の目標を設定</button></div>`;
  const tasks=(wp.goal&&wp.goal.tasks)||[];
- return `<div class="card"><h2>🎯 今週の目標<span class="sp"></span><button class="btn sm ghost" id="hwg">編集</button></h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">${wp.pct>=100?"すべて達成！":`残り${daysLeftInWeek()}日`}</span></div>${goalBars(wp,6)}
+ return `<div class="card"><h2>今週のゴール<span class="sp"></span><button class="btn sm ghost" id="hwg">編集</button></h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">${wp.pct>=100?"すべて達成！":`残り${daysLeftInWeek()}日`}</span></div>${goalBars(wp,6)}
   ${tasks.length?`<div style="margin-top:10px">${tasks.slice(0,3).map((t,i)=>`<div class="task ${(t.count||0)>=t.target?"done":""}"><b class="grow" style="font-size:15px">${esc(t.label)}</b><span class="cnt">${t.count||0}/${t.target}${esc(t.unit||"")}</span><button class="btn sm" data-htp="${i}" aria-label="${esc(t.label)}を1つ進める">＋1</button></div>`).join("")}</div>`:""}</div>`;
 }
 

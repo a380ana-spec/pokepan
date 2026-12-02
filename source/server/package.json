@@ -1,0 +1,1 @@
+{"dependencies":{"web-push":"^3.6.7"},"description":"Web Push server for Poke Pan (implements the /api/push endpoints the app calls)","main":"index.js","name":"poke-pan-push-server","private":true,"scripts":{"start":"node index.js"},"type":"commonjs","version":"1.0.0"}

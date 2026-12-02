@@ -11,8 +11,10 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 cfg = json.load(open(os.path.join(here, 'site-config.json'), encoding='utf-8'))
 build = [sys.executable, os.path.join(here, 'build.py')]
-site = json.load(open(os.path.join(here, 'site.json'), encoding='utf-8'))['siteUrl']   # published address (for link previews)
-subprocess.run(build, check=True, env=dict(os.environ, POKEPAN_FIREBASE_CONFIG=json.dumps(cfg), POKEPAN_SITE_URL=site))
+sj = json.load(open(os.path.join(here, 'site.json'), encoding='utf-8'))
+site = sj['siteUrl']                      # published address (for link previews)
+push = sj.get('pushBase', '')             # URL of the push server (source/server), '' = none yet
+subprocess.run(build, check=True, env=dict(os.environ, POKEPAN_FIREBASE_CONFIG=json.dumps(cfg), POKEPAN_SITE_URL=site, POKEPAN_PUSH_BASE=push))
 pub = os.path.join(here, 'dist', 'public')
 copied = []
 for f in sorted(os.listdir(pub)):

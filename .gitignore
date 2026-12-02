@@ -5,3 +5,5 @@ source/emu/firestore.rules
 source/emu/*.log
 node_modules/
 *.log
+source/server/node_modules/
+source/server/data.json

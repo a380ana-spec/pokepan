@@ -433,7 +433,7 @@ function openGoals(week=weekStartYmd(),{prompt=false}={}){
  const ov=openOverlay(week===weekStartYmd()?"今週の目標":`${fmtMD(week).replace(/（.）/,"")}からの週の目標`,`<div id="gb"></div>`);const box=$("#gb",ov.el);
  const draw=()=>{
   const wp=weekProgress(week);
-  box.innerHTML=`${prompt||!goalOf(week)?`<div class="card" style="background:var(--g-tt);border-color:var(--g)"><h2>📅 新しい週がはじまりました</h2>
+  box.innerHTML=`${prompt||!goalOf(week)?`<div class="card" style="background:var(--g-tt);border-color:var(--g)"><h2>新しい週がはじまりました</h2>
     ${last?`<p class="small muted" style="margin:0 0 8px">先週の結果：達成率 <b class="num" style="color:var(--ink)">${lp.pct}%</b> ・ 合計 ${fmtMin(lp.total)}</p>${goalBars(lp,4)}<button class="btn block big" id="carry" style="margin-top:14px">先週と同じ目標ではじめる</button><p class="small muted" style="margin:8px 2px 0">または、下で調整してから保存できます。</p>`:`<p class="muted" style="margin:0">今週の目標を決めましょう。あとからいつでも変えられます。</p>`}</div>`:""}
    ${goalOf(week)?`<div class="card"><h2>今の進み具合</h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">記録画面で保存した学習は、カテゴリに合う目標に自動で反映されます</span></div>${goalBars(wp)}
     ${(goalOf(week).tasks||[]).length?`<h3 class="sec-t" style="margin-top:18px">タスクを進める</h3>${goalOf(week).tasks.map((t,i)=>`<div class="task ${(t.count||0)>=t.target?"done":""}"><button class="chk2 ${(t.count||0)>=t.target?"on":""}" data-tk="${i}" aria-label="完了にする">${CHECK_SVG}</button><b class="grow">${esc(t.label)}</b><button class="iconbtn" data-tm="${i}" aria-label="1減らす" style="background:var(--surface)">−</button><span class="cnt">${t.count||0}/${t.target}${esc(t.unit||"")}</span><button class="iconbtn" data-tp="${i}" aria-label="1増やす" style="background:var(--surface)">＋</button></div>`).join("")}`:""}</div>`:""}
@@ -532,7 +532,7 @@ VIEWS.menu=()=>{
    setH(el,`<div class="row" style="gap:14px;margin:8px 2px 4px">${avatar(S.me,"lg")}<div class="grow"><b style="font-size:19px">${esc(p?p.name:"")}</b><div class="small muted">${esc(p?[p.university,p.grade].filter(Boolean).join(" "):"")}</div></div></div>
     <div class="mtiles">${tile("notice","📣","お知らせ",nu?`未読 ${nu}件`:"すべて既読",nu)}${tile("plan","📅","予定・出欠",un?`未回答 ${un}件`:"回答済み",un)}
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
-     ${tile("members","👥","みんなの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
+     ${tile("members","👥","メンバーの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
      ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
@@ -561,10 +561,10 @@ function quickPanel(){
  const r=nx&&myRsvp(nx.id);
  const rs=!nx?["予定なし",""]:un.length?["未回答","attn"]:r?[RSVP_L[r.status],r.status==="going"?"good":r.status==="late"?"attn":""]:absentByDefault(nx)?["欠席扱い","attn"]:["—",""];
  return `<div class="qp">
-  <button class="qt ${rs[1]}" data-q="rsvp"><span class="qi">📅</span><div><b>出欠を回答</b><div class="qs sm">${rs[0]}</div></div>${un.length?`<span class="badge">${un.length}</span>`:""}</button>
-  <button class="qt ${td?"good":""}" data-q="rec"><span class="qi">⏱️</span><div><b>学習を記録</b><div class="qs">今日 ${fmtMin(td)}</div></div></button>
-  <button class="qt ${mt?"good":""}" data-q="team"><span class="qi">👥</span><div><b>チーム分け</b><div class="qs ${mt?"":"sm"}">${mt?teamName(mt.id):S.isAdmin?"作る":"まだ"}</div></div></button>
-  <button class="qt ${wp.pct>=100?"good":""}" data-q="goal"><span class="qi">🎯</span><div><b>今週の目標</b><div class="qs ${wp.items.length?"":"sm"}">${wp.items.length?wp.pct+"%":"未設定"}</div></div></button></div>`;
+  <button class="qt ${rs[1]}" data-q="rsvp"><span class="qi">${I.cal}</span><div><b>出欠を回答</b><div class="qs sm">${rs[0]}</div></div>${un.length?`<span class="badge">${un.length}</span>`:""}</button>
+  <button class="qt ${td?"good":""}" data-q="rec"><span class="qi">${I.rec}</span><div><b>学習を記録</b><div class="qs">今日 ${fmtMin(td)}</div></div></button>
+  <button class="qt ${mt?"good":""}" data-q="team"><span class="qi">${I.group}</span><div><b>チーム分け</b><div class="qs ${mt?"":"sm"}">${mt?teamName(mt.id):S.isAdmin?"作る":"まだ"}</div></div></button>
+  <button class="qt ${wp.pct>=100?"good":""}" data-q="goal"><span class="qi">${I.flag}</span><div><b>今週の目標</b><div class="qs ${wp.items.length?"":"sm"}">${wp.items.length?wp.pct+"%":"未設定"}</div></div></button></div>`;
 }
 function bindQuick(root){
  $$("[data-q]",root).forEach(b=>b.onclick=()=>{const q=b.dataset.q;
@@ -575,8 +575,8 @@ function bindQuick(root){
 }
 function weekGoalCard(){
  const wp=weekProgress();
- if(!wp.items.length)return `<div class="card"><h2>🎯 今週の目標</h2><p class="muted" style="margin:0">まだ設定されていません。時間・カテゴリ・タスクを決めましょう。</p><button class="btn block" id="hwg" style="margin-top:12px">今週の目標を設定</button></div>`;
+ if(!wp.items.length)return `<div class="card"><h2>今週のゴール</h2><p class="muted" style="margin:0">まだ設定されていません。時間・カテゴリ・タスクを決めましょう。</p><button class="btn block" id="hwg" style="margin-top:12px">今週の目標を設定</button></div>`;
  const tasks=(wp.goal&&wp.goal.tasks)||[];
- return `<div class="card"><h2>🎯 今週の目標<span class="sp"></span><button class="btn sm ghost" id="hwg">編集</button></h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">${wp.pct>=100?"すべて達成！":`残り${daysLeftInWeek()}日`}</span></div>${goalBars(wp,6)}
+ return `<div class="card"><h2>今週のゴール<span class="sp"></span><button class="btn sm ghost" id="hwg">編集</button></h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">${wp.pct>=100?"すべて達成！":`残り${daysLeftInWeek()}日`}</span></div>${goalBars(wp,6)}
   ${tasks.length?`<div style="margin-top:10px">${tasks.slice(0,3).map((t,i)=>`<div class="task ${(t.count||0)>=t.target?"done":""}"><b class="grow" style="font-size:15px">${esc(t.label)}</b><span class="cnt">${t.count||0}/${t.target}${esc(t.unit||"")}</span><button class="btn sm" data-htp="${i}" aria-label="${esc(t.label)}を1つ進める">＋1</button></div>`).join("")}</div>`:""}</div>`;
 }

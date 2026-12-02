@@ -42,4 +42,5 @@
 - 日付はすべて日本時間（`jd()`, `today()`, `addDays()`, `jstMs()`）。`new Date().getDate()` などは使わない。
 - 文字と背景のコントラストは 4.5:1 以上、文字は13px以上、タップできる所は48px以上（`ui.test.js` が自動で測る）。
 - 未回答は欠席扱い（チーム設定で変更可）。締め切りは開始の3時間前が標準。
-- プッシュ通知サーバー（/api/push）はこのリポジトリにはない。`PUSH_BASE` が空なので、今はアプリ内の通知・お知らせのみ。
+- プッシュ通知サーバーは `source/server/`（Node + web-push。GitHub Pages では動かないので別のサービスに置く）。公開URLを `source/site.json` の `pushBase` に入れると publish.py が `PUSH_BASE` に組み込む。空のあいだはアプリ内の通知・お知らせのみ。手順は `source/server/README.md`。
+- デザインは v2（深緑 `--deep:#1E3932`・クリーム色）。深緑のカード（`.hero` `.wcard`）は `--g-d` ではなく `--deep` を使う（ダークモードで `--g-d` は明るい色になるため）。
