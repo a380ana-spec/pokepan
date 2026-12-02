@@ -2690,6 +2690,19 @@ async function txRun(fn){
  const w=[];const tx={get:async r=>{const s0=await r.get();if(!s0.exists||typeof r.acquire!=="function")return s0;await lock(r);return r.get()},set:(r,d)=>{w.push(()=>r.set(d));return tx},update:(r,d)=>{w.push(()=>r.update(d));return tx}};
  const res=await fn(tx);for(const f of w)await f();return res;
 }
+/* when many people answer at the same moment a transaction can give up (contention, slow network):
+   try again a couple of times after a short random wait instead of telling the person it failed */
+const TX_RETRY=new Set(["aborted","unavailable","deadline-exceeded","failed-precondition","resource-exhausted","resource_exhausted","internal","unknown"]);
+async function txRetry(run,{tries=6,conflict=null}={}){
+ for(let i=1;;i++){
+  try{return await run()}
+  catch(err){const code=err&&err.code;
+   // the database rules check "version goes up by exactly 1": a write computed from a version someone else
+   // has just replaced is refused as permission-denied. That is a conflict, not a real refusal -> recompute.
+   const retry=TX_RETRY.has(code)||(code==="permission-denied"&&conflict&&await conflict().catch(()=>false));
+   if(i>=tries||!retry)throw err;console.warn("tx retry",code);await sleep(150*i+Math.random()*450)}
+ }
+}
 function levelMap(ids){const o={};ids.forEach(u=>{const p=S.profiles[u];o[u]=p?levelOf(p.current):null});return o}
 function ctxFor(eid,t,att){
  const cfg=teamCfg(t&&t.cfg);
@@ -2706,8 +2719,10 @@ async function setRsvp(eid,status,{eta=null,reason=""}={}){
  EVX.rsvp[eid]={...(EVX.rsvp[eid]||{}),[S.me]:data};changed();   // optimistic
  const rref=S.db.doc(`events/${eid}/rsvp/${S.me}`),tref=S.db.doc(`events/${eid}/meta/teams`);
  try{
-  const res=await txRun(async tx=>{
-   const ts=await tx.get(tref);tx.set(rref,data);
+  let readV=null;
+  const changedSince=async()=>{if(readV==null)return false;const sn=await tref.get(S.mode==="firebase"?{source:"server"}:undefined);return sn.exists&&(dataOf(sn).version||0)!==readV};
+  const res=await txRetry(()=>txRun(async tx=>{
+   const ts=await tx.get(tref);readV=ts.exists?(dataOf(ts).version||0):null;tx.set(rref,data);
    if(!ts.exists)return null;const t=dataOf(ts);if(!t.generated)return null;
    const att={...(t.att||{}),[S.me]:status};
    const upd={att,version:(t.version||0)+1,updatedBy:S.me,updatedAt:Date.now()};
@@ -2715,7 +2730,7 @@ async function setRsvp(eid,status,{eta=null,reason=""}={}){
    if(!t.locked){r=rebalance(t.teams||[],ctxFor(eid,t,att));upd.teams=r.teams;
     if(r.moves.length||r.joined.length||r.left.length)upd.history=[...(t.history||[]),histEntry("auto-adjust",{uid:S.me,status},r)].slice(-40)}
    tx.update(tref,upd);return r;
-  });
+  }),{conflict:changedSince});
   SND.ok();vib([20,40,20]);
   toast(`「${RSVP_L[status]}」で回答しました${lateChange?"（締め切り後の変更として運営に通知されます）":""}`);
   if(res&&res.moves&&res.moves.length)setTimeout(()=>toast(`チームを自動で再調整しました（${res.moves.length}人が移動）`),2500);

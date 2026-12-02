@@ -1,0 +1,27 @@
+// Screenshots of the main screens (demo mode) for the release notes.
+const {chromium}=require("playwright");const OUT=process.env.OUT||"/tmp";
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const p=await ctx.newPage();
+ const closeOv=async()=>{for(let i=0;i<5;i++){const o=await p.$(".overlay.show [data-close]");if(!o)break;await o.click();await p.waitForTimeout(450)}};
+ await p.goto("http://localhost:8080/index.html?dev=1");await p.waitForTimeout(400);await p.evaluate(()=>localStorage.setItem("ec-mode","demo"));await p.reload();await p.waitForTimeout(500);
+ await p.click('#aseg button[data-m="signup"]');await p.fill("#ae","s@example.com");await p.fill("#ap","password123");await p.fill("#ac","password123");await p.click("#ago");await p.waitForTimeout(700);
+ await p.fill("#pf-name","佐藤 ゆい");await p.fill("#pf-bio","-");await p.fill("#pf-uni","U");await p.fill("#pf-fac","F");await p.selectOption("#pf-grade","2年");
+ await p.selectOption("#cur-exam","TOEIC");await p.fill("#cur-val","620");await p.selectOption("#tgt-exam","TOEIC");await p.fill("#tgt-val","800");await p.click("#pf-save");await p.waitForTimeout(1300);
+ await p.click("#tskip");await p.waitForTimeout(2300);await p.click("#carry").catch(()=>{});
+ await p.evaluate(async()=>{await saveGoal(weekStartYmd(),{totalMin:300,cats:{"リスニング":90,"単語":60},tasks:[{label:"単語",target:100,unit:"個",count:40},{label:"シャドーイング",target:3,unit:"回",count:1}]});
+  const lv=[350,450,500,550,600,650,700,750,800,850,900];for(let i=0;i<11;i++)await S.db.doc("profiles/m"+i).set({id:"m"+i,name:["田中","鈴木","高橋","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田"][i]+" "+["あや","けん","しょう","まい","りく","なな","ゆう","さき","たく","みお","そら"][i],bio:"-",university:"U",faculty:"F",grade:"1年",current:{exam:"TOEIC",value:String(lv[i])},target:{exam:"TOEIC",value:"900"},totalMinutes:0,createdAt:Date.now()});
+  await saveLog({minutes:45,mode:"manual",date:today(),category:"リスニング",comment:""});
+  await S.db.doc("profiles/"+S.me).update({examDate:addDays(today(),60),scoreHistory:[{id:"a",date:addDays(today(),-120),exam:"TOEIC",value:"540"},{id:"b",date:addDays(today(),-40),exam:"TOEIC",value:"620"}]});
+  const id="ev_demo";await S.db.doc("events/"+id).set({title:"英会話サークル 定例",date:addDays(today(),1),start:"18:30",end:"20:30",place:"3号館 201",status:"confirmed",note:"",deadlineH:3});
+  await S.db.doc(`events/${id}/meta/teams`).set({version:0,generated:false,locked:false,cfg:{...TEAM_DEFAULT},teams:[],att:{},history:[],deadlineAt:Date.now()-1});
+  for(let i=0;i<11;i++)await S.db.doc(`events/${id}/rsvp/m${i}`).set({status:i===3?"late":i===7?"absent":"going",eta:i===3?"19:00":null,reason:"",at:Date.now(),changedLate:false})});
+ await p.waitForTimeout(3500);
+ await p.evaluate(()=>generateTeams("ev_demo"));await p.waitForTimeout(1200);
+ await p.evaluate(()=>{go("home");window.scrollTo(0,0)});await p.waitForTimeout(800);await p.screenshot({path:OUT+"/r1-home.png"});
+ await p.click('#h-next .rsvp .late');await p.waitForTimeout(600);await p.screenshot({path:OUT+"/r2-late.png"});await p.click("#etago");await p.waitForTimeout(1500);
+ await p.evaluate(()=>{go("plan")});await p.waitForTimeout(800);await p.screenshot({path:OUT+"/r3-plan.png"});
+ await p.evaluate(()=>openEvent("ev_demo"));await p.waitForTimeout(900);await p.evaluate(()=>{const o=document.querySelector(".overlay.show .obody");o.scrollTo(0,520)});await p.waitForTimeout(300);await p.screenshot({path:OUT+"/r4-event.png"});await closeOv();
+ await p.evaluate(()=>openGoals());await p.waitForTimeout(800);await p.screenshot({path:OUT+"/r5-goals.png"});await closeOv();
+ await p.evaluate(()=>openTargetScore());await p.waitForTimeout(800);await p.screenshot({path:OUT+"/r6-score.png"});await closeOv();
+ await p.emulateMedia({colorScheme:"dark"});await p.evaluate(()=>{go("home");window.scrollTo(0,0)});await p.waitForTimeout(800);await p.screenshot({path:OUT+"/r7-home-dark.png"});
+ await p.evaluate(()=>go("menu"));await p.waitForTimeout(600);await p.screenshot({path:OUT+"/r8-menu-dark.png"});
+ await b.close()})();

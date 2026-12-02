@@ -1,0 +1,8 @@
+{
+  "name": "pokepan-emulator-tests",
+  "private": true,
+  "description": "Firebase SDK files served to the app during the emulator tests (test/run_all.sh copies them)",
+  "dependencies": {
+    "firebase": "10.14.1"
+  }
+}

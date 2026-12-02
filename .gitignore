@@ -1,0 +1,7 @@
+source/dist/
+source/.testroot/
+source/emu/node_modules/
+source/emu/firestore.rules
+source/emu/*.log
+node_modules/
+*.log
