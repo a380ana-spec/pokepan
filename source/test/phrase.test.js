@@ -19,8 +19,18 @@ const AUDIT=()=>{
  }
  return {breaks,bad};
 };
+const OVF=()=>{const out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const r=document.createRange();
+ while((n=w.nextNode())){const t=n.nodeValue.replace(/​/g,"").trim();if(!t)continue;const el=n.parentElement;if(!el||el.closest("script,style,svg,textarea,input,select,.tut:not(.show)"))continue;
+  const cs=getComputedStyle(el);if(cs.visibility==="hidden"||cs.display==="none")continue;
+  let box=el;while(box&&getComputedStyle(box).display==="inline"&&box.parentElement)box=box.parentElement;
+  const bs=getComputedStyle(box),br=box.getBoundingClientRect();if(!br.width||br.left<-1||br.right>innerWidth+1)continue;if(bs.textOverflow==="ellipsis")continue;
+  const right=br.right-parseFloat(bs.paddingRight)-parseFloat(bs.borderRightWidth)+1,left=br.left+parseFloat(bs.paddingLeft)-1;
+  r.selectNodeContents(n);const rs=[...r.getClientRects()];if(!rs.length)continue;
+  const mx=Math.max(...rs.map(x=>x.right)),mn=Math.min(...rs.map(x=>x.left));
+  if(mx>right+1||mn<left-1)out.push(`${t.slice(0,30)} [${box.tagName.toLowerCase()}.${[...box.classList].join(".")} ${Math.round(mx-right)}px ${cs.fontSize}]`)}
+ return out};
 async function screens(p,label,width){
- const report=[];const audit=async name=>{await p.waitForTimeout(500);const r=await p.evaluate(`(${AUDIT})()`);report.push({name,...r});return r};
+ const report=[];const audit=async name=>{await p.waitForTimeout(500);const r=await p.evaluate(`(${AUDIT})()`);const o=await p.evaluate(`(${OVF})()`);report.push({name,...r,ovf:o});return r};
  const closeOv=async()=>{await p.evaluate(()=>closeAllOverlays());await p.waitForTimeout(500)};
  await audit("使い方");await p.click("#tskip");await p.waitForTimeout(2500);
  for(const t of ["home","record","plan","chat","menu"]){await p.evaluate(t=>go(t),t);await audit("タブ:"+t)}
@@ -29,6 +39,8 @@ async function screens(p,label,width){
  await p.evaluate(()=>trialSheet());await audit("お試しメニュー");await p.evaluate(()=>closeAllOverlays());
  const total=report.reduce((a,r)=>a+r.breaks,0),bad=report.flatMap(r=>r.bad.map(b=>r.name+"："+b));
  ok(bad.length===0,`${label} ${width}px: ${total} line breaks on ${report.length} screens, none inside a phrase`,bad.slice(0,12).join(" | "));
+ const ov=report.flatMap(r=>r.ovf.map(x=>r.name+"："+x));
+ ok(ov.length===0,`${width}px: no text sticks out of its button / card (too-long text is made smaller instead)`,ov.slice(0,10).join(" | "));
  return report;
 }
 (async()=>{

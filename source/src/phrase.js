@@ -38,3 +38,44 @@ if(!PHRASE_NATIVE){
  const start=()=>{phrasifyNode(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})};
  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 }
+/* ===== 文字が枠からはみ出すときは、その部分だけ文字を小さくする（改行で単語を切らない代わり） =====
+   直接文字を持つ要素ごとに、文字の幅が枠（内側）より広ければ 0.5px ずつ小さくする（最小 FIT_MIN px）。
+   ResizeObserver で、画面の幅が変わったときや、隠れていた画面が表示されたときにも測り直す */
+const FIT_MIN=10,FIT_SKIP="script,style,textarea,input,select,option,svg,.nofit,.avatar,.badge,[contenteditable]";
+const fitOrig=new WeakMap(),fitW=new WeakMap();
+function fitOverflow(el){
+ const cs=getComputedStyle(el);if(cs.display==="none"||cs.display==="inline")return 0;
+ if(cs.textOverflow==="ellipsis"||/auto|scroll/.test(cs.overflowX))return 0;
+ const r=el.getBoundingClientRect();if(!r.width)return 0;
+ const L=r.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),R=r.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+ const rg=document.createRange();let over=0;
+ for(const n of el.childNodes){if(n.nodeType!==3||!n.nodeValue.trim())continue;rg.selectNodeContents(n);for(const q of rg.getClientRects()){over=Math.max(over,q.right-R,L-q.left)}}
+ return over>1?over:0;
+}
+function fitEl(el){
+ if(!el.isConnected||el.closest(FIT_SKIP))return;
+ const w=el.clientWidth;if(!w||fitW.get(el)===w)return;
+ if(fitOrig.has(el)){el.style.fontSize=fitOrig.get(el);el.removeAttribute("data-fit")}
+ if(fitOverflow(el)){
+  if(!fitOrig.has(el))fitOrig.set(el,el.style.fontSize||"");
+  let fs=parseFloat(getComputedStyle(el).fontSize);
+  while(fs>FIT_MIN&&fitOverflow(el)){fs=Math.max(FIT_MIN,fs-.5);el.style.fontSize=fs+"px"}
+  el.setAttribute("data-fit",fs);
+ }
+ fitW.set(el,el.clientWidth);
+}
+const fitRO=typeof ResizeObserver==="function"?new ResizeObserver(es=>es.forEach(e=>fitEl(e.target))):null,fitSeen=new WeakSet();
+function fitScan(root){
+ if(!fitRO||!root)return;
+ if(root.nodeType===3){const p=root.parentElement;if(p){fitW.delete(p);fitEl(p)}return}
+ if(root.nodeType!==1)return;
+ for(const el of [root,...root.querySelectorAll("*")]){let has=false;for(const n of el.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){has=true;break}
+  if(!has)continue;if(!fitSeen.has(el)){fitSeen.add(el);fitRO.observe(el)}else{fitW.delete(el);fitEl(el)}}
+}
+{const q=new Set();let s=false;
+ const run=()=>{s=false;const a=[...q];q.clear();a.forEach(n=>{if(n.isConnected)fitScan(n)})};
+ const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")q.add(m.target);else m.addedNodes.forEach(x=>q.add(x))}if(!s&&q.size){s=true;requestAnimationFrame(()=>requestAnimationFrame(run))}});
+ const st=()=>{fitScan(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>document.querySelectorAll("[data-fit]").forEach(e=>{fitW.delete(e);fitEl(e)}))};
+ if(document.body)st();else document.addEventListener("DOMContentLoaded",st);
+}
