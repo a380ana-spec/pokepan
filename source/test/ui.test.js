@@ -26,7 +26,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
   go("record");await new Promise(x=>setTimeout(x,500));r.record=(document.querySelector("#recGoal .num")||{}).textContent||"";
   go("home");await new Promise(x=>setTimeout(x,500));r.quick=(document.querySelector('[data-q="goal"] .qs')||{}).textContent;r.homeCard=(document.querySelector("#h-goal .pctbig")||{}).textContent;
   go("plan");await new Promise(x=>setTimeout(x,600));r.plan=(document.querySelector("#dayd .pctbig")||{}).textContent;
-  go("menu");await new Promise(x=>setTimeout(x,400));r.menu=([...document.querySelectorAll(".mtile")].find(t=>/今週の目標/.test(t.textContent))||{}).textContent;
+  go("menu");await new Promise(x=>setTimeout(x,400));r.menu=(([...document.querySelectorAll(".mtile")].find(t=>/今週の目標/.test(t.textContent.replace(/\u200B/g,"")))||{}).textContent||"").replace(/\u200B/g,"");
   r.profile=myProfile().weekStat&&myProfile().weekStat.pct;return r});
  let s1=await shown();await p.waitForTimeout(1800);s1.profile=await p.evaluate(()=>myProfile().weekStat&&myProfile().weekStat.pct);
  const exp=Math.round(((30/210)+(30/60)+0)/3*100);
@@ -71,7 +71,7 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  const ban=await p.evaluate(async()=>{const eid="ev_fake";S.events.push({id:eid,title:"テスト活動",date:addDays(today(),1),start:"18:30",end:"20:00"});
   histWatch(eid,{history:[{at:1,by:"x"}],teams:[]},true);
   EVX.teams[eid]={generated:true,teams:[{id:"C",members:[S.me]}],history:[{at:1,by:"x"},{at:Date.now(),by:"someone",type:"auto-adjust",cause:{uid:"someone",status:"absent"},moves:[{uid:S.me,from:"A",to:"C"}]}]};
-  histWatch(eid,EVX.teams[eid],false);await new Promise(r=>setTimeout(r,700));const t=(document.querySelector(".nb")||{}).textContent||"";S.events.pop();return t});
+  histWatch(eid,EVX.teams[eid],false);await new Promise(r=>setTimeout(r,700));const t=((document.querySelector(".nb")||{}).textContent||"").replace(/\u200B/g,"");S.events.pop();return t});
  ok(/チームが変わりました：Aチーム → Cチーム/.test(ban),"S2 in-app banner to the moved member",ban.slice(0,60));
  // ---- S12: contrast of every visible text on the main screens, light & dark ----
  const contrast=async(label)=>p.evaluate((label)=>{
