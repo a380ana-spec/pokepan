@@ -67,11 +67,13 @@ async function login(page,email){
  const adm=await ap.evaluate(()=>rsvpCounts("ev_t1"));ok(adm.absent===1&&adm.late===1&&adm.going===10,"S3 admin counts updated live",JSON.stringify(adm));
  // ---- S3b: four people change at exactly the same moment ----
  const four=[4,5,6,7].map(i=>mem[i]),pages=[];
- for(const [k,u] of four.entries()){const c=await b.newContext();await c.addInitScript(init(u));const pg=await c.newPage();pg.on("pageerror",e=>errs.push(e.message));await login(pg,`m${4+k}@example.com`);await pg.waitForFunction(()=>EVX.teamsReady.ev_t1&&EVX.rsvpReady.ev_t1);pages.push(pg)}
+ for(const [k,u] of four.entries()){const c=await b.newContext();await c.addInitScript(init(u));const pg=await c.newPage();pg.on("pageerror",e=>errs.push(e.message));if(process.env.DEBUG_S3)pg.on("console",m=>{if(/tx retry|Commit|Error|denied|abort/i.test(m.text()))console.log(`  [m${4+k}]`,m.text().slice(0,300))});await login(pg,`m${4+k}@example.com`);await pg.waitForFunction(()=>EVX.teamsReady.ev_t1&&EVX.rsvpReady.ev_t1);pages.push(pg)}
  const vb=(await get("events/ev_t1/meta/teams")).version,want=["absent","late","absent","late"];
  const res4=await Promise.all(pages.map((pg,k)=>pg.evaluate(st=>setRsvp("ev_t1",st,{eta:st==="late"?"19:30":null}).then(()=>myRsvp("ev_t1").status),want[k])));
  await ap.waitForTimeout(2500);t=await get("events/ev_t1/meta/teams");
  const rs4=await Promise.all(four.map(u=>get(`events/ev_t1/rsvp/${u}`)));
+ ok(res4.every((st,k)=>st===want[k]),"S3b right after saving, each person's own screen shows their new answer (no flicker back)",JSON.stringify(res4));
+ if(process.env.DEBUG_S3)console.log("  S3b res4",JSON.stringify(res4),"rsvp docs",JSON.stringify(rs4.map(r=>r&&r.status)),"att",JSON.stringify(four.map(u=>t.att[u])));
  ok(four.every((u,k)=>t.att[u]===want[k]&&rs4[k].status===want[k]),"S3b 4 simultaneous answers: every one saved (rsvp + team table)",JSON.stringify(four.map(u=>t.att[u])));
  ok(t.version===vb+4,"S3b version advanced exactly 4 times",`${vb} -> ${t.version}`);
  const all4=t.teams.flatMap(x=>x.members);ok(all4.length===new Set(all4).size&&!four.filter((u,k)=>want[k]==="absent").some(u=>all4.includes(u))&&four.filter((u,k)=>want[k]==="late").every(u=>all4.includes(u)),"S3b teams consistent (absent out, late in, no duplicates)",`${all4.length} seated`);

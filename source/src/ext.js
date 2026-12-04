@@ -1,7 +1,7 @@
 /* ========== events: RSVP & teams data (one source of truth = Firestore listeners) ========== */
 const RSVP_L={going:"出席",late:"遅刻",absent:"欠席",none:"未回答"};
 const CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const EVX={rsvp:{},teams:{},rsvpReady:{},teamsReady:{},subs:{},want:new Set(),pin:new Set(),autoTried:{},seenHist:{},seenLate:{}};
+const EVX={pendingRsvp:{},rsvp:{},teams:{},rsvpReady:{},teamsReady:{},subs:{},want:new Set(),pin:new Set(),autoTried:{},seenHist:{},seenLate:{}};
 const evStart=e=>jstMs(e.date,e.start||"00:00");
 const evEnd=e=>{if(!e.end)return evStart(e)+2*36e5;let t=jstMs(e.date,e.end);if(e.overnight||t<=evStart(e))t+=864e5;return t};
 const evDeadline=e=>evStart(e)-(e.deadlineH==null?3:+e.deadlineH)*36e5;
@@ -23,7 +23,9 @@ function syncEventSubs(){
  const want=new Set(S.events.filter(e=>e.date>=from).sort(evSort).slice(0,24).map(e=>e.id));EVX.pin.forEach(id=>want.add(id));
  Object.keys(EVX.subs).forEach(id=>{if(!want.has(id)){EVX.subs[id].forEach(f=>{try{f()}catch(e){}});delete EVX.subs[id]}});
  want.forEach(id=>{if(EVX.subs[id])return;
-  const u1=S.db.collection(`events/${id}/rsvp`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=dataOf(d));const first=!EVX.rsvpReady[id];EVX.rsvp[id]=o;EVX.rsvpReady[id]=true;if(!first)lateWatch(id,o);else lateWatch(id,o,true);changed();maybeAutoGen(id)},e=>{dbErr(e);EVX.rsvpReady[id]=true;changed()});
+  const u1=S.db.collection(`events/${id}/rsvp`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=dataOf(d));
+   // my answer that is still being saved: keep showing it (a snapshot from before the save must not flip it back)
+   const pend=EVX.pendingRsvp[id];if(pend){if(o[S.me]&&(o[S.me].at||0)>=pend.at)delete EVX.pendingRsvp[id];else o[S.me]=pend}const first=!EVX.rsvpReady[id];EVX.rsvp[id]=o;EVX.rsvpReady[id]=true;if(!first)lateWatch(id,o);else lateWatch(id,o,true);changed();maybeAutoGen(id)},e=>{dbErr(e);EVX.rsvpReady[id]=true;changed()});
   const u2=S.db.doc(`events/${id}/meta/teams`).onSnapshot(s=>{const d=s.exists?dataOf(s):null;const first=!EVX.teamsReady[id];EVX.teams[id]=d;EVX.teamsReady[id]=true;histWatch(id,d,first);changed();maybeAutoGen(id)},e=>{dbErr(e);EVX.teamsReady[id]=true;changed()});
   EVX.subs[id]=[u1,u2];
  });
@@ -82,14 +84,16 @@ async function txRun(fn){
 /* when many people answer at the same moment a transaction can give up (contention, slow network):
    try again a couple of times after a short random wait instead of telling the person it failed */
 const TX_RETRY=new Set(["aborted","unavailable","deadline-exceeded","failed-precondition","resource-exhausted","resource_exhausted","internal","unknown"]);
-async function txRetry(run,{tries=6,conflict=null}={}){
+async function txRetry(run,{tries=10,conflict=null}={}){
  for(let i=1;;i++){
   try{return await run()}
   catch(err){const code=err&&err.code;
    // the database rules check "version goes up by exactly 1": a write computed from a version someone else
    // has just replaced is refused as permission-denied. That is a conflict, not a real refusal -> recompute.
    const retry=TX_RETRY.has(code)||(code==="permission-denied"&&conflict&&await conflict().catch(()=>false));
-   if(i>=tries||!retry)throw err;console.warn("tx retry",code);await sleep(150*i+Math.random()*450)}
+   if(i>=tries||!retry)throw err;console.warn("tx retry",code);
+   // when several people answer at the same moment only one write wins each round: wait a random, growing time so the others spread out
+   await sleep(Math.min(2500,120*2**(i-1))*(0.5+Math.random()))}
  }
 }
 function levelMap(ids){const o={};ids.forEach(u=>{const p=S.profiles[u];o[u]=p?levelOf(p.current):null});return o}
@@ -105,7 +109,7 @@ async function setRsvp(eid,status,{eta=null,reason=""}={}){
  const lateChange=Date.now()>evDeadline(e);
  const data={status,eta:status==="late"?(eta||null):null,reason:String(reason||"").slice(0,80),at:Date.now(),changedLate:lateChange};
  const prev=myRsvp(eid);
- EVX.rsvp[eid]={...(EVX.rsvp[eid]||{}),[S.me]:data};changed();   // optimistic
+ EVX.pendingRsvp[eid]=data;EVX.rsvp[eid]={...(EVX.rsvp[eid]||{}),[S.me]:data};changed();   // optimistic
  const rref=S.db.doc(`events/${eid}/rsvp/${S.me}`),tref=S.db.doc(`events/${eid}/meta/teams`);
  try{
   let readV=null;
@@ -120,12 +124,13 @@ async function setRsvp(eid,status,{eta=null,reason=""}={}){
     if(r.moves.length||r.joined.length||r.left.length)upd.history=[...(t.history||[]),histEntry("auto-adjust",{uid:S.me,status},r)].slice(-40)}
    tx.update(tref,upd);return r;
   }),{conflict:changedSince});
+  setTimeout(()=>{if(EVX.pendingRsvp[eid]===data)delete EVX.pendingRsvp[eid]},15000);   // saved: the listener takes over
   SND.ok();vib([20,40,20]);
   toast(`「${RSVP_L[status]}」で回答しました${lateChange?"（締め切り後の変更として運営に通知されます）":""}`);
   if(res&&res.moves&&res.moves.length)setTimeout(()=>toast(`チームを自動で再調整しました（${res.moves.length}人が移動）`),2500);
   planSoon();
  }catch(err){
-  dbErr(err);const o={...(EVX.rsvp[eid]||{})};if(prev)o[S.me]=prev;else delete o[S.me];EVX.rsvp[eid]=o;changed();
+  dbErr(err);if(EVX.pendingRsvp[eid]===data)delete EVX.pendingRsvp[eid];const o={...(EVX.rsvp[eid]||{})};if(prev)o[S.me]=prev;else delete o[S.me];EVX.rsvp[eid]=o;changed();
   SND.bad();toast("回答を保存できませんでした。通信状況を確認してもう一度お試しください");
  }
 }
