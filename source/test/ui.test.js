@@ -73,6 +73,16 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
   EVX.teams[eid]={generated:true,teams:[{id:"C",members:[S.me]}],history:[{at:1,by:"x"},{at:Date.now(),by:"someone",type:"auto-adjust",cause:{uid:"someone",status:"absent"},moves:[{uid:S.me,from:"A",to:"C"}]}]};
   histWatch(eid,EVX.teams[eid],false);await new Promise(r=>setTimeout(r,700));const t=((document.querySelector(".nb")||{}).textContent||"").replace(/\u200B/g,"");S.events.pop();return t});
  ok(/チームが変わりました：Aチーム → Cチーム/.test(ban),"S2 in-app banner to the moved member",ban.slice(0,60));
+ // ---- S13: finished activities: the lists show only the latest two (the calendar still has the rest) ----
+ await p.evaluate(()=>{window.__keepEv=S.events;S.events=S.events.filter(e=>evEnd(e)>Date.now()).concat([["ev_p1",-1],["ev_p2",-8],["ev_p3",-15],["ev_f1",3]].map(([id,d])=>({id,title:"活動"+id,date:addDays(today(),d),start:"18:30",end:"20:00",status:"confirmed"})));go("plan")});
+ await p.waitForTimeout(500);await p.click('#pmode button[data-m="list"]');await p.waitForTimeout(500);
+ const pastIds=await p.evaluate(()=>({...(()=>{const h=[...document.querySelectorAll("#pbody h3.sec-t")].find(x=>x.textContent.replace(/\u200B/g,"").includes("終わった活動"));return {head:!!h,ids:h?[...h.nextElementSibling.querySelectorAll("[data-ev]")].map(b=>b.dataset.ev):[]}})()}));
+ await p.click('#pmode button[data-m="cal"]');await p.waitForTimeout(300);
+ ok(pastIds.head&&JSON.stringify(pastIds.ids)==='["ev_p1","ev_p2"]',"S13 予定リスト: only the latest two finished activities are shown (newest first)",JSON.stringify(pastIds.ids));
+ await p.evaluate(()=>openAdmin("events"));await p.waitForTimeout(700);
+ const aids=await p.evaluate(()=>[...document.querySelectorAll('.overlay.show [data-oev]')].map(b=>b.dataset.oev));
+ await closeOv();await p.evaluate(()=>{S.events=window.__keepEv;go("home")});await p.waitForTimeout(400);
+ ok(aids.includes("ev_f1")&&aids.includes("ev_p1")&&aids.includes("ev_p2")&&!aids.includes("ev_p3"),"S13 運営者パネル: same for 過去の予定",JSON.stringify(aids));
  // ---- S12: contrast of every visible text on the main screens, light & dark ----
  const contrast=async(label)=>p.evaluate((label)=>{
   const parse=c=>{const m=c.match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}};

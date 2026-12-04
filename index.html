@@ -295,6 +295,19 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .mine .bubble{background:var(--g);color:var(--on-g);border-radius:18px 18px 6px 18px}
 .msg .meta{font-size:13px;color:var(--ink3);white-space:nowrap;font-family:var(--num)}
 .msg .who{font-size:13px;color:var(--ink2);font-weight:700;margin:0 0 2px 4px}
+.rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.mine .rxs{justify-content:flex-end}
+.msg.hasrx>:not(div){margin-bottom:38px}   /* time and icon stay level with the bubble, not the reactions */
+.rx{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:34px;padding:2px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rx b{font-size:14px;font-family:var(--num);color:var(--ink2)}
+.rx.on{border-color:var(--g);background:var(--g-t)}
+.rx.on b{color:var(--g-d)}
+.rx:active{transform:scale(.92)}
+.rxpick{display:flex;gap:6px;margin:10px 0 2px}
+.rxpick button{flex:1 1 0;min-width:0;height:52px;border-radius:14px;border:2px solid transparent;background:var(--surface);font-size:26px;line-height:1;cursor:pointer;transition:transform .12s}
+.rxpick button:active{transform:scale(.88)}
+.rxpick button.on{border-color:var(--g);background:var(--g-t)}
+.rxwho{max-height:30vh;overflow:auto;margin-top:6px}
 .sep{align-self:center;font-size:13px;font-weight:700;color:var(--ink3);background:var(--surface);padding:3px 12px;border-radius:10px;margin:10px 0}
 .sep.unread{color:var(--danger);background:var(--danger-t)}
 .composer{flex:none;display:flex;gap:8px;align-items:flex-end;padding:8px 12px;border-top:1px solid var(--line);max-width:520px;width:100%;margin:0 auto;background:var(--bg)}
@@ -989,7 +1002,14 @@ service cloud.firestore {
       allow delete: if admin();
       match /messages/{m} {
         allow read: if signedIn() && (isMember(room) || admin());
-        allow create: if signedIn() && request.resource.data.by == request.auth.uid && isMember(room);
+        allow create: if signedIn() && request.resource.data.by == request.auth.uid && isMember(room)
+          && !('reactions' in request.resource.data);
+        // リアクション：メンバーは自分の分（reactions の自分の uid）だけ付け外しできる。本文などは変えられない
+        allow update: if signedIn() && (isMember(room) || admin())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+          && request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid])
+          && (request.resource.data.reactions.get(request.auth.uid, null) == null
+              || request.resource.data.reactions.get(request.auth.uid, null) in ['like', 'love', 'haha', 'clap', 'sad', 'pray']);
         allow delete: if admin() || (signedIn() && resource.data.by == request.auth.uid);
       }
     }
@@ -1659,11 +1679,32 @@ function newChat(){
  });
 }
 
-function msgMenu(roomId,mid){
+/* ---- reactions on chat messages: one per person (reactions.{uid} = key, null = none) ---- */
+const RX=[["like","👍"],["love","❤️"],["haha","😂"],["clap","👏"],["sad","😢"],["pray","🙏"]],RXE=Object.fromEntries(RX);
+function rxList(m){const by={};Object.entries((m&&m.reactions)||{}).forEach(([u,k])=>{if(RXE[k])(by[k]=by[k]||[]).push(u)});return RX.filter(([k])=>by[k]).map(([k,e])=>({k,e,who:by[k]}))}
+function rxChips(m){const l=rxList(m);if(!l.length)return "";const my=m.reactions[S.me];
+ return `<div class="rxs">${l.map(x=>`<button class="rx ${my===x.k?"on":""}" data-rx="${esc(m.id)}|${x.k}" aria-pressed="${my===x.k}" aria-label="${x.e} ${x.who.length}人${my===x.k?"（あなたも。押すと外します）":"（押すと付けます）"}"><span aria-hidden="true">${x.e}</span><b>${x.who.length}</b></button>`).join("")}</div>`}
+const RX_BUSY=new Set();
+async function reactMsg(roomId,m,key){
+ if(!m||!RXE[key]||RX_BUSY.has(m.id))return;
+ const ref=S.db.doc(`chats/${roomId}/messages/${m.id}`),val=((m.reactions||{})[S.me]===key)?null:key;vib(10);
+ try{
+  // Firestore: change only my own key (shows at once, no clash with others reacting at the same time)
+  if(S.mode==="firebase"){ref.update({["reactions."+S.me]:val}).catch(rxErr);return}
+  RX_BUSY.add(m.id);
+  await txRun(async tx=>{const sn=await tx.get(ref);if(!sn.exists)return;tx.update(ref,{reactions:{...(dataOf(sn).reactions||{}),[S.me]:val}})});
+ }catch(e){rxErr(e)}finally{RX_BUSY.delete(m.id)}
+}
+function rxErr(e){dbErr(e);toast(e&&e.code==="permission-denied"&&S.isAdmin?"リアクションを保存できませんでした。Firebase のルールを新しいものに貼り直してください（メニュー →「運営設定」→「ルールをコピー」）":"リアクションを保存できませんでした")}
+function msgMenu(roomId,mid,m){
  const box=$$(".overlay").find(x=>x.querySelector(`.msg[data-mid="${mid}"]`));const el=box&&box.querySelector(`.msg[data-mid="${mid}"]`);if(!el)return;
  const mine=el.classList.contains("mine");const text=(el.querySelector(".bubble")||{}).textContent||"";vib(15);
- openSheet(`<h3>メッセージ</h3><p class="small" style="margin:6px 0 0;white-space:pre-wrap;background:var(--surface);padding:10px 12px;border-radius:12px;max-height:120px;overflow:auto">${esc(text)}</p>
+ const my=m&&(m.reactions||{})[S.me],rl=rxList(m);
+ openSheet(`<h3>メッセージ</h3>${m?`<div class="rxpick" role="group" aria-label="リアクション">${RX.map(([k,e])=>`<button data-k="${k}" class="${my===k?"on":""}" aria-pressed="${my===k}" aria-label="${e}${my===k?"（付けています。押すと外します）":""}">${e}</button>`).join("")}</div>`:""}
+  <p class="small" style="margin:10px 0 0;white-space:pre-wrap;background:var(--surface);padding:10px 12px;border-radius:12px;max-height:120px;overflow:auto">${esc(text)}</p>
+  ${rl.length?`<div class="rxwho list">${rl.flatMap(x=>x.who.map(u=>`<div class="li">${avatar(u,"sm")}<b class="grow">${esc(u===S.me?"あなた":nameOf(u))}</b><span style="font-size:22px" aria-label="${x.e}">${x.e}</span></div>`)).join("")}</div>`:""}
   <div class="row" style="margin-top:14px"><button class="btn ghost grow" id="mcp">コピー</button>${mine||S.isAdmin?`<button class="btn danger grow" id="mdl">${mine?"削除する":"削除（運営）"}</button>`:""}</div>`,(sh,close)=>{
+  $$(".rxpick button",sh).forEach(b=>b.onclick=()=>{close();reactMsg(roomId,m,b.dataset.k)});
   $("#mcp",sh).onclick=async()=>{close();toast(await copyText(text)?"コピーしました":"コピーできませんでした")};
   const d=$("#mdl",sh);if(d)d.onclick=async()=>{close();try{await S.db.doc(`chats/${roomId}/messages/${mid}`).delete();toast("メッセージを削除しました")}catch(e){dbErr(e);toast("削除できませんでした")}};
  });
@@ -1699,13 +1740,15 @@ async function openRoom(id,hint){
  listeners.add(partyLive);ov.cleanup.push(()=>listeners.delete(partyLive));
  o.addEventListener("click",e=>{const b=e.target.closest("[data-pj]");if(b){e.stopPropagation();joinParty(b.dataset.pj)}});
  let lp=null;const lpCancel=()=>{clearTimeout(lp);lp=null};
- list.addEventListener("pointerdown",e=>{const m=e.target.closest(".msg[data-mid]");if(!m)return;lpCancel();lp=setTimeout(()=>{lp=null;msgMenu(id,m.dataset.mid)},520)});
+ list.addEventListener("pointerdown",e=>{const m=e.target.closest(".msg[data-mid]");if(!m)return;lpCancel();lp=setTimeout(()=>{lp=null;msgMenu(id,m.dataset.mid,msgs.find(x=>x.id===m.dataset.mid))},520)});
  ["pointerup","pointercancel","pointerleave","pointermove"].forEach(t=>list.addEventListener(t,e=>{if(t!=="pointermove"||Math.abs(e.movementY)>3)lpCancel()}));
- list.addEventListener("contextmenu",e=>{const m=e.target.closest(".msg[data-mid]");if(m){e.preventDefault();lpCancel();msgMenu(id,m.dataset.mid)}});
+ list.addEventListener("contextmenu",e=>{const m=e.target.closest(".msg[data-mid]");if(m){e.preventDefault();lpCancel();msgMenu(id,m.dataset.mid,msgs.find(x=>x.id===m.dataset.mid))}});
+ list.addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b)return;e.stopPropagation();lpCancel();const v=b.dataset.rx,i=v.lastIndexOf("|");reactMsg(id,msgs.find(x=>x.id===v.slice(0,i)),v.slice(i+1))});
  const unsub=S.db.collection(`chats/${id}/messages`).orderBy("at","desc").limit(200).onSnapshot(s=>{
   const nm=s.docs.map(d=>({id:d.id,...dataOf(d)})).reverse();const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;const known=new Set(msgs.map(m=>m.id));msgs=nm;draw(known);
   if(first||nearBottom||nm.some(m=>!known.has(m.id)&&m.by===S.me))requestAnimationFrame(()=>box.scrollTo({top:box.scrollHeight,behavior:first?"auto":"smooth"}));first=false;
   const last=nm[nm.length-1];if(last)markRead("room:"+id,Math.max(Date.now(),last.at||0));scheduleUnread();
+  if(nm.length&&!lsGet("pp-rx-hint")){lsSet("pp-rx-hint","1");setTimeout(()=>toast("メッセージを長押しでリアクションできます"),900)}
  },e=>{dbErr(e);setH(list,`<div class="empty">メッセージを読み込めませんでした</div>`)});
  const lt=setTimeout(()=>{if(first)setH(list,`<div class="empty">メッセージをまだ読み込めません。通信状況を確認してください</div>`)},10000);
  ov.cleanup.push(()=>{unsub();clearTimeout(lt);if(S.openRoom===id)S.openRoom=null;scheduleUnread()});
@@ -1715,7 +1758,7 @@ async function openRoom(id,hint){
   msgs.forEach((m,i)=>{const d=ymd(jd(m.at));if(d!==lastDay){html+=`<div class="sep">${d===today()?"今日":fmtMD(d)}</div>`;lastDay=d}
    if(!unreadShown&&readAtOpen&&m.at>readAtOpen&&m.by!==S.me){html+=`<div class="sep unread">ここから未読</div>`;unreadShown=true}
    const mine=m.by===S.me,prev=msgs[i-1],showWho=!mine&&r0.type==="group"&&(!prev||prev.by!==m.by);const anim=known&&known.size&&!known.has(m.id)?"":"animation:none";
-   html+=`<div class="msg ${mine?"mine":""}" data-mid="${m.id}" style="${anim}">${!mine?(!prev||prev.by!==m.by?avatar(m.by,"sm"):'<span style="width:30px;flex:none"></span>'):""}<div>${showWho?`<div class="who">${esc(nameOf(m.by))}</div>`:""}<div class="bubble">${esc(m.text)}</div>${m.party&&m.party.id?partyInviteCard(m.party):""}</div><span class="meta">${fmtHM(m.at)}</span></div>`});
+   html+=`<div class="msg ${mine?"mine":""} ${rxList(m).length?"hasrx":""}" data-mid="${m.id}" style="${anim}">${!mine?(!prev||prev.by!==m.by?avatar(m.by,"sm"):'<span style="width:30px;flex:none"></span>'):""}<div>${showWho?`<div class="who">${esc(nameOf(m.by))}</div>`:""}<div class="bubble">${esc(m.text)}</div>${m.party&&m.party.id?partyInviteCard(m.party):""}${rxChips(m)}</div><span class="meta">${fmtHM(m.at)}</span></div>`});
   setH(list,html);
  }
  const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px";sb.disabled=!ta.value.trim()};
@@ -1788,7 +1831,7 @@ function openAdmin(first){
  const o=ov.el;const pos=()=>{const b=$(`#as button[data-s="${seg}"]`,o);$$("#as button",o).forEach(x=>x.classList.toggle("on",x===b));try{b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}};
  $$("#as button",o).forEach(b=>b.onclick=()=>{seg=b.dataset.s;vib(6);draw(true)});
  function draw(anim){requestAnimationFrame(pos);const ab=$("#ab",o);if(anim){ab.classList.remove("enter");void ab.offsetWidth;ab.classList.add("enter")}
-  if(seg==="events"){const up=upcomingEvents(),past=S.events.filter(e=>evEnd(e)<=Date.now()).sort(evSort).reverse().slice(0,10);
+  if(seg==="events"){const up=upcomingEvents(),past=pastEvents();
    const row=e=>{const c=rsvpCounts(e.id);return `<button class="li" data-oev="${e.id}" style="align-items:flex-start"><div class="grow"><b>${esc(e.title)}</b> <span class="chip ${e.status==="confirmed"?"b":"o"}">${e.status==="confirmed"?"確定":"仮予定"}</span><div class="small muted">${fmtMD(e.date)} <span class="num">${esc(e.start||"")}–${esc(e.end||"")}</span>${e.place?" ・ "+esc(e.place):""}</div>${EVX.rsvpReady[e.id]?`<div class="small"><span style="color:var(--ok-d);font-weight:800">出席${c.going}</span> ・ <span style="color:var(--late-d);font-weight:800">遅刻${c.late}</span> ・ <span style="color:var(--ng-d);font-weight:800">欠席${c.absent}</span> ・ 未回答${c.none}</div>`:""}</div>${I.right.replace('<svg','<svg width="20" height="20"')}</button>`};
    setH(ab,`<button class="btn block big" style="margin-top:14px" id="ne">${I.plus.replace('<svg','<svg width="20" height="20"')}活動日を追加</button>
     <div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 0">今後の予定</h2><div class="list">${up.map(row).join("")||`<div class="empty">登録された予定はありません</div>`}</div></div>
@@ -2866,6 +2909,9 @@ const evEnd=e=>{if(!e.end)return evStart(e)+2*36e5;let t=jstMs(e.date,e.end);if(
 const evDeadline=e=>evStart(e)-(e.deadlineH==null?3:+e.deadlineH)*36e5;
 const evSort=(a,b)=>evStart(a)-evStart(b);
 const upcomingEvents=()=>S.events.filter(e=>evEnd(e)>Date.now()).sort(evSort);
+// finished activities shown in the lists: the latest two only (older ones are still in the calendar; nothing is deleted)
+const PAST_SHOW=2;
+const pastEvents=()=>S.events.filter(e=>evEnd(e)<=Date.now()).sort(evSort).reverse().slice(0,PAST_SHOW);
 const nextEvent=()=>upcomingEvents()[0]||null;
 const activeIds=()=>Object.keys(S.profiles).filter(id=>!S.disabled[id]);
 function myRsvp(eid){const r=EVX.rsvp[eid];return r&&r[S.me]||null}
@@ -3253,7 +3299,7 @@ VIEWS.plan=()=>{
   $$("[data-del]",$("#dayd")).forEach(b=>b.onclick=()=>confirmDel("この記録を削除しますか？",()=>deleteLog(b.dataset.del)));
  }
  function listMode(pb){
-  const up=upcomingEvents(),past=S.events.filter(e=>evEnd(e)<=Date.now()).sort(evSort).reverse().slice(0,8);
+  const up=upcomingEvents(),past=pastEvents();
   setH(pb,`${unansweredEvents().length?`<div class="notice-bar" style="margin-top:14px">⚠️ 未回答の活動が ${unansweredEvents().length} 件あります。締め切りまでに回答がないと欠席扱いになります</div>`:""}
    ${up.length?up.map(e=>`<div class="card">${evCard(e)}</div>`).join(""):`<div class="card"><p class="muted" style="margin:0">これからの活動予定はありません</p></div>`}
    ${past.length?`<h3 class="sec-t">終わった活動</h3><div class="card" style="padding:6px 16px"><div class="list">${past.map(e=>`<button class="li" data-ev="${e.id}"><span class="grow"><b>${esc(e.title)}</b><div class="small muted">${fmtMD(e.date)} ${esc(e.start||"")}</div></span>${myRsvp(e.id)?`<span class="st-chip st-${myRsvp(e.id).status}">${RSVP_L[myRsvp(e.id).status]}</span>`:""}</button>`).join("")}</div></div>`:""}`);
@@ -3664,7 +3710,7 @@ async function seedTrial(db){
  await put("notices/tr_n1",{title:"Poke Pan へようこそ（お試しモード）",body:"これはサンプルのデータです。出欠の回答、チーム作成、学習の記録、今週の目標など、自由に押して試してください。\nデータはこの端末だけに保存され、「お試し」→「サンプルを最初に戻す」でいつでも元に戻せます。",to:"all",by:"s1",at:now-36e5,kind:"notice"});
  await put("notices/tr_n2",{title:"活動予定：英会話サークル 定例",body:`${fmtMD(e1.date)} 18:30–20:30\n3号館 201\n出欠の回答をお願いします（締め切り：開始の3時間前。回答がない場合は欠席扱いになります）`,to:"all",by:"s1",at:now-2*864e5,kind:"event",eid:"tr_next"});
  const msgs=[["s1","明日の定例、テーマは「休日の過ごし方」です！",-5*36e5],["s4","了解です！英語で話せるように準備しておきます",-4.5*36e5],["s8","少し遅れます🙏 19時ごろ着きます",-3*36e5],["s2","今リスニングしてます🎧",-25*6e4]];
- for(const [by,text,dt] of msgs)await db.collection("chats/room_all/messages").add({by,text,at:now+dt});
+ for(const [by,text,dt] of msgs)await db.collection("chats/room_all/messages").add({by,text,at:now+dt,...(dt===msgs[0][2]?{reactions:{s4:"like",s2:"like",s8:"clap"}}:{})});
  await put("chats/room_all",{type:"group",name:"全体チャット",members:[TRIAL_ME,...ids],createdAt:now-30*864e5,lastAt:now+msgs[3][2],lastText:msgs[3][1],lastBy:msgs[3][0],createdBy:"s1"});
  await put("settings/trial",{seededAt:now});
 }

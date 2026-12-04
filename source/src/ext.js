@@ -7,6 +7,9 @@ const evEnd=e=>{if(!e.end)return evStart(e)+2*36e5;let t=jstMs(e.date,e.end);if(
 const evDeadline=e=>evStart(e)-(e.deadlineH==null?3:+e.deadlineH)*36e5;
 const evSort=(a,b)=>evStart(a)-evStart(b);
 const upcomingEvents=()=>S.events.filter(e=>evEnd(e)>Date.now()).sort(evSort);
+// finished activities shown in the lists: the latest two only (older ones are still in the calendar; nothing is deleted)
+const PAST_SHOW=2;
+const pastEvents=()=>S.events.filter(e=>evEnd(e)<=Date.now()).sort(evSort).reverse().slice(0,PAST_SHOW);
 const nextEvent=()=>upcomingEvents()[0]||null;
 const activeIds=()=>Object.keys(S.profiles).filter(id=>!S.disabled[id]);
 function myRsvp(eid){const r=EVX.rsvp[eid];return r&&r[S.me]||null}
@@ -394,7 +397,7 @@ VIEWS.plan=()=>{
   $$("[data-del]",$("#dayd")).forEach(b=>b.onclick=()=>confirmDel("この記録を削除しますか？",()=>deleteLog(b.dataset.del)));
  }
  function listMode(pb){
-  const up=upcomingEvents(),past=S.events.filter(e=>evEnd(e)<=Date.now()).sort(evSort).reverse().slice(0,8);
+  const up=upcomingEvents(),past=pastEvents();
   setH(pb,`${unansweredEvents().length?`<div class="notice-bar" style="margin-top:14px">⚠️ 未回答の活動が ${unansweredEvents().length} 件あります。締め切りまでに回答がないと欠席扱いになります</div>`:""}
    ${up.length?up.map(e=>`<div class="card">${evCard(e)}</div>`).join(""):`<div class="card"><p class="muted" style="margin:0">これからの活動予定はありません</p></div>`}
    ${past.length?`<h3 class="sec-t">終わった活動</h3><div class="card" style="padding:6px 16px"><div class="list">${past.map(e=>`<button class="li" data-ev="${e.id}"><span class="grow"><b>${esc(e.title)}</b><div class="small muted">${fmtMD(e.date)} ${esc(e.start||"")}</div></span>${myRsvp(e.id)?`<span class="st-chip st-${myRsvp(e.id).status}">${RSVP_L[myRsvp(e.id).status]}</span>`:""}</button>`).join("")}</div></div>`:""}`);

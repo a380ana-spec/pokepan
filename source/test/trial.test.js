@@ -34,6 +34,15 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  ok(await p.evaluate(()=>document.querySelectorAll(".day .mk").length>=2),"calendar shows the activities with RSVP marks");
  await p.click('.tab[data-tab="chat"]');await p.waitForTimeout(600);
  ok(await p.evaluate(()=>S.rooms.some(r=>r.id==="room_all"&&r.lastText)),"sample chat is there");
+ // reactions in the trial (local database, read-modify-write path)
+ await p.evaluate(()=>openRoom("room_all"));await p.waitForSelector("#msgs .rx",{timeout:8000}).catch(()=>{});
+ const rxTxt=()=>p.evaluate(()=>[...document.querySelectorAll("#msgs .rx")].map(b=>b.textContent.replace(/\s/g,"")+(b.classList.contains("on")?"*":"")).join(" "));
+ const rx0=await rxTxt();
+ await p.click("#msgs .rx");await p.waitForTimeout(600);const rx1=await rxTxt();
+ await p.click("#msgs .rx");await p.waitForTimeout(600);const rx2=await rxTxt();
+ ok(rx0==="👍2 👏1"&&rx1==="👍3* 👏1"&&rx2==="👍2 👏1","sample message shows reactions; tapping 👍 adds mine, tapping again removes it",[rx0,rx1,rx2].join(" / "));
+ await p.screenshot({path:OUT+"/t3b-chat-reactions.png"});
+ await p.evaluate(()=>S.overlays.filter(o=>!o.closed).forEach(o=>o.doClose&&o.doClose()));await p.waitForTimeout(500);
  await p.click('.tab[data-tab="menu"]');await p.waitForTimeout(500);await p.click('[data-go="trial"]');await p.waitForTimeout(500);
  ok(!!(await p.$("#tsetup"))&&!!(await p.$("#treset")),"trial menu offers 'サークルで使う設定へ' and 'サンプルを最初に戻す'");
  await p.screenshot({path:OUT+"/t4-trialmenu.png"});

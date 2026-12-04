@@ -46,7 +46,7 @@ async function seedTrial(db){
  await put("notices/tr_n1",{title:"Poke Pan へようこそ（お試しモード）",body:"これはサンプルのデータです。出欠の回答、チーム作成、学習の記録、今週の目標など、自由に押して試してください。\nデータはこの端末だけに保存され、「お試し」→「サンプルを最初に戻す」でいつでも元に戻せます。",to:"all",by:"s1",at:now-36e5,kind:"notice"});
  await put("notices/tr_n2",{title:"活動予定：英会話サークル 定例",body:`${fmtMD(e1.date)} 18:30–20:30\n3号館 201\n出欠の回答をお願いします（締め切り：開始の3時間前。回答がない場合は欠席扱いになります）`,to:"all",by:"s1",at:now-2*864e5,kind:"event",eid:"tr_next"});
  const msgs=[["s1","明日の定例、テーマは「休日の過ごし方」です！",-5*36e5],["s4","了解です！英語で話せるように準備しておきます",-4.5*36e5],["s8","少し遅れます🙏 19時ごろ着きます",-3*36e5],["s2","今リスニングしてます🎧",-25*6e4]];
- for(const [by,text,dt] of msgs)await db.collection("chats/room_all/messages").add({by,text,at:now+dt});
+ for(const [by,text,dt] of msgs)await db.collection("chats/room_all/messages").add({by,text,at:now+dt,...(dt===msgs[0][2]?{reactions:{s4:"like",s2:"like",s8:"clap"}}:{})});
  await put("chats/room_all",{type:"group",name:"全体チャット",members:[TRIAL_ME,...ids],createdAt:now-30*864e5,lastAt:now+msgs[3][2],lastText:msgs[3][1],lastBy:msgs[3][0],createdBy:"s1"});
  await put("settings/trial",{seededAt:now});
 }
