@@ -27,7 +27,11 @@ const OVF=()=>{const out=[];const w=document.createTreeWalker(document.body,Node
   const right=br.right-parseFloat(bs.paddingRight)-parseFloat(bs.borderRightWidth)+1,left=br.left+parseFloat(bs.paddingLeft)-1;
   r.selectNodeContents(n);const rs=[...r.getClientRects()];if(!rs.length)continue;
   const mx=Math.max(...rs.map(x=>x.right)),mn=Math.min(...rs.map(x=>x.left));
-  if(mx>right+1||mn<left-1)out.push(`${t.slice(0,30)} [${box.tagName.toLowerCase()}.${[...box.classList].join(".")} ${Math.round(mx-right)}px ${cs.fontSize}]`)}
+  if(mx>right+1||mn<left-1){out.push(`${t.slice(0,30)} [${box.tagName.toLowerCase()}.${[...box.classList].join(".")} ${Math.round(mx-right)}px ${cs.fontSize}]`);continue}
+  // also the tiles / cards around it (a centred label can be wider than its tile while fitting its own box)
+  let a=box,lv=0;
+  while(lv++<4&&a.parentElement&&a.parentElement!==document.body){const st=getComputedStyle(a);if(/absolute|fixed/.test(st.position)||parseFloat(st.marginLeft)<0||parseFloat(st.marginRight)<0)break;a=a.parentElement;const as=getComputedStyle(a);if(/auto|scroll/.test(as.overflowX)||as.display==="contents")break;
+   const ar=a.getBoundingClientRect();if(!ar.width)break;if(mx>ar.right-parseFloat(as.borderRightWidth)+1||mn<ar.left+parseFloat(as.borderLeftWidth)-1){out.push(`${t.slice(0,30)} [sticks out of ${a.tagName.toLowerCase()}.${[...a.classList].join(".")} ${cs.fontSize}]`);break}}}
  return out};
 async function screens(p,label,width){
  const report=[];const audit=async name=>{await p.waitForTimeout(500);const r=await p.evaluate(`(${AUDIT})()`);const o=await p.evaluate(`(${OVF})()`);report.push({name,...r,ovf:o});return r};

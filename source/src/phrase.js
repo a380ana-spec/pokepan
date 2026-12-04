@@ -39,7 +39,8 @@ if(!PHRASE_NATIVE){
  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 }
 /* ===== 文字が枠からはみ出すときは、その部分だけ文字を小さくする（改行で単語を切らない代わり） =====
-   直接文字を持つ要素ごとに、文字の幅が枠（内側）より広ければ 0.5px ずつ小さくする（最小 FIT_MIN px）。
+   直接文字を持つ要素ごとに、文字がその要素の内側、または親の枠（バッジのタイルなど）からはみ出していれば
+   0.5px ずつ小さくする（最小 FIT_MIN px。要素ごとに CSS の --fit-min で変えられる）。
    ResizeObserver で、画面の幅が変わったときや、隠れていた画面が表示されたときにも測り直す */
 const FIT_MIN=10,FIT_SKIP="script,style,textarea,input,select,option,svg,.nofit,.avatar,.badge,[contenteditable]";
 const fitOrig=new WeakMap(),fitW=new WeakMap();
@@ -47,7 +48,12 @@ function fitOverflow(el){
  const cs=getComputedStyle(el);if(cs.display==="none"||cs.display==="inline")return 0;
  if(cs.textOverflow==="ellipsis"||/auto|scroll/.test(cs.overflowX))return 0;
  const r=el.getBoundingClientRect();if(!r.width)return 0;
- const L=r.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),R=r.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+ let L=r.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),R=r.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+ /* the parent's box too: a label centred in a tile can be wider than the tile while fitting its own box */
+ const pa=el.parentElement;
+ if(pa&&pa!==document.body&&!/absolute|fixed/.test(cs.position)&&parseFloat(cs.marginLeft)>=0&&parseFloat(cs.marginRight)>=0){const ps=getComputedStyle(pa);
+  if(!/auto|scroll/.test(ps.overflowX)&&ps.display!=="inline"&&ps.display!=="contents"){const pr=pa.getBoundingClientRect();
+   if(pr.width){L=Math.max(L,pr.left+parseFloat(ps.borderLeftWidth));R=Math.min(R,pr.right-parseFloat(ps.borderRightWidth))}}}
  const rg=document.createRange();let over=0;
  for(const n of el.childNodes){if(n.nodeType!==3||!n.nodeValue.trim())continue;rg.selectNodeContents(n);for(const q of rg.getClientRects()){over=Math.max(over,q.right-R,L-q.left)}}
  return over>1?over:0;
@@ -58,8 +64,8 @@ function fitEl(el){
  if(fitOrig.has(el)){el.style.fontSize=fitOrig.get(el);el.removeAttribute("data-fit")}
  if(fitOverflow(el)){
   if(!fitOrig.has(el))fitOrig.set(el,el.style.fontSize||"");
-  let fs=parseFloat(getComputedStyle(el).fontSize);
-  while(fs>FIT_MIN&&fitOverflow(el)){fs=Math.max(FIT_MIN,fs-.5);el.style.fontSize=fs+"px"}
+  const ecs=getComputedStyle(el),mn=parseFloat(ecs.getPropertyValue("--fit-min"))||FIT_MIN;let fs=parseFloat(ecs.fontSize);
+  while(fs>mn&&fitOverflow(el)){fs=Math.max(mn,fs-.5);el.style.fontSize=fs+"px"}
   el.setAttribute("data-fit",fs);
  }
  fitW.set(el,el.clientWidth);

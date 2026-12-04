@@ -269,7 +269,7 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .calhead b{flex:1;font-size:18px;font-weight:900}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--ink2);font-weight:700;margin-bottom:8px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
-.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wd{text-align:center;font-size:13px;font-weight:700;color:var(--ink3);padding:4px 0}
 .wd.sun{color:var(--danger)} .wd.sat{color:var(--blue)}
 .day{aspect-ratio:1/1.08;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:4px;font-family:var(--num);font-weight:600;font-size:15px;transition:background .2s,transform .12s;position:relative}
@@ -371,8 +371,8 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .hstats span{display:block;font-size:13px;color:var(--ink2);font-weight:700}.hstats b{font-size:15px}.hstats b small{font-size:13px;color:var(--ink2)}
 .hstats .up{color:var(--g-d)}.hstats .down{color:var(--danger)}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
-.bdg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;background:var(--surface)}
-.bdg span{font-size:26px;filter:grayscale(1);opacity:.35}.bdg small{font-size:13px;color:var(--ink3);font-weight:700;text-align:center;line-height:1.2}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-width:0;border-radius:14px;background:var(--surface)}
+.bdg span{font-size:26px;filter:grayscale(1);opacity:.35}.bdg small{font-size:13px;color:var(--ink3);font-weight:700;text-align:center;line-height:1.2;max-width:100%;--fit-min:8}
 .bdg.on{background:var(--g-tt)}.bdg.on span{filter:none;opacity:1;animation:pop .4s}.bdg.on small{color:var(--ink)}
 .va .vin{position:relative;margin-top:10px}.va .vin textarea{padding-right:60px}
 .mic{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:var(--g-t);font-size:20px;transition:transform .15s}
@@ -591,6 +591,7 @@ body{font-size:16px;line-height:1.65}
 .grid7{gap:2px;margin:0 -8px}
 .wd{font-size:13px}
 .day{aspect-ratio:auto;min-height:58px;min-width:44px;border-radius:12px;padding-top:4px;gap:2px;font-size:16px;color:var(--ink)}
+@media (max-width:359px){.day{min-width:0}}  /* 7 days must fit on 320px-wide phones */
 .day.out{color:var(--ink2);font-weight:400}
 .day.today{color:var(--g-d)}
 .day.sel{background:var(--g-t);box-shadow:inset 0 0 0 2px var(--g)}
