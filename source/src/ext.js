@@ -56,7 +56,7 @@ function histWatch(eid,d,first){
 }
 /* an admin device with the push key relays team-change pushes for changes made from members' phones */
 async function relayTeamPush(eid,d){
- if(!S.isAdmin||!PUSH.server||!lsGet("ec-admin-token"))return;
+ if(!S.isAdmin||!pushCanSend())return;
  const want=x=>!x.pushed&&((x.moves||[]).length||x.type==="gen"||x.type==="auto")&&Date.now()-x.at<3*36e5;
  const pend=(d.history||[]).filter(want);if(!pend.length)return;
  const ref=S.db.doc(`events/${eid}/meta/teams`);let todo=[];

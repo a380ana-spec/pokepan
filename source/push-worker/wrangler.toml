@@ -1,0 +1,18 @@
+# Poke Pan のプッシュ通知サーバー（Cloudflare Workers 無料プラン）
+name = "pokepan-push"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+FIREBASE_PROJECT = "pokepan-91ae3"
+SITE_URL = "https://a380ana-spec.github.io/pokepan/"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "PushHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PushHub"]

@@ -1890,17 +1890,22 @@ function eventForm(e,date){
 const ENV=(()=>{const ua=navigator.userAgent;const ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const m=ua.match(/OS (\d+)_(\d+)/);
  return{ios,iosVer:m?+m[1]+(+m[2])/100:null,standalone:(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,
   inApp:/Line\/|Instagram|FBAN|FBAV|Twitter|MicroMessenger/i.test(ua),secure:location.protocol==="https:"||location.hostname==="localhost"}})();
-const PUSH={reg:null,sub:null,key:null,server:null,prefs:{notice:true,event:true,timer:true,reminder:false,chat:true},remind:"21:00",busy:false};
+const PUSH={reg:null,sub:null,key:null,auth:null,server:null,prefs:{notice:true,event:true,timer:true,reminder:false,chat:true},remind:"21:00",busy:false};
 try{const p=JSON.parse(lsGet("ec-push-prefs")||"null");if(p){Object.assign(PUSH.prefs,p.prefs||{});if(p.remind)PUSH.remind=p.remind}}catch(e){}
 const pushSupported=()=>ENV.secure&&"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
 const b64uToBytes=s=>{const b=atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function pushApi(path,body,admin){const h={"Content-Type":"application/json"};if(admin){const t=lsGet("ec-admin-token");if(!t)return{error:"no_token"};h.Authorization="Bearer "+t}
+/* the push server (Cloudflare Workers, source/push-worker) checks who is calling with the signed-in member's Firebase token;
+   organizers are recognised by the database rules, so no 管理者キー is needed (an old-style server still takes the key) */
+async function pushToken(){for(let i=0;i<80&&!S.fbUser;i++)await sleep(250);try{return S.fbUser?await S.fbUser.getIdToken():null}catch(e){return null}}
+function pushCanSend(){return !!PUSH.server&&(PUSH.auth==="firebase"||!!lsGet("ec-admin-token"))}
+async function pushApi(path,body,admin){const h={"Content-Type":"application/json"};const key=admin&&PUSH.auth!=="firebase"?lsGet("ec-admin-token"):null;if(admin&&PUSH.auth!=="firebase"&&!key)return{error:"no_token"};
+ const t=key||await pushToken();if(t)h.Authorization="Bearer "+t;
  const r=await fetch(PUSH_BASE+"/api/push"+path,{method:body?"POST":"GET",headers:h,body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}if(!r.ok)j.error=j.error||("http_"+r.status);return j}
 async function initPush(){
  if(location.protocol==="file:"||!("serviceWorker"in navigator)||!ENV.secure){PUSH.server=false;return}
  // the service worker also makes the app open offline (airplane mode), so register it even without a push server
  if(!inIframe())navigator.serviceWorker.register("sw.js").then(r=>{PUSH.reg=PUSH.reg||r}).catch(e=>console.warn("sw",e));
- try{const r=await fetch(PUSH_BASE+"/api/push/key",{cache:"no-store"});const j=r.ok?await r.json():null;PUSH.key=j&&j.publicKey||null;PUSH.server=!!PUSH.key}catch(e){PUSH.server=false}
+ try{const r=await fetch(PUSH_BASE+"/api/push/key",{cache:"no-store"});const j=r.ok?await r.json():null;PUSH.key=j&&j.publicKey||null;PUSH.auth=j&&j.auth||null;PUSH.server=!!PUSH.key}catch(e){PUSH.server=false}
  if(!PUSH.server)return;
  try{PUSH.reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;PUSH.sub=PUSH.reg.pushManager?await PUSH.reg.pushManager.getSubscription():null;
   if(PUSH.sub)pushApi("/subscribe",{subscription:PUSH.sub.toJSON(),memberId:S.me,prefs:PUSH.prefs,remindTime:PUSH.prefs.reminder?PUSH.remind:null}).catch(()=>{})}catch(e){console.warn(e)}
@@ -1925,7 +1930,7 @@ function cancelTimerPush(){if(!PUSH.sub)return;pushApi("/cancel",{endpoint:PUSH.
 async function broadcastPush(category,title,body,to,url,quiet){
  if(!PUSH.server)return;const r=await pushApi("/send",{category,title,body,to:to==="all"?undefined:to,url:url||(category==="event"?"./#plan":"./#notice"),excludeEndpoint:PUSH.sub&&PUSH.sub.endpoint},true).catch(()=>({error:"network"}));
  if(quiet)return;
- if(r.error==="no_token")toast("プッシュ通知も送るには、通知設定で管理者キーを登録してください");else if(r.error==="forbidden")toast("管理者キーが正しくないため、プッシュ通知は送られていません");else if(!r.error&&r.sent)toast(`${r.sent}台の端末にプッシュ通知を送りました`);
+ if(r.error==="no_token")toast("プッシュ通知も送るには、通知設定で管理者キーを登録してください");else if(r.error==="forbidden"||r.error==="unauthorized")toast(PUSH.auth==="firebase"?"運営として確認できなかったため、プッシュ通知は送られていません":"管理者キーが正しくないため、プッシュ通知は送られていません");else if(!r.error&&r.sent)toast(`${r.sent}台の端末にプッシュ通知を送りました`);
 }
 const SHARE_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 const ADD_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
@@ -1958,7 +1963,7 @@ function openNotifySettings(){
    <div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 2px">通知の出し方</h2><div class="list">${tog("sound","サウンド","通知音・記録したときの効果音","n")}${tog("haptic","振動","ボタンや記録の手ざわり（iPhoneは iOS 18 以降）","n")}</div>
    <button class="btn block ghost" id="test" style="margin:6px 0 14px">テスト通知を出す</button></div>
    ${pushSection()}`;
-  if(S.isAdmin&&PUSH.server)h+=`<div class="card"><h2>${I.shield}管理者キー</h2><p class="small muted" style="margin:0 0 8px">お知らせをプッシュ通知でも配信するためのキーです。</p><div class="row"><input class="in-t grow" id="atk" type="password" autocomplete="off" value="${esc(lsGet("ec-admin-token")||"")}" placeholder="管理者キー"><button class="btn sm" id="atks" style="height:48px">保存</button></div><p class="small" id="atkr" style="margin:8px 0 0"></p></div>`;
+  if(S.isAdmin&&PUSH.server&&PUSH.auth!=="firebase")h+=`<div class="card"><h2>${I.shield}管理者キー</h2><p class="small muted" style="margin:0 0 8px">お知らせをプッシュ通知でも配信するためのキーです。</p><div class="row"><input class="in-t grow" id="atk" type="password" autocomplete="off" value="${esc(lsGet("ec-admin-token")||"")}" placeholder="管理者キー"><button class="btn sm" id="atks" style="height:48px">保存</button></div><p class="small" id="atkr" style="margin:8px 0 0"></p></div>`;
   box.innerHTML=h;bind();
  }
  function bind(){

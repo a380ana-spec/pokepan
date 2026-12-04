@@ -1,0 +1,8 @@
+{
+  "name": "pokepan-push-worker",
+  "private": true,
+  "description": "Web Push server for Poke Pan on Cloudflare Workers (the /api/push endpoints the app calls)",
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "4.40.0" }
+}

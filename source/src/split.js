@@ -102,7 +102,7 @@ function openTeamSplit(){
  const publish=async()=>{
   const title=String(st.title||"").trim().slice(0,30),doc={title,teams:st.result.filter(t=>t.members.length).map(t=>({id:t.id,members:t.members.slice()})),at:Date.now(),by:S.me,method:st.method};
   try{await S.db.doc("settings/teamsplit").set(doc);SND.success();confetti();toast("チーム分けをみんなに公開しました");
-   if(PUSH.server&&lsGet("ec-admin-token"))doc.teams.forEach(t=>broadcastPush("team",`チーム分け：あなたは${teamName(t.id)}`,`${title?title+" ・ ":""}${t.members.map(nameOf).join("、")}`,t.members.filter(u=>u!==S.me),"./#home",true));
+   if(pushCanSend())doc.teams.forEach(t=>broadcastPush("team",`チーム分け：あなたは${teamName(t.id)}`,`${title?title+" ・ ":""}${t.members.map(nameOf).join("、")}`,t.members.filter(u=>u!==S.me),"./#home",true));
    st.result=null;draw();box.parentElement.scrollTo({top:0,behavior:"smooth"})}
   catch(err){dbErr(err);toast(err&&(err.code==="permission-denied"||err.code==="invalid_argument")?"公開できるのは運営だけです":"公開できませんでした。通信状況を確認してください")}
  };

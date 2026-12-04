@@ -150,7 +150,7 @@ async function sendRelay(e,k){
 }
 /* organizer devices also push "直前の変更" to the other organizers */
 async function relayLateChange(eid,uid,r){
- if(!S.isAdmin||!PUSH.server||!lsGet("ec-admin-token"))return;
+ if(!S.isAdmin||!pushCanSend())return;
  const admins=await adminUids();if(!admins.length)return;
  if(!(await claimRelay(eid,"late_"+uid,r.at)))return;const e=S.events.find(x=>x.id===eid);
  broadcastPush("staff",`直前の変更：${nameOf(uid)}さんが「${RSVP_L[r.status]}」`,e?`${e.title}（${fmtMD(e.date)}）${r.eta?` ・ ${r.eta}到着予定`:""}${r.reason?` ・ ${r.reason}`:""}`:"",admins,"./#ev="+eid,true);

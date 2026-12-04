@@ -5,7 +5,7 @@ const {chromium}=require("playwright");const path=require("path");const fs=requi
 const OUT=process.env.OUT||"/tmp";const FILE="file://"+path.resolve(__dirname,"../dist/public/index.html");
 const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);console.log((c?"PASS ":"FAIL ")+m+(x?" — "+x:""))};
 const AUDIT=()=>{
- const P=/[\s、。・，．！？!?）」』】\)\]／\/〜…：:＝=→]|\p{Extended_Pictographic}/u,O=/[\s（「『【\(\[]|\p{Extended_Pictographic}/u;const bad=[];let breaks=0;
+ const P=/[\s、。・，．！？!?）」』】\)\]／\/〜…：:＝=→＋+]|\p{Extended_Pictographic}/u,O=/[\s（「『【\(\[]|\p{Extended_Pictographic}/u;const bad=[];let breaks=0;
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const range=document.createRange();
  while((n=w.nextNode())){
   const raw=n.nodeValue;if(!/[぀-ヿ㐀-鿿]/.test(raw))continue;const el=n.parentElement;
