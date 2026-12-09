@@ -8,7 +8,8 @@
 - icon-192.png / icon-512.png / apple-touch-icon.png : 全面の正方形
 - favicon-16/32.png・favicon.ico : ブラウザのタブ・ブックマーク用（角が透明な角丸のアイコン）
 - og-image.png : リンクを送ったときのプレビュー画像（1200×630。中央に置くので正方形に切り取られても欠けない）
-- icon-maskable-512.png : Android の丸・しずく形の切り抜き用。白い絵と文字だけを取り出し、中央80%の円に収まる大きさで、なめらかな緑の上に配置
+- icon-maskable-512.png : Android の丸・しずく形の切り抜き用。絵全体を82%に縮めて中央に置き、まわりは絵の端の色をなめらかに伸ばして埋める
+  （文字・人物・時計台が中央80%の円に収まるので、どの形に切り抜かれても欠けない）
 """
 import os
 import numpy as np
@@ -56,24 +57,26 @@ save(full, 'icon-512.png', 512)
 save(full, 'icon-192.png', 192)
 save(full, 'apple-touch-icon.png', 180)
 
-# 3) maskable: the white artwork (bubbles + name) lifted off, at 74% on a smooth green made from the design
+# 3) maskable: the whole design at 82% in the middle (Android cuts a circle / drop out of the middle 80%);
+#    the border around it continues the design's own edge colours (same normalised-blur fill as the corners)
 S = 1024
-base = full.resize((S, S), Image.LANCZOS)
-fa = np.asarray(base).astype(np.float32)
-s_ = (fa.max(2) - fa.min(2)) / np.maximum(fa.max(2), 1)
-alpha = np.clip((0.20 - s_) / 0.14, 0, 1) * (fa.min(2) > 150)          # white = unsaturated and light
-# smooth green: blur only the green parts (weights = 1 - white), so the white artwork leaves no haze
-w = np.where(alpha > 0.02, 0.0, 1.0).astype(np.float32)
-num = np.asarray(Image.fromarray((fa * w[..., None]).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(90))).astype(np.float32)
-den = np.asarray(Image.fromarray((w * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(90))).astype(np.float32) / 255
-bg = Image.fromarray((num / np.maximum(den, 1e-3)[..., None]).clip(0, 255).astype(np.uint8))
-fg = Image.new('RGBA', (S, S), (250, 250, 244, 0))
-fg.putalpha(Image.fromarray((alpha * 255).astype(np.uint8)))
-inner = int(S * 0.74)
-fg = fg.resize((inner, inner), Image.LANCZOS)
-bg = bg.convert('RGBA')
-bg.alpha_composite(fg, ((S - inner) // 2, (S - inner) // 2))
-bg = bg.convert('RGB')
+inner = int(S * 0.82)
+o = (S - inner) // 2
+cv = np.zeros((S, S, 3), np.float32)
+cv[o:o + inner, o:o + inner] = np.asarray(full.resize((inner, inner), Image.LANCZOS)).astype(np.float32)
+mk = np.zeros((S, S), np.float32)
+mk[o:o + inner, o:o + inner] = 1
+ext = np.zeros_like(cv)
+for blur in (12, 30, 70, 160, 320):   # only where enough of the design is nearby (den > 0.2), so 8-bit rounding can't darken it
+    num = np.asarray(Image.fromarray((cv * mk[..., None]).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))).astype(np.float32)
+    den = np.asarray(Image.fromarray((mk * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255
+    est = num / np.maximum(den, 1e-3)[..., None]
+    todo = (den > 0.2) & (ext.sum(2) == 0)
+    ext[todo] = est[todo]
+ext = np.asarray(Image.fromarray(ext.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))).astype(np.float32)
+soft = np.asarray(Image.fromarray((mk * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32)[..., None] / 255
+cv = np.where(mk[..., None] > 0, cv, ext)   # outside the design there is nothing to blend in but the extension
+bg = Image.fromarray((cv * soft + ext * (1 - soft)).clip(0, 255).astype(np.uint8))
 save(bg, 'icon-maskable-512.png', 512)
 print(f'rounded square {x0},{y0} size {side}, corner radius ~{radius}px -> icons written')
 
