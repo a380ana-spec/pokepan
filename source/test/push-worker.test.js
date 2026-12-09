@@ -17,12 +17,16 @@ const device=id=>{const e=crypto.createECDH("prime256v1");e.generateKeys();const
  return {endpoint:`http://127.0.0.1:${push.address().port}/${id}`,keys:{p256dh:e.getPublicKey().toString("base64url"),auth:a.toString("base64url")}}};
 // ---- fake Firestore: answers like the real rules for the two documents the worker asks about ----
 let fsReads=0;
+const toV=v=>v===null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==="string"?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,toV(x)]))}};
+const docs={};   // documents the fake Firestore holds: chats (members only, like the rules) and profiles (anyone signed in)
 const fsrv=http.createServer((req,res)=>{fsReads++;const t=(req.headers.authorization||"").replace(/^Bearer /,"");let p=null;try{p=JSON.parse(Buffer.from(t.split(".")[1],"base64url"))}catch(e){}
  const send=c=>{res.writeHead(c,{"Content-Type":"application/json"});res.end("{}")};
  if(!p||p.bad)return send(401);
  const m=decodeURIComponent(req.url).match(/documents\/(.+)$/);const doc=m?m[1]:"";
  if(doc.startsWith("data/users/"))return send(doc.split("/")[2]===p.user_id?404:403);
  if(doc==="emails/push-admin-check")return send(p.adm?404:403);
+ if(docs[doc]){const rm=doc.match(/^chats\/([^/]+)/);if(rm&&!(docs["chats/"+rm[1]]||{members:[]}).members.includes(p.user_id))return send(403);res.writeHead(200,{"Content-Type":"application/json"});return res.end(JSON.stringify({name:doc,fields:toV(docs[doc]).mapValue.fields}))}
+ if(/^(chats|profiles)\//.test(doc))return send(404);
  send(403)});
 const tok=(uid,adm=false,extra={})=>[Buffer.from('{"alg":"RS256"}').toString("base64url"),Buffer.from(JSON.stringify({aud:"pokepan-91ae3",user_id:uid,exp:Math.floor(Date.now()/1e3)+3600,adm,...extra})).toString("base64url"),"sig"].join(".");
 (async()=>{
@@ -73,6 +77,24 @@ const tok=(uid,adm=false,extra={})=>[Buffer.from('{"alg":"RS256"}').toString("ba
  await call("/prefs",{endpoint:B.endpoint,prefs:{reminder:true},remindTime:hhmm},m2);
  await waitFor(()=>got.B.length>=3,4000);await call("/prefs",{endpoint:B.endpoint,prefs:{reminder:true},remindTime:hhmm},m2);await sleep(1500);
  ok(got.B.length===3&&got.B[2].msg.category==="reminder","daily reminder fires once at the person's time in Japan time",`${hhmm} JST, B got ${got.B.length}`);
+ // chat messages: pushed to the chat's other members, checked against the database with the sender's own token
+ docs["chats/r1"]={type:"group",name:"勉強会",members:["m1","m2"]};docs["profiles/m1"]={name:"メンバー1"};
+ docs["chats/r1/messages/x1"]={by:"m1",text:"Hello! 明日よろしく",at:Date.now()};docs["chats/r1/messages/x2"]={by:"m2",text:"hi",at:Date.now()};
+ docs["chats/r1/messages/old"]={by:"m1",text:"old",at:Date.now()-3600e3};
+ const nB=got.B.length,nA=got.A.length;
+ const c1=await call("/chat",{room:"r1",message:"x1"},m1);await waitFor(()=>got.B.length>nB);
+ const cb=got.B[nB];
+ ok(c1.ok&&c1.sent===1&&cb&&cb.msg.title==="メンバー1（勉強会）"&&cb.msg.body==="Hello! 明日よろしく"&&cb.msg.url==="./#room=r1"&&cb.msg.category==="chat"&&cb.msg.tag==="chat-r1","a chat message is pushed to the other member (name, chat, text, opens that chat)",JSON.stringify(c1)+" "+JSON.stringify(cb&&cb.msg));
+ await sleep(300);ok(got.A.length===nA,"… but not to the sender's own device");
+ const c2=await call("/chat",{room:"r1",message:"x1"},m1);ok(c2.ok&&c2.sent===0&&c2.duplicate,"the same message is never pushed twice",JSON.stringify(c2));
+ ok((await call("/chat",{room:"r1",message:"x2"},m1)).status===403,"you can't push someone else's message");
+ ok((await call("/chat",{room:"r1",message:"x1"},tok("m3"))).status===403,"someone outside the chat can't push to it (the database rules say no)");
+ const c3=await call("/chat",{room:"r1",message:"old"},m1);ok(c3.ok&&c3.sent===0,"an old message is not pushed",JSON.stringify(c3));
+ ok((await call("/chat",{room:"../x",message:"x1"},m1)).status===400,"bad room ids are refused");
+ await call("/prefs",{endpoint:B.endpoint,prefs:{reminder:true,chat:false},remindTime:hhmm},m2);
+ docs["chats/r1/messages/x3"]={by:"m1",text:"second",at:Date.now()};const c4=await call("/chat",{room:"r1",message:"x3"},m1);await sleep(500);
+ ok(c4.sent===0&&got.B.length===nB+1,"a member who turned チャット off gets no chat pushes",JSON.stringify(c4));
+ await call("/prefs",{endpoint:B.endpoint,prefs:{reminder:true},remindTime:hhmm},m2);
  // many devices at once (a free Worker may only make 50 requests per call -> sent in batches)
  const many=[];for(let i=0;i<95;i++){const d=device("C"+i);many.push("C"+i);await call("/subscribe",{subscription:d,prefs:{}},tok("c"+i))}
  const t0=Date.now(),r3=await call("/send",{category:"notice",title:"お知らせ",body:"全員へ"},org);
@@ -83,6 +105,6 @@ const tok=(uid,adm=false,extra={})=>[Buffer.from('{"alg":"RS256"}').toString("ba
  ok((await call("/schedule",{endpoint:A.endpoint,at:Date.now()+1e4,tag:"z",title:"z",body:"z"},m1)).status===404,"a subscription the browser has dropped (410) is removed");
  await call("/unsubscribe",{endpoint:B.endpoint},m2);
  ok((await call("/test",{endpoint:B.endpoint},m2)).status===404,"/unsubscribe removes the device");
- ok(fsReads<=2*(4+95+2),"sign-in checks are cached (few database reads)",`${fsReads} reads`);
+ ok(fsReads<=2*(4+95+2)+40,"sign-in checks are cached (few database reads)",`${fsReads} reads`);
  console.log(results.every(Boolean)?"ALL OK":"SOME FAILED");end(results.every(Boolean)?0:1);
 })().catch(e=>{console.error(e);process.exit(2)});

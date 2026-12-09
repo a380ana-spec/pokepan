@@ -140,7 +140,7 @@ const T=s=>String(s||"").replace(/​/g,"");
  await closeAll();await p.waitForTimeout(400);
 
  // ---- word wolf English-word mode ----
- const ww=await p.evaluate(()=>{const s=setupParty("wordwolf",["a","b","c"],1,null,"enword");const w=Object.values(s.data.words);return{w,ok:new Set(w).size===2&&w.every(x=>/^[a-z ]+（.+）$/.test(x))}});
+ const ww=await p.evaluate(()=>{const s=setupParty("wordwolf",["a","b","c"],1,null,"enword");const w=Object.values(s.data.words);return{w,ok:new Set(w).size===2&&w.every(x=>/^[A-Za-z' -]+（.+）$/.test(x))}});
  ok(ww.ok,"word wolf 英単語モード gives English words with meanings",ww.w.join(" | "));
  await p.evaluate(()=>partyHub("wordwolf"));await p.waitForTimeout(500);
  ok(!!(await p.$('[data-pmode="enword"]')),"word wolf room menu offers 英単語モード");
@@ -157,12 +157,64 @@ const T=s=>String(s||"").replace(/​/g,"");
  await p.evaluate(async id=>{await S.db.doc("rooms/"+id).update({players:[S.me,"s1"],updatedAt:Date.now()})},ir.id);await p.waitForTimeout(700);
  await p.click('.overlay.show [data-act="start"]');await p.waitForTimeout(1200);
  const it=await p.evaluate(id=>S.prooms.find(x=>x.id===id).data,ir.id);
- ok(await p.evaluate(t=>WORD_LV.D.some(w=>w[0]===t[0]),it.theme)&&it.lv==="D","the ito theme comes from level D",it.theme[0]);
+ ok(await p.evaluate(t=>ITO_EN.D.some(w=>w[0]===t[0]),it.theme)&&it.lv==="D","the ito theme is a level-D 'how much' word that works as a topic",it.theme.join(" "));
  ok(/レベル D/.test(T(await p.textContent(".overlay.show .wcard"))),"the theme card shows the level");
  const names=await p.evaluate(()=>[...document.querySelectorAll(".overlay.show .li")].map(li=>({av:!!li.querySelector(".avatar"),t:li.innerText.replace(/​/g,"")})));
  const myName=await p.evaluate(()=>nameOf(S.me)),s1Name=await p.evaluate(()=>nameOf("s1"));
  ok(names.some(n=>n.av&&n.t.includes(myName)&&/あなた/.test(n.t))&&names.some(n=>n.av&&n.t.includes(s1Name)),"each expression row shows the icon and the name",names.map(n=>n.t.replace(/\n/g," ")).join(" | "));
  await closeAll();
+
+ // ---- English-word mode topics: easy to talk about, and no repeats in the same room ----
+ const tp=await p.evaluate(()=>{let d=null;const seen=[];for(let r=1;r<=12;r++){d=setupParty("ito",["a","b"],r,d,"enword","C").data;seen.push(d.theme[0])}
+  let w=null;const pairs=[];for(let r=1;r<=12;r++){w=setupParty("wordwolf",["a","b","c"],r,w,"enword").data;pairs.push(Object.values(w.words).sort().join("/"))}
+  const all=Object.values(ITO_EN).flat();
+  return {ito:seen,itoOk:new Set(seen).size===12&&seen.every(t=>ITO_EN.C.some(x=>x[0]===t)),ww:pairs,wwOk:new Set(pairs).size===12,
+   lists:Object.values(ITO_EN).every(l=>l.length>=15)&&new Set(all.map(x=>x[0])).size===all.length&&WW_EN.length>=50&&new Set(WW_EN.map(x=>x[0][0]+x[1][0])).size===WW_EN.length}});
+ ok(tp.itoOk,"ito 英単語モード: 12 rounds in a row, 12 different topic words",tp.ito.join(","));
+ ok(tp.wwOk,"word wolf 英単語モード: 12 rounds in a row, 12 different word pairs",tp.ww.slice(0,4).join(" | "));
+ ok(tp.lists,"topic lists: 15+ words per level for ito, 50+ familiar pairs for word wolf, no duplicates");
+
+ // ---- word games: no word comes back until every word of the level has been asked ----
+ const dk=await p.evaluate(()=>{for(const k of WORD_LVS)lsDel("pp-wdeck-"+k);const L=WORD_LV.B,n=L.length,got=[];for(let i=0;i<n;i++)got.push(...wordDeckNext("B"));
+  const drill=wordDeckNext("B",10),ta=[];for(let i=0;i<20;i++)ta.push(wordDeckNext("B")[0]);
+  const lastRound=new Set(got.slice(-Math.floor(n/3)));
+  return {n,uniq:new Set(got).size,drillUniq:new Set(drill).size,noEarly:drill.every(i=>!lastRound.has(i)),ta:new Set([...drill,...ta]).size}});
+ ok(dk.uniq===dk.n,"a whole round of the level asks every word exactly once",`${dk.uniq}/${dk.n}`);
+ ok(dk.drillUniq===10&&dk.noEarly&&dk.ta===30,"after a round ends, the last words don't come right back; 30 questions in a row, no repeat",JSON.stringify(dk));
+ const dw=await p.evaluate(()=>{const lv="C",L=WORD_LV[lv],n0=dayNum(),ws=[];const keep=S.daily;S.daily=null;
+  for(let i=0;i<L.length;i++)ws.push(dailyWord(lv,n0+i).word);S.daily=keep;return {n:L.length,u:new Set(ws).size}});
+ ok(dw.u===dw.n,"今日のワード: no repeat for as many days as the level has words",`${dw.u}/${dw.n}`);
+ // the drill screen itself
+ await p.evaluate(()=>openDrill());await p.waitForTimeout(500);await p.click("#drs");await p.waitForTimeout(300);
+ const seenW=[];for(let i=0;i<10;i++){seenW.push(T(await p.textContent("#drq .wword")));await p.click("#drc .choice");await p.waitForTimeout(1500)}
+ ok(new Set(seenW).size===10,"単語ドリル: 10 different words",seenW.join(","));
+ await closeAll();await p.waitForTimeout(400);
+
+ // ---- word wolf: if the host's phone is asleep, the game still moves on and everyone can vote ----
+ const wid=await p.evaluate(async()=>{const id="pr_ww"+Date.now(),now=Date.now();await S.db.doc("rooms/"+id).set({game:"wordwolf",mode:"normal",lv:null,host:"s1",players:[S.me,"s1","s2"],status:"play",phase:"talk",round:1,
+   data:{words:{[S.me]:"coffee",s1:"coffee",s2:"tea"},wolf:"s2",endAt:now-500},createdAt:now,updatedAt:now});openParty(id);return id});
+ await p.waitForTimeout(1500);
+ const ph1=await p.evaluate(id=>S.prooms.find(x=>x.id===id),wid);
+ await p.waitForTimeout(6000);
+ const ph2=await p.evaluate(id=>S.prooms.find(x=>x.id===id),wid);
+ ok(ph1&&ph1.phase==="talk"&&ph2&&ph2.phase==="vote"&&ph2.round===2,"time is up but the host's phone is asleep: a player's phone moves the game to voting a few seconds later",`${ph1&&ph1.phase} -> ${ph2&&ph2.phase} (round ${ph2&&ph2.round})`);
+ ok(await p.$$eval('.overlay.show [data-act="vote"]',b=>b.length)===2,"the vote buttons are there (everyone except me)");
+ await p.click('.overlay.show [data-act="vote"][data-v="s2"]');await p.waitForTimeout(500);
+ await p.evaluate(async id=>{for(const u of ["s1","s2"])await S.db.doc(`rooms/${id}/in/${u}`).set({v:u==="s1"?"s2":"s1",round:2,at:Date.now()})},wid);
+ await p.waitForTimeout(6500);
+ const ph3=await p.evaluate(id=>S.prooms.find(x=>x.id===id),wid);const res=T(await topText());
+ ok(ph3&&ph3.phase==="result"&&/村人の勝ち/.test(res),"everyone voted: the result shows even without the host",`${ph3&&ph3.phase} ${res.slice(0,40).replace(/\n/g," ")}`);
+ await closeAll();await p.waitForTimeout(400);
+ // the host can close the vote when someone never votes
+ const hid=await p.evaluate(async()=>{const id="pr_wh"+Date.now(),now=Date.now();await S.db.doc("rooms/"+id).set({game:"wordwolf",mode:"normal",lv:null,host:S.me,players:[S.me,"s1","s2"],status:"play",phase:"vote",round:2,
+   data:{words:{[S.me]:"cat",s1:"cat",s2:"dog"},wolf:"s2",endAt:now-60e3},createdAt:now,updatedAt:now});openParty(id);return id});
+ await p.waitForTimeout(1200);await p.click('.overlay.show [data-act="vote"][data-v="s2"]');await p.waitForTimeout(800);
+ const closeBtn=await p.$('.overlay.show [data-act="wwclose"]');
+ ok(!!closeBtn,"the host sees 投票を締め切って結果を見る while someone hasn't voted");
+ if(closeBtn){await closeBtn.click();await p.waitForTimeout(1200)}
+ const ph4=await p.evaluate(id=>S.prooms.find(x=>x.id===id),hid);
+ ok(ph4&&ph4.phase==="result","… and it goes to the result",ph4&&ph4.phase);
+ await closeAll();await p.waitForTimeout(400);
 
  ok(!errs.length,"no page errors",errs.join(" | "));
  await b.close();process.exit(results.every(Boolean)?0:1);

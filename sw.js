@@ -58,6 +58,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(title, {
     body: n.body || "",
     tag: n.tag || n.category || undefined,   // one notification per kind instead of a pile
+    renotify: n.category === "chat",          // a new message in the same chat still makes a sound
     icon: n.icon || "icon-192.png",
     badge: "icon-192.png",
     data: { url },

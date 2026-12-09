@@ -10,6 +10,8 @@
  *   POST /api/push/test         { endpoint }
  *   POST /api/push/send         { category, title, body, to?, url, excludeEndpoint }   organizers only
  *   POST /api/push/admin-check  {}                                                    organizers only
+ *   POST /api/push/chat         { room, message }   a member who just posted: pushes that message to the chat's other members
+ *        (the worker reads the message and the chat with the caller's token, so only a real member's own new message goes out)
  *
  * Who is calling: "Authorization: Bearer <Firebase ID token>" (the app sends the signed-in member's token).
  *   The token is checked by asking Firestore with it (so the database rules decide):
@@ -49,10 +51,16 @@ function nextRemind(hhmm, from) {
   let t = day + (+m[1] * 60 + +m[2]) * 60e3; if (t < from) t += 86400e3; return t;
 }
 const jstDay = (t) => new Date(t + JST).toISOString().slice(0, 10);
+/* Firestore REST values -> plain values */
+const fromV = (v) => !v ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue
+  : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? Date.parse(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(fromV)
+  : "mapValue" in v ? fromFs(v.mapValue.fields || {}) : null;
+const fromFs = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, fromV(v)]));
+const bearer = (req) => { const h = req.headers.get("Authorization") || ""; return h.startsWith("Bearer ") ? h.slice(7).trim() : ""; };
 function same(a, b) { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
 
 export class PushHub extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.authCache = new Map(); this.n = 0; }
+  constructor(ctx, env) { super(ctx, env); this.authCache = new Map(); this.n = 0; this.chatBusy = new Set(); }
 
   async vapid() {
     if (this._vapid) return this._vapid;
@@ -62,6 +70,19 @@ export class PushHub extends DurableObject {
   }
   subject() { return this.env.VAPID_SUBJECT || this.env.SITE_URL || "https://example.org/"; }
   async list(prefix) { return this.ctx.storage.list({ prefix }); }
+
+  fsUrl(path) {
+    const base = (this.env.FIRESTORE_BASE || "https://firestore.googleapis.com").replace(/\/+$/, "");
+    return `${base}/v1/projects/${this.env.FIREBASE_PROJECT}/databases/(default)/documents/${path}`;
+  }
+  /* read one document as the caller (the database rules decide); null when not allowed or missing */
+  async fsGet(path, token) {
+    try {
+      const r = await fetch(this.fsUrl(path), { headers: { Authorization: "Bearer " + token } });
+      if (r.status !== 200) { try { await r.arrayBuffer(); } catch (_) {} return null; }
+      const j = await r.json(); return fromFs(j.fields);
+    } catch (_) { return null; }
+  }
 
   /* ---- who is calling ---- */
   async who(req) {
@@ -178,6 +199,39 @@ export class PushHub extends DurableObject {
       const sent = await this.flush();                // most go out right now; any rest a moment later from the alarm
       await this.plan();
       return json(200, { ok: true, sent: items.length, now: sent });
+    }
+
+    if (p === "/api/push/chat") {
+      if (!me.uid) return json(403, { error: "forbidden" });
+      const room = String(body.room || ""), mid = String(body.message || "");
+      if (!/^[\w-]{1,120}$/.test(room) || !/^[\w-]{1,120}$/.test(mid)) return json(400, { error: "bad_request" });
+      const key = room + "/" + mid;
+      if (this.chatBusy.has(key)) return json(200, { ok: true, sent: 0, duplicate: true });
+      this.chatBusy.add(key);
+      try {
+        const tok = bearer(req);
+        const [m, r] = await Promise.all([this.fsGet(`chats/${room}/messages/${mid}`, tok), this.fsGet(`chats/${room}`, tok)]);
+        if (!m || !r) return json(403, { error: "forbidden" });              // not a member of this chat, or the message is gone
+        if (m.by !== me.uid) return json(403, { error: "not_your_message" });
+        if (!(Date.now() - Number(m.at || 0) < 10 * 60e3)) return json(200, { ok: true, sent: 0, old: true });
+        const sent = (await this.ctx.storage.get("chatsent")) || {};
+        if (sent[key]) return json(200, { ok: true, sent: 0, duplicate: true });
+        const prof = await this.fsGet(`profiles/${encodeURIComponent(me.uid)}`, tok);
+        const name = clip((prof && prof.name) || "メンバー", 40);
+        const title = r.type === "dm" ? name : `${name}（${clip(r.name || (room === "room_all" ? "全体チャット" : "グループ"), 40)}）`;
+        const members = new Set(Array.isArray(r.members) ? r.members : []), items = [];
+        for (const s of (await this.list("sub:")).values()) {
+          if (!s.memberId || s.memberId === me.uid || !members.has(s.memberId) || !allowed(s, "chat")) continue;
+          items.push({ endpoint: s.subscription.endpoint, payload: { title, body: clip(m.text, 300), url: "./#room=" + room, category: "chat", tag: "chat-" + room }, ttl: 6 * 3600 });
+        }
+        sent[key] = Date.now();                        // never push the same message twice (keep the last 300)
+        const keys = Object.keys(sent); if (keys.length > 300) keys.sort((a, b) => sent[a] - sent[b]).slice(0, keys.length - 300).forEach((k) => delete sent[k]);
+        await this.ctx.storage.put("chatsent", sent);
+        await this.queue(items);
+        const now = await this.flush();
+        await this.plan();
+        return json(200, { ok: true, sent: items.length, now });
+      } finally { this.chatBusy.delete(key); }
     }
 
     if (p === "/api/push/subscribe") {

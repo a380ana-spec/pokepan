@@ -19,6 +19,18 @@ const WORDS=WORD_LVS.flatMap(k=>WORD_LV[k]);
 const wordLvOf=w=>WORD_LVS.find(k=>WORD_LV[k].some(x=>x[0]===w))||null;
 /* 自分のレベル：最後に選んだレベル → なければ現在のスコアから → なければ C */
 function defaultWordLv(){const p=typeof myProfile==="function"?myProfile():null;const l=p?levelOf(p.current):null;if(l==null)return"C";return l<2?"D":l<3?"C":l<4?"B":l<5?"A":"S"}
+/* 出題の順番：レベルごとに、すべての単語を1回ずつ出し切ってから次の周へ（端末に保存）。
+   タイムアタックとドリルで共通。周の変わり目でも、直前に出た単語はすぐには出ない */
+function wordDeckNext(lv,n=1){
+ const L=WORD_LV[lv]||WORD_LV.C,key="pp-wdeck-"+(WORD_LV[lv]?lv:"C"),at=new Map(L.map((x,i)=>[x[0],i]));
+ let d={};try{d=JSON.parse(lsGet(key)||"{}")||{}}catch(e){}
+ let left=(Array.isArray(d.left)?d.left:[]).filter(w=>at.has(w));const recent=(Array.isArray(d.recent)?d.recent:[]).filter(w=>at.has(w)),out=[];
+ n=Math.max(1,Math.min(n,L.length));
+ for(let guard=0;out.length<n&&guard<4*L.length;guard++){
+  if(!left.length){const avoid=new Set([...recent.slice(-Math.floor(L.length/3)),...out]);const all=shuffle(L.map(x=>x[0]));left=[...all.filter(w=>!avoid.has(w)),...all.filter(w=>avoid.has(w))]}
+  const w=left.shift();if(!out.includes(w))out.push(w)}
+ lsSet(key,JSON.stringify({left,recent:[...recent,...out].slice(-60)}));
+ return out.map(w=>at.get(w))}
 function myWordLv(){const v=lsGet("pp-wlv");return WORD_LVS.includes(v)?v:defaultWordLv()}
 function setWordLv(v){if(WORD_LVS.includes(v))lsSet("pp-wlv",v)}
 const lvChips=(cur,attr="data-wlv",dis=false)=>`<div class="lvchips" role="group" aria-label="難易度">${WORD_LVS.map(k=>`<button type="button" class="lvchip ${k===cur?"on":""}" ${attr}="${k}" aria-pressed="${k===cur}" ${dis?"disabled":""}>${k}</button>`).join("")}</div>`;

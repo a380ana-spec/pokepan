@@ -111,6 +111,22 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  }
  report.forEach(r=>ok(!r.fails.length&&r.minSize>=13,`S12 ${r.scheme} ${r.label}: min contrast ${r.min}:1 over ${r.n} texts, min font ${r.minSize}px`,r.fails.length?JSON.stringify(r.fails):""));
  fs.writeFileSync(OUT+"/contrast.json",JSON.stringify(report,null,1));
+ // ---- S14: the bottom bar stays put on a phone: hidden while typing (keyboard), page does not bounce or slide sideways ----
+ {const mc=await b.newContext({viewport:{width:360,height:740},isMobile:true,hasTouch:true,storageState:await ctx.storageState()});const m=await mc.newPage();m.on("pageerror",e=>errs.push(e.message));
+  await m.goto(URL0);await m.waitForSelector(".tabbar",{state:"attached",timeout:15000});await m.waitForTimeout(1200);
+  for(let i=0;i<5;i++){const o=await m.$(".overlay.show [data-close]");if(!o)break;await o.click();await m.waitForTimeout(450)}
+  const bar=()=>m.evaluate(()=>{const r=document.querySelector(".tabbar").getBoundingClientRect();return {top:Math.round(r.top),vis:r.top<innerHeight-2,kb:document.documentElement.classList.contains("kb")}});
+  const b0=await bar();
+  await m.evaluate(()=>go("record"));await m.waitForTimeout(500);
+  const inp=await m.$("#view input[type=text],#view textarea,#view input:not([type])");
+  if(inp){await inp.focus();await m.waitForTimeout(450)}const b1=await bar();
+  await m.evaluate(()=>document.activeElement&&document.activeElement.blur());await m.waitForTimeout(450);const b2=await bar();
+  ok(b0.vis&&inp&&b1.kb&&!b1.vis&&!b2.kb&&b2.vis&&b2.top===b0.top,"S14 phone: the bottom bar hides while typing and comes back to the same place",JSON.stringify({b0,b1,b2,inp:!!inp}));
+  const ob=await m.evaluate(()=>getComputedStyle(document.documentElement).overscrollBehaviorY);
+  let wide=[];for(const t of ["home","record","plan","chat","menu"]){await m.evaluate(t=>{go(t);scrollTo(0,0)},t);await m.waitForTimeout(500);if(await m.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))wide.push(t);
+   await m.evaluate(()=>scrollBy(300,0));if(await m.evaluate(()=>scrollX>0))wide.push(t+":scrolls")}
+  ok(ob==="none"&&!wide.length,"S14 phone: the page doesn't bounce (overscroll none) and never slides sideways",`${ob} ${wide.join(",")}`);
+  await mc.close()}
  ok(!errs.length,"no page errors",errs.join(" | "));
  fs.writeFileSync(OUT+"/ui-results.json",JSON.stringify(results,null,1));
  await b.close();process.exit(results.some(r=>r[0]==="FAIL")?1:0);

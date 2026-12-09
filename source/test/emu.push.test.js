@@ -38,12 +38,18 @@ const device=id=>{const e=crypto.createECDH("prime256v1");e.generateKeys();const
  ok((await call("/admin-check",{},tMem)).status===403,"a member is not an organizer");
  ok((await call("/admin-check",{},tUnv)).status===403,"an organizer whose e-mail is not verified yet is not (same as the rules)");
  ok((await call("/send",{category:"notice",title:"x",body:"y"},tMem)).status===403,"a member can't send to everyone");
+ const toV=v=>v===null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==="string"?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,toV(x)]))}};
+ const put=(p,d)=>j(`${FS}/${p}`,{method:"PATCH",headers:{Authorization:"Bearer owner"},body:JSON.stringify({fields:toV(d).mapValue.fields})});
+ for(const [u,n] of [[org,"運営テスト"],[mem,"メンバーM"]])await put(`profiles/${u}`,{id:u,name:n,bio:"-",university:"U",faculty:"F",grade:"1年",current:{exam:"TOEIC",value:"600"},target:{exam:"TOEIC",value:"800"},totalMinutes:0,createdAt:Date.now()-864e5});
  // the app: an organizer signed in, no 管理者キー
- b=await chromium.launch();const pg=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
+ b=await chromium.launch();const pctx=await b.newContext({viewport:{width:390,height:844}});
+ const wk0=(()=>{const d=new Date(Date.now()+9*36e5);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)})();
+ await pctx.addInitScript(`try{localStorage.setItem("ec-tut:${org}","1");localStorage.setItem("pp-weekprompt:${wk0}","1");localStorage.setItem("ec-fb-known","1");localStorage.setItem("pp-rx-hint","1")}catch(e){}`);
+ const pg=await pctx.newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
  await pg.goto(APP);await pg.waitForSelector("#af",{timeout:20000});
  await pg.click('#aseg button[data-m="login"]');await pg.fill("#ae","org@example.com");await pg.fill("#ap","password123");await pg.click("#ago");
  await pg.waitForFunction(()=>S.fbUser&&S.isAdmin,null,{timeout:20000}).catch(()=>{});
- const r=await pg.evaluate(async([wb,o])=>{const f=window.fetch.bind(window);window.fetch=(u,opt)=>f(String(u).replace(/^\/api\/push/,wb+"/api/push"),opt);
+ const r=await pg.evaluate(async([wb,o])=>{const f=window.fetch.bind(window);window.fetch=(u,opt)=>typeof u==="string"&&u.startsWith("/api/push")?f(wb+u,opt):f(u,opt);   // only the push API (the database's own requests pass through untouched)
   const k=await (await fetch("/api/push/key")).json();PUSH.key=k.publicKey;PUSH.auth=k.auth;PUSH.server=true;
   const s=await pushApi("/subscribe",{subscription:o,memberId:S.me,prefs:{}});PUSH.sub={endpoint:"ep-this-device"};
   const can=pushCanSend(),noKey=!lsGet("ec-admin-token");
@@ -53,6 +59,18 @@ const device=id=>{const e=crypto.createECDH("prime256v1");e.generateKeys();const
  ok(r.s.ok&&r.admin,"the app subscribes its device with the signed-in token",JSON.stringify(r.s));
  ok(r.can&&r.noKey&&r.sent.ok&&r.sent.sent===2,"an organizer's app sends pushes without any 管理者キー",JSON.stringify(r.sent));
  ok(got.M&&got.M[0].title==="運営からのお知らせ"&&got.O&&got.O[0].body==="アプリから送信","both devices receive the organizer's notice");
+ // chat: a message posted in the app is pushed to the chat's other members (the worker checks it with the real rules)
+ await put("chats/grp_t",{type:"group",name:"テスト班",members:[org,mem],createdAt:Date.now(),lastAt:0,createdBy:org});
+ await put("chats/grp_x",{type:"group",name:"別の班",members:[org,unv],createdAt:Date.now(),lastAt:0,createdBy:org});
+ await pg.evaluate(()=>{try{localStorage.setItem("pp-rx-hint","1")}catch(e){}});
+ const nM=(got.M||[]).length,nO=(got.O||[]).length;
+ const say=async(room,text)=>{await pg.evaluate(r=>openRoom(r),room);await pg.waitForSelector("#mt",{timeout:10000});await pg.waitForTimeout(600);await pg.fill("#mt",text);await pg.click("#sendb")};
+ await say("grp_t","See you tomorrow!");
+ for(let i=0;i<80&&(got.M||[]).length<=nM;i++)await sleep(100);
+ const cm=(got.M||[])[nM];
+ ok(cm&&cm.title==="運営テスト（テスト班）"&&cm.body==="See you tomorrow!"&&cm.url==="./#room=grp_t"&&cm.category==="chat","a message sent in the app reaches the other member's phone (with the sender's name and the chat)",JSON.stringify(cm));
+ await say("grp_x","only for another group");await sleep(1500);
+ ok((got.M||[]).length===nM+1&&(got.O||[]).length===nO,"no push to people outside that chat, nor to the sender's own phone",`M ${(got.M||[]).length-nM}, O ${(got.O||[]).length-nO}`);
  ok(!errs.length,"no page errors",errs.join(" | "));
  end(results.some(x=>x[0]==="FAIL")?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
