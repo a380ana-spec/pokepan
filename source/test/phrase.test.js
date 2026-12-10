@@ -39,9 +39,9 @@ async function screens(p,label,width){
  await audit("使い方");await p.click("#tskip");await p.waitForTimeout(2500);
  for(const t of ["home","record","plan","chat","menu"]){await p.evaluate(t=>go(t),t);await audit("タブ:"+t)}
  const ovs=[["今週の目標","openGoals()"],["目標スコア","openTargetScore()"],["チーム分け","openTeamSplit()"],["運営者パネル","openAdmin('staff')"],["通知設定","openNotifySettings()"],["マイページ","openMyPage()"],["お知らせ","openNotices()"],["メンバーの様子","openMembers()"],["あそぶ","openPlay()"],["活動の詳細","openEvent('tr_next')"],
-  ["今日のワード","openWordGame()"],["タイムアタック","openTimeAttack()"],["単語ドリル","openDrill()"],["TOEIC文法","openGrammar()"],
+  ["タイムアタック","openTimeAttack()"],["単語ドリル","openDrill()"],["TOEIC文法","openGrammar()"],
   ["TOEIC文法の問題","openGrammar();setTimeout(()=>{document.querySelector('[data-gk=\"990\"]').click();setTimeout(()=>document.querySelector('#grc .choice').click(),100)},100)"],
-  ["質問ガチャ","openGacha()"],["チーム目標","teamGoalSheet()"],["ito の部屋","partyHub('ito');setTimeout(()=>document.querySelector('[data-pmode=\"enword\"]').click(),100)"],
+  ["チーム目標","teamGoalSheet()"],["ito の部屋","partyHub('ito');setTimeout(()=>document.querySelector('[data-pmode=\"enword\"]').click(),100)"],
   ["全体チャット（ゲームの募集）","(async()=>{const id='pr_ph',now=Date.now();await S.db.doc('rooms/'+id).set({game:'bestie',mode:'enword',lv:null,host:'s1',players:['s1'],status:'lobby',phase:'lobby',data:{},round:0,createdAt:now,updatedAt:now});await S.db.collection('chats/room_all/messages').add({by:'s1',text:partyInviteText('bestie'),at:now,party:{id,game:'bestie'}});await new Promise(r=>setTimeout(r,400));openRoom('room_all')})()"]];
  for(const [n,f] of ovs){await p.evaluate(f);await p.waitForTimeout(600);await audit(n);await closeOv()}
  await p.evaluate(()=>trialSheet());await audit("お試しメニュー");await p.evaluate(()=>closeAllOverlays());

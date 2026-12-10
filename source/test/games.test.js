@@ -12,25 +12,14 @@ const T=s=>String(s||"").replace(/​/g,"");
 
  // ---- word lists ----
  const wl=await p.evaluate(()=>{const c={};WORD_LVS.forEach(k=>c[k]=WORD_LV[k].length);const all=WORD_LVS.flatMap(k=>WORD_LV[k].map(w=>w[0].toLowerCase()));
-  const d={};WORD_LVS.forEach(k=>{const q=dailyWord(k);d[k]=q.lv===k&&WORD_LV[k].some(w=>w[0]===q.word&&w[1]===q.answer)&&q.choices.length===4&&q.choices.includes(q.answer)});
-  return{c,dup:all.length-new Set(all).size,total:WORDS.length,d}});
+  return{c,dup:all.length-new Set(all).size,total:WORDS.length}});
  ok(Object.values(wl.c).every(n=>n>=90)&&wl.dup===0&&wl.total===Object.values(wl.c).reduce((a,b)=>a+b,0),"5 levels with 90+ words each, no duplicates",JSON.stringify(wl.c)+" total "+wl.total);
- ok(Object.values(wl.d).every(Boolean),"today's word comes from the chosen level",JSON.stringify(wl.d));
-
- // ---- today's word: level chips, the answer keeps the word ----
- await p.evaluate(()=>openWordGame());await p.waitForTimeout(500);
- ok((await p.$$('.overlay.show [data-wlv]')).length===5,"today's word shows 5 level chips");
- await p.click('.overlay.show [data-wlv="S"]');await p.waitForTimeout(300);
- const w1=T(await p.textContent(".overlay.show .wword"));
- ok(await p.evaluate(w=>WORD_LV.S.some(x=>x[0]===w),w1),"choosing S shows an S-level word",w1);
- await p.click('.overlay.show #wch .choice');await p.waitForTimeout(1500);
- const g1=await p.evaluate(()=>S.games.find(g=>g.id===`w_${today()}_${S.me}`));
- ok(g1&&g1.lv==="S"&&g1.word===w1&&g1.choices.length===4,"the answer is saved with its level and word",JSON.stringify(g1&&{lv:g1.lv,word:g1.word}));
- ok(await p.evaluate(()=>[...document.querySelectorAll('.overlay.show [data-wlv]')].every(x=>x.disabled)),"after answering the level can't be changed");
- await p.evaluate(()=>setWordLv("D"));await closeAll();await p.waitForTimeout(500);await p.evaluate(()=>openWordGame());await p.waitForTimeout(500);
- ok(T(await p.textContent(".overlay.show .wword"))===w1,"reopening shows the word that was answered (even after changing level)");
- ok(/レベル S/.test(T(await p.textContent(".overlay.show #wres"))),"results list shows the level");
- await closeAll();await p.waitForTimeout(400);
+ 
+ // ---- 今日のワード and 質問ガチャ were removed (v2.8) ----
+ const gone=await p.evaluate(()=>({fns:["openWordGame","openGacha","dailyWord","myDailyWord"].filter(f=>typeof window[f]==="function"),home:(go("home"),!!document.querySelector("#pw,#pg"))}));
+ await p.waitForTimeout(400);const homeTxt=await p.evaluate(()=>document.querySelector("#h-play")?document.querySelector("#h-play").innerText.replace(/\u200B/g,""):"");
+ await p.evaluate(()=>openPlay());await p.waitForTimeout(400);const playTxt=await topText();await closeAll();await p.waitForTimeout(400);
+ ok(!gone.fns.length&&!gone.home&&!/今日のワード|質問ガチャ/.test(homeTxt+playTxt)&&/タイムアタック/.test(playTxt)&&/今日のお題/.test(homeTxt),"今日のワード and 質問ガチャ are gone (home and あそぶ); the other games stay",JSON.stringify(gone));
 
  // ---- time attack by level ----
  await p.evaluate(()=>openTimeAttack());await p.waitForTimeout(400);
@@ -79,11 +68,6 @@ const T=s=>String(s||"").replace(/​/g,"");
  ok(!!(await p.$(".overlay.show #g5"))&&!!(await p.$(".overlay.show #g6")),"あそぶ lists 単語ドリル and TOEIC 文法");
  await closeAll();await p.waitForTimeout(300);await p.evaluate(()=>go("home"));await p.waitForTimeout(500);
  ok(!!(await p.$("#pd"))&&!!(await p.$("#pgr")),"home has 単語ドリル and TOEIC 文法 tiles");
-
- // ---- question gacha: no chat post ----
- await p.evaluate(()=>openGacha());await p.waitForTimeout(500);
- ok(!(await p.$("#gpost"))&&!/全体チャットに投稿/.test(T(await p.textContent(".overlay.show"))),"question gacha no longer posts to the all-members chat");
- await closeAll();await p.waitForTimeout(400);
 
  // ---- team goal: Monday start, whole weeks ----
  await p.evaluate(()=>teamGoalSheet());await p.waitForTimeout(400);
@@ -181,9 +165,6 @@ const T=s=>String(s||"").replace(/​/g,"");
   return {n,uniq:new Set(got).size,drillUniq:new Set(drill).size,noEarly:drill.every(i=>!lastRound.has(i)),ta:new Set([...drill,...ta]).size}});
  ok(dk.uniq===dk.n,"a whole round of the level asks every word exactly once",`${dk.uniq}/${dk.n}`);
  ok(dk.drillUniq===10&&dk.noEarly&&dk.ta===30,"after a round ends, the last words don't come right back; 30 questions in a row, no repeat",JSON.stringify(dk));
- const dw=await p.evaluate(()=>{const lv="C",L=WORD_LV[lv],n0=dayNum(),ws=[];const keep=S.daily;S.daily=null;
-  for(let i=0;i<L.length;i++)ws.push(dailyWord(lv,n0+i).word);S.daily=keep;return {n:L.length,u:new Set(ws).size}});
- ok(dw.u===dw.n,"今日のワード: no repeat for as many days as the level has words",`${dw.u}/${dw.n}`);
  // the drill screen itself
  await p.evaluate(()=>openDrill());await p.waitForTimeout(500);await p.click("#drs");await p.waitForTimeout(300);
  const seenW=[];for(let i=0;i<10;i++){seenW.push(T(await p.textContent("#drq .wword")));await p.click("#drc .choice");await p.waitForTimeout(1500)}

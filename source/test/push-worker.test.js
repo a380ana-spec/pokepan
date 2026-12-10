@@ -91,9 +91,12 @@ const tok=(uid,adm=false,extra={})=>[Buffer.from('{"alg":"RS256"}').toString("ba
  ok((await call("/chat",{room:"r1",message:"x1"},tok("m3"))).status===403,"someone outside the chat can't push to it (the database rules say no)");
  const c3=await call("/chat",{room:"r1",message:"old"},m1);ok(c3.ok&&c3.sent===0,"an old message is not pushed",JSON.stringify(c3));
  ok((await call("/chat",{room:"../x",message:"x1"},m1)).status===400,"bad room ids are refused");
+ docs["chats/r1/messages/v1"]={by:"m1",text:"",audio:"data:audio/mp4;base64,AAAAGGZ0eXA=",dur:72,at:Date.now()};const nB2=got.B.length;
+ const cv=await call("/chat",{room:"r1",message:"v1"},m1);await waitFor(()=>got.B.length>nB2);
+ ok(cv.sent===1&&got.B[nB2]&&got.B[nB2].msg.body==="🎤 音声メッセージ（1:12）","a voice message is pushed as 🎤 音声メッセージ with its length",JSON.stringify(got.B[nB2]&&got.B[nB2].msg.body));
  await call("/prefs",{endpoint:B.endpoint,prefs:{reminder:true,chat:false},remindTime:hhmm},m2);
  docs["chats/r1/messages/x3"]={by:"m1",text:"second",at:Date.now()};const c4=await call("/chat",{room:"r1",message:"x3"},m1);await sleep(500);
- ok(c4.sent===0&&got.B.length===nB+1,"a member who turned チャット off gets no chat pushes",JSON.stringify(c4));
+ ok(c4.sent===0&&got.B.length===nB+2,"a member who turned チャット off gets no chat pushes",JSON.stringify(c4));
  await call("/prefs",{endpoint:B.endpoint,prefs:{reminder:true},remindTime:hhmm},m2);
  // many devices at once (a free Worker may only make 50 requests per call -> sent in batches)
  const many=[];for(let i=0;i<95;i++){const d=device("C"+i);many.push("C"+i);await call("/subscribe",{subscription:d,prefs:{}},tok("c"+i))}

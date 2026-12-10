@@ -95,11 +95,19 @@ async function login(page,email){
   await tr("spoof updatedBy",()=>T.update({att:{...cur.att,[S.me]:"absent"},version:cur.version+1,updatedBy:m2,updatedAt:Date.now()}));
   await tr("generate before deadline",async()=>{const T2=S.db.doc("events/ev_t2/meta/teams");const c2=(await T2.get()).data();await T2.update({generated:true,teams:[],att:{},version:c2.version+1,updatedBy:S.me,updatedAt:Date.now()})});
   await tr("delete teams",()=>T.delete());
+  await tr("read staff meetings",()=>S.db.collection("staffMeetings").get());
+  await tr("write staff meeting",()=>S.db.doc("staffMeetings/mt_x").set({title:"x",date:"2030-01-01",start:"20:00",by:S.me,at:Date.now()}));
   await tr("disable a member",()=>S.db.doc("settings/members").set({disabled:{[admin]:true}}));
   // allowed: my own att change with version+1
   await tr("OWN att (should be allowed)",()=>T.update({att:{...cur.att,[S.me]:"absent"},version:cur.version+1,updatedBy:S.me,updatedAt:Date.now()}));
   return out},{admin,m2});
  Object.entries(deny).forEach(([k,v])=>ok(k.startsWith("OWN")?v==="ALLOWED":v==="permission-denied",`S10 ${k}`,v));
+ // staff meetings: an organizer can save and read them; the app never subscribes for members
+ const smt=await ap.evaluate(async()=>{STAFF_MT=true;syncMeetings();await S.db.doc("staffMeetings/mt_emu").set({title:"運営MTG",date:addDays(today(),3),start:"20:00",end:"21:00",place:"",memo:"",by:S.me,at:Date.now(),updatedAt:Date.now(),updatedBy:S.me});
+  await new Promise(r=>setTimeout(r,1200));return{n:(S.meetings||[]).length,err:!!S.meetingsErr}});
+ ok(smt.n===1&&!smt.err,"an organizer can save and see a staff meeting",JSON.stringify(smt));
+ ok(await p1.evaluate(()=>!(S.meetings||[]).length&&!S.meetingsErr),"a member's app does not load staff meetings");
+ await ap.evaluate(()=>S.db.doc("staffMeetings/mt_emu").delete());
  // ---- S5: lock, then a cancel -> no automatic change, suggestion shown to admin ----
  await ap.evaluate(()=>{const o=document.querySelector(".overlay.show .obody");o.scrollTo(0,o.scrollHeight)});await ap.waitForTimeout(300);
  await ap.click("#alock");await ap.waitForTimeout(1500);

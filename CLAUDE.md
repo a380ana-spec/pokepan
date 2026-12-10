@@ -15,13 +15,14 @@
 | `source/src/index.src.html` | 画面・状態管理・記録・チャット・運営画面・通知設定など本体 |
 | `source/src/teams.js` | チーム分け（純粋関数・決定的）：`genTeams`（新規）, `rebalance`（動かす人数を最小にする再調整） |
 | `source/src/ext.js` | 予定タブ（独自カレンダー）・出欠・チーム表・週の目標・目標スコア・メニュー |
+| `staffMeetings`（ext.js の末尾） | 運営ミーティング（運営だけが読める。ルール `allow read, write: if admin()`） |
 | `source/src/notify.js` | 通知（アプリ内／自分の端末への予約プッシュ／運営端末からの自動送信） |
 | `source/src/trial.js` | お試しモード（Firebase 設定がないとき。サンプルデータ） |
 | `source/src/staff.js` | 運営者パネルの「運営メンバー」タブ、運営の赤い枠（`isStaff`）、`saveAdmins`（settings/admins の emails＝権限、uids＝表示用） |
 | `source/src/split.js` | チーム分け（ホームの「チーム分け」。メンバーを選んでその場で作る。運営は `settings/teamsplit` に公開でき、みんなのホームに表示＋通知） |
 | `source/src/phrase.js` | 日本語の改行を文節の切れ目だけにする（BudouX。モデルは `source/tools/budoux-ja.json`、Apache-2.0）。画面の文字に見えない区切り（\u200B）が入るので、文字を比べる・コピーするときは `stripZW()` を通す。枠からはみ出す文字は自動で小さくする（`fitEl`。対象外にしたい要素には class `nofit`） |
 | `source/src/words.js` | 英単語（レベル D・C・B・A・S。`WORD_LV`、全部まとめた `WORDS`）、レベルの選び方（`myWordLv`／`setWordLv`／`lvChips`）。`/*@@WORDS@@*/` に入る |
-| `source/src/grammar.js` | TOEIC 文法（Part 5 形式）の問題 `GRAM_SETS`（400・600・800・900・990、各20問：[空所___のある文, 4択, 正解の番号, 解説]） |
+| `source/src/grammar.js` | TOEIC 文法（Part 5 形式）の問題 `GRAM_SETS`（400・600・800・900・990、各30問：[空所___のある文, 4択, 正解の番号, 解説, 型]）。`gramDeckNext` で全問出るまで重複なし |
 | `source/push-worker/` | プッシュ通知を送る係（Cloudflare Workers 無料プラン、`https://pokepan-push.pokepan.workers.dev`）。アプリの `/api/push/...` を受ける。予約は Durable Object のアラームで時刻ちょうど。呼び出し元は Firebase の ID トークンを Firestore に問い合わせて確かめる（運営かどうかもルールで判定）。更新は README.md の手順（wrangler deploy） |
 | `source/server/` | 以前の通知サーバー（Node 版、同じ API）。今は使っていない |
 | `source/public/` | sw.js・manifest.json・アイコン。アイコンは元画像 `icon-source.png` から `python3 source/tools/make_icons.py` で作る（角の白を緑で埋めた正方形、Android の丸い切り抜き用、タブ・ブックマーク用の favicon、リンクを送ったときのプレビュー画像 `og-image.png`）。アイコンを変えたら `sw.js` の `VERSION` も上げる |

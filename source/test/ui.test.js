@@ -55,7 +55,9 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  await p.click('.tab[data-tab="menu"]');await p.waitForTimeout(300);
  await p.click('[data-go="score"]');await p.waitForTimeout(500);
   await p.goBack();await p.waitForTimeout(500);ok((await p.evaluate(()=>S.overlays.filter(x=>!x.closed).length))===0&&(await p.evaluate(()=>S.tab))==="menu","S11 back closes the 2nd-level screen and stays on the menu tab");
- await p.goBack();await p.waitForTimeout(500);ok((await p.evaluate(()=>S.tab))==="home","S11 back from a tab returns to home");
+ // (in-app links stack up since v2.8, so back walks through the earlier screens and ends on home)
+ for(let i=0;i<6&&(await p.evaluate(()=>S.tab))!=="home";i++){await p.goBack();await p.waitForTimeout(500)}
+ ok((await p.evaluate(()=>S.tab))==="home","S11 back from a tab returns to home");
  // edge-swipe back on an overlay
  await p.evaluate(()=>openTargetScore());await p.waitForTimeout(500);
  await p.evaluate(()=>{const o=document.querySelector(".overlay.show");const t=(x,y)=>new Touch({identifier:1,target:o,clientX:x,clientY:y});o.dispatchEvent(new TouchEvent("touchstart",{touches:[t(10,400)],changedTouches:[t(10,400)]}));o.dispatchEvent(new TouchEvent("touchend",{touches:[],changedTouches:[t(160,405)]}))});

@@ -296,7 +296,8 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .bubble{padding:9px 13px;border-radius:18px 18px 18px 6px;background:var(--surface);white-space:pre-wrap;word-break:break-word;line-height:1.5}
 .mine .bubble{background:var(--g);color:var(--on-g);border-radius:18px 18px 6px 18px}
 .msg .meta{font-size:13px;color:var(--ink3);white-space:nowrap;font-family:var(--num)}
-.msg .who{font-size:13px;color:var(--ink2);font-weight:700;margin:0 0 2px 4px}
+.msg .who{font-size:13px;color:var(--ink2);font-weight:700;margin:0 0 2px 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lvt{display:inline-block;font-size:13px;font-weight:700;line-height:1.45;padding:0 7px;border-radius:999px;background:var(--g-t);color:var(--g-d);white-space:nowrap}
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .mine .rxs{justify-content:flex-end}
 .msg.hasrx>:not(div){margin-bottom:38px}   /* time and icon stay level with the bubble, not the reactions */
@@ -319,6 +320,19 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .send:disabled{opacity:.35}
 .send:active{transform:scale(.88) rotate(-12deg)}
 .typing{font-size:13px;color:var(--ink3);padding:0 16px 4px;height:18px}
+/* voice messages */
+.micb{width:48px;height:48px;margin:-3px -3px -3px 0;border-radius:50%;background:var(--g-t);color:var(--g-d);display:grid;place-items:center;flex:none}
+.micb:active{transform:scale(.9)}
+.recbar{flex:none;display:flex;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);max-width:520px;width:100%;margin:0 auto;background:var(--bg)}
+.recbar[hidden],.composer[hidden]{display:none}
+.recdot{width:12px;height:12px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite;flex:none}
+.vmsg{display:flex;align-items:center;gap:10px;min-width:170px}
+.vplay{width:48px;height:48px;margin:-8px 0 -8px -8px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit}
+.vplay span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--g-t);color:var(--g-d)}
+.mine .vplay span{background:var(--on-g);color:var(--g)}
+.vbar{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;min-width:70px}
+.vbar i{display:block;height:100%;width:0;background:currentColor;transition:width .2s linear}
+.vdur{font-size:13px;font-family:var(--num);white-space:nowrap}
 
 /* login */
 .login{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(36px + env(safe-area-inset-bottom,0px));position:relative;overflow:hidden}
@@ -389,12 +403,7 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .bdg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-width:0;border-radius:14px;background:var(--surface)}
 .bdg span{font-size:26px;filter:grayscale(1);opacity:.35}.bdg small{font-size:13px;color:var(--ink3);font-weight:700;text-align:center;line-height:1.2;max-width:100%;--fit-min:8}
 .bdg.on{background:var(--g-tt)}.bdg.on span{filter:none;opacity:1;animation:pop .4s}.bdg.on small{color:var(--ink)}
-.va .vin{position:relative;margin-top:10px}.va .vin textarea{padding-right:60px}
-.mic{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:var(--g-t);font-size:20px;transition:transform .15s}
-.mic.rec{background:var(--danger);animation:pulse 1s infinite;transform:scale(1.08)}
 .seg.mini{padding:3px}.seg.mini button{height:30px;font-size:13px;padding:0 10px}
-.tr{margin-top:12px;display:grid;gap:8px}.tren,.trja{display:flex;gap:8px;align-items:flex-start;background:var(--surface);border-radius:14px;padding:10px 12px}
-.tren p,.trja p{margin:0;flex:1;font-size:15px;line-height:1.5}.tren p{font-family:var(--num);font-weight:600}
 .pls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
 .pls span.dead{opacity:.35;filter:grayscale(1)}
 .pls span{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;opacity:.55}.pls span.ok{opacity:1}
@@ -470,7 +479,6 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 .btn3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.btn3>.btn{min-width:0;padding:0 8px}
 .gmini .gcard{flex-direction:column;gap:4px;padding:12px 6px;text-align:center}
 .gmini .gcard span{font-size:24px}.gmini .gcard b{font-size:13px}
-.wordt{font-family:var(--num);font-size:24px;font-weight:800;letter-spacing:.01em}
 .wcard{margin-top:14px;border-radius:24px;padding:26px 18px;text-align:center;background:linear-gradient(150deg,var(--g-t),var(--card));border:1px solid var(--g-t)}
 .wword{font-family:var(--num);font-size:40px;font-weight:800;color:var(--g-d);margin:6px 0 4px;word-break:break-word}
 .qen{font-family:var(--num);font-size:21px;font-weight:600;line-height:1.4;margin:8px 0 6px}
@@ -486,15 +494,6 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 @keyframes popIn{from{transform:scale(.85);opacity:0}}
 .tabar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;margin-top:14px}
 .tabar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--g));transition:width .1s linear}
-.gacha{text-align:center;padding-top:16px}
-.gm{width:190px;margin:0 auto;position:relative}
-.gglobe{width:170px;height:170px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,color-mix(in srgb,var(--g-t) 70%,#fff) 60%);border:4px solid var(--g);position:relative;overflow:hidden}
-.gglobe i{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 20%);transition:transform .3s}
-.gbase{width:150px;height:60px;margin:-10px auto 0;border-radius:14px 14px 22px 22px;background:var(--g);position:relative}
-.gbase::after{content:"";position:absolute;left:50%;top:16px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#fff;border:4px solid var(--g-d)}
-.gm.spin .gglobe i{animation:jumble .28s ease-in-out 3}
-.gm.spin .gglobe i:nth-child(2n){animation-direction:reverse}
-@keyframes jumble{33%{transform:translate(18px,-22px) rotate(90deg)}66%{transform:translate(-16px,10px) rotate(200deg)}}
 .stepper{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:6px}
 .stepper button{width:48px;height:44px;border-radius:12px;background:var(--card);font-size:22px;font-weight:700;box-shadow:var(--shadow)}
 .stepper button:active{transform:scale(.9)}
@@ -542,7 +541,6 @@ body{font-size:16px;line-height:1.65}
 .mchip .ms,.wd,.bars .b span,.track .tick,.msg .meta,.typing,.sep,.contrib em,.bdg small,.pls em,.mring small,.streak small,.hstats span{color:var(--ink2)}
 .bdg.on small{color:var(--ink)}
 .stepper button{width:52px;height:48px}
-.mic{width:48px;height:48px}
 .empty{font-size:15px}
 #view{padding:6px 16px calc(var(--tabh) + 32px)}
 .sec-t{font-size:14px;font-weight:900;color:var(--ink2);margin:22px 4px 0;letter-spacing:.04em}
@@ -740,7 +738,7 @@ html.phrase-js .bubble{word-break:keep-all;overflow-wrap:anywhere}
 .pbar{position:sticky;top:0;z-index:3;display:grid;gap:6px;padding:8px 0;background:var(--bg)}
 .pbar-i{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);border:1.5px solid var(--g-t)}
 .pbar-i>span{font-size:24px;flex:none}
-.gmini.g5{grid-template-columns:repeat(6,minmax(0,1fr))}.gmini.g5>*{grid-column:span 2}.gmini.g5>:nth-child(n+4){grid-column:span 3}
+.gmini.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -797,6 +795,9 @@ const I={
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
  shield:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/></svg>',
  group:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.3.2 3.9 1.8 4.5 4.5"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg>',
@@ -977,6 +978,8 @@ service cloud.firestore {
       }
     }
     match /notices/{id} { allow read: if signedIn(); allow write: if admin(); }
+    // 運営ミーティング：運営だけが読み書きできる（メンバーには見えない）
+    match /staffMeetings/{id} { allow read, write: if admin(); }
     match /activity/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.by == request.auth.uid;
@@ -1231,6 +1234,7 @@ function startData(){
  ensureDemoMembership();
  waitReady("profilesReady").then(()=>{route()});
  listeners.add(()=>{if(S.shellMounted)updateBadges()});
+ listeners.add(syncMeetings);subs.push(stopMeetings);syncMeetings();
 }
 /* activity is read by period (not "latest N"), so totals stay correct however much data there is */
 let actUnsub=null,actSince=0;
@@ -1340,7 +1344,7 @@ function mountShell(){
  $("#app").innerHTML=`<header class="top">${headerHtml()}</header>
  <main id="view"></main>
  <nav class="tabbar" aria-label="メインメニュー"><div class="in"><span class="tabind" id="tabind"></span>${TABS.map(([k,l,ic])=>`<button class="tab" data-tab="${k}" aria-label="${l}">${ic}<span>${l}</span><span class="bslot"></span></button>`).join("")}</div></nav>`;
- $$(".tab").forEach(b=>b.onclick=()=>{vib(8);if(S.tab===b.dataset.tab){window.scrollTo({top:0,behavior:"smooth"});return}go(b.dataset.tab)});
+ $$(".tab").forEach(b=>b.onclick=()=>{vib(8);if(S.tab===b.dataset.tab){window.scrollTo({top:0,behavior:"smooth"});return}go(b.dataset.tab,{bar:true})});
  bindHeader();applyAppIcon();
  const route0=parseHash();
  try{history.replaceState({tab:"home",root:true},"","#home")}catch(e){}
@@ -1368,9 +1372,9 @@ function parseHash(h=location.hash){h=(h||"").replace(/^#/,"");const o={};
 function whenEvents(fn){if(S.eventsReady)return setTimeout(fn,250);const f=()=>{if(S.eventsReady){listeners.delete(f);setTimeout(fn,250)}};listeners.add(f)}
 function netState(){const draw=()=>{const n=$("#net");if(!n)return;n.innerHTML=navigator.onLine?"":`<span class="offline">オフライン ・ 最後のデータを表示中</span>`};draw();if(!S.netWired){S.netWired=true;window.addEventListener("online",draw);window.addEventListener("offline",draw)}}
 const VIEWS={};
-function go(tab,{first=false,fromPop=false}={}){
+function go(tab,{first=false,fromPop=false,bar=false}={}){
  if(!TABS.some(t=>t[0]===tab))tab="home";
- if(!first&&!fromPop&&S.overlays.some(x=>!x.closed)){closeAllOverlays();setTimeout(()=>go(tab),380);return}
+ if(!first&&!fromPop&&S.overlays.some(x=>!x.closed)){closeAllOverlays();setTimeout(()=>go(tab,{bar}),380);return}
  const prev=S.tab;
  if(prev&&prev!==tab)SCROLL[prev]=window.scrollY;
  if(prev===tab&&!first)return;
@@ -1381,7 +1385,7 @@ function go(tab,{first=false,fromPop=false}={}){
  // (synchronous replace/push only, so quick taps never race with an async history.back())
  if(!fromPop){try{const root=history.state&&history.state.root;
   if(tab==="home"){if(!root)history.replaceState({tab:"home"},"","#home")}
-  else if(root)history.pushState({tab},"","#"+tab);else history.replaceState({tab},"","#"+tab)}catch(e){}}
+  else if(root||!bar)history.pushState({tab},"","#"+tab);else history.replaceState({tab},"","#"+tab)}catch(e){}}
  $("#ttl").innerHTML=tab==="home"?'<span class="brand">Poke Pan</span>':TABS.find(t=>t[0]===tab)[1];
  $$(".tab").forEach(b=>{b.classList.toggle("on",b.dataset.tab===tab);b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false")});
  const idx=TABS.findIndex(t=>t[0]===tab),ind=$("#tabind"),tb=$$(".tab")[idx];ind.style.left=(tb.offsetLeft+tb.offsetWidth/2-14)+"px";
@@ -1422,16 +1426,26 @@ function openOverlay(title,bodyHtml,{actions="",footer=""}={}){
  const vv=window.visualViewport;if(vv){const fit=()=>{o.style.top=vv.offsetTop+"px";o.style.height=vv.height+"px";o.style.bottom="auto"};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit();ent.cleanup.push(()=>{vv.removeEventListener("resize",fit);vv.removeEventListener("scroll",fit)})}
  let pushed=false;try{history.pushState({ov:ent.hid,tab:S.tab},"",location.href);pushed=true}catch(e){}
  ent.doClose=()=>{if(ent.closed)return;ent.closed=true;o.classList.add("closing");o.classList.remove("show");const ae=document.activeElement;if(ae&&o.contains(ae))ae.blur();ent.cleanup.forEach(f=>{try{f()}catch(e){}});S.overlays=S.overlays.filter(x=>x!==ent);if(!S.overlays.some(x=>!x.sheet))document.body.classList.remove("ov-open");setTimeout(()=>o.remove(),420)};
- ent.close=()=>{if(ent.closed)return;if(pushed&&history.state&&history.state.ov===ent.hid){ent.doClose();history.back()}else ent.doClose()};
- $("[data-close]",o).onclick=ent.close;
+ ent.close=()=>{if(ent.closed)return;const n=1+(ent.sub||0);if(pushed&&history.state&&history.state.ov===ent.hid){ent.doClose();history.go(-n)}else ent.doClose()};
+ // inner pages (a quiz inside a game screen, ...): ent.enterSub(back) when the screen opens its deeper page.
+ // The phone's back, the ‹ button and the edge swipe then go back to the screen's first page instead of closing it.
+ ent.sub=0;ent.onSub=null;ent.skipPop=false;
+ ent.enterSub=back=>{ent.onSub=back;if(ent.sub||!pushed)return;try{history.pushState({ov:ent.hid,sub:1},"",location.href);ent.sub=1}catch(e){}};
+ ent.leaveSub=()=>{if(!ent.sub)return;ent.sub=0;ent.onSub=null;ent.skipPop=true;try{history.back()}catch(e){ent.skipPop=false}};
+ ent.back=()=>{if(ent.closed)return;if(ent.sub){try{history.back()}catch(e){}}else ent.close()};
+ $("[data-close]",o).onclick=()=>ent.back();
  let sx=null,sy0=null;o.addEventListener("touchstart",e=>{const t=e.touches[0];if(t.clientX<28){sx=t.clientX;sy0=t.clientY}},{passive:true});
- o.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0];if(t.clientX-sx>70&&Math.abs(t.clientY-sy0)<70)ent.close();sx=null},{passive:true});
+ o.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0];if(t.clientX-sx>70&&Math.abs(t.clientY-sy0)<70)ent.back();sx=null},{passive:true});
  return ent;
 }
-function closeAllOverlays(){const open=S.overlays.filter(x=>!x.closed);if(!open.length)return;const st=history.state&&history.state.ov;const n=open.filter(x=>x.hid<=(st||0)).length;open.slice().reverse().forEach(x=>x.doClose());if(n){try{history.go(-n)}catch(e){}}}
+function closeAllOverlays(){const open=S.overlays.filter(x=>!x.closed);if(!open.length)return;const st=history.state&&history.state.ov;const n=open.filter(x=>x.hid<=(st||0)).reduce((a,x)=>a+1+(x.sub||0),0);open.slice().reverse().forEach(x=>x.doClose());if(n){try{history.go(-n)}catch(e){}}}
 window.addEventListener("popstate",e=>{
  const st=e.state||{},cur=st.ov||0;
  const above=S.overlays.filter(x=>x.hid>cur&&!x.closed);above.reverse().forEach(x=>x.doClose());
+ // back from an overlay's inner page: show its first page again (leaveSub() already did that itself)
+ const top=S.overlays.find(x=>x.hid===cur&&!x.closed);
+ if(top&&top.skipPop)top.skipPop=false;
+ else if(top&&top.sub&&!st.sub){top.sub=0;const f=top.onSub;top.onSub=null;if(f)f()}
  if(!above.length&&S.shellMounted&&!cur){const t=st.tab||"home";if(t!==S.tab)go(t,{fromPop:true})}
 });
 /* ========== HOME ========== */
@@ -1449,14 +1463,15 @@ const BANDS=[ // top -> bottom; index from bottom = stage index
 VIEWS.home=()=>{
  let el,launching=false,reached=false,tk=null;
  const v={mount(root){el=root;
-  root.innerHTML=`<section id="h-staff"></section><section id="h-trial"></section><section id="h-push"></section><section id="h-quick"></section><section id="h-next"></section><section id="h-myteam"></section><section id="h-goal"></section>
-   <h3 class="sec-t">ロケット</h3><div class="scene" id="scene"><div class="strip" id="strip"></div>
+  // order: the rocket first, the organizer panel (運営のみ) last
+  root.innerHTML=`<div class="scene" id="scene" style="margin-top:6px"><div class="strip" id="strip"></div>
    <div class="hud"><div class="s" id="hwk">今週 0分</div><div class="a" id="alt">0 m</div><div class="s" id="stg">発射台</div></div>
    <div class="rocketwrap" id="rw">${ROCKET}<div class="flame"></div></div>
    <div class="smoke" style="--dx:-60px"></div><div class="smoke" style="--dx:50px;animation-delay:.4s"></div><div class="smoke" style="--dx:-20px;animation-delay:.8s"></div>
    <div class="launchbar" id="lb"><button class="launch" id="launch" aria-label="発射"><span class="ring"></span>発射</button></div>
    <div class="reach" id="reach"></div><div class="countdown" id="cd"></div></div>
-   <section id="h-hero" style="margin-top:14px"></section><section id="h-mem"></section><section id="h-team"></section><section id="h-play"></section><section id="h-badge"></section><section id="h-week"></section><section id="h-notice"></section>`;
+   <div style="height:14px"></div><section id="h-trial"></section><section id="h-push"></section><section id="h-quick"></section><section id="h-next"></section><section id="h-myteam"></section><section id="h-goal"></section>
+   <section id="h-hero" style="margin-top:14px"></section><section id="h-mem"></section><section id="h-team"></section><section id="h-play"></section><section id="h-badge"></section><section id="h-week"></section><section id="h-notice"></section><section id="h-mt" style="margin-top:14px"></section><section id="h-staff"></section>`;
   buildStrip();$("#launch").onclick=launch;v.update();tk=setInterval(()=>v.update(),30000);
  },
  unmount(){clearInterval(tk)},
@@ -1475,6 +1490,7 @@ VIEWS.home=()=>{
    $("#mall").onclick=openMembers;$$("#h-mem [data-m]").forEach(b=>b.onclick=()=>memberSheet(b.dataset.m))}
   if(!ready){setH($("#h-quick"),`<div class="qp">${[0,1,2,3].map(()=>`<div class="sk" style="height:124px;border-radius:20px"></div>`).join("")}</div>`);setH($("#h-hero"),`<div class="hero"><div class="sk skl" style="width:50%"></div><div class="sk" style="height:70px;margin-top:10px"></div></div>`);setH($("#h-goal"),skCard(3));setH($("#h-week"),skCard(2));return}
   if(setH($("#h-staff"),staffBanner())&&S.isAdmin)$("#hstaff").onclick=()=>openAdmin("staff");
+  if(setH($("#h-mt"),homeMeeting())){const hm=$("#hmt");if(hm)hm.onclick=()=>{lsSet("pp-cal-mode","list");go("plan")};bindMtCards($("#h-mt"))}
   if(setH($("#h-trial"),trialCard()))bindTrialCard($("#h-trial"));
   if(setH($("#h-quick"),quickPanel()))bindQuick($("#h-quick"));
   {const nx=nextEvent();if(setH($("#h-next"),nx?`<div class="card"><h2>次のセッション<span class="sp"></span><button class="btn sm ghost" id="hall">予定へ</button></h2>${evCard(nx)}</div>`:`<div class="card"><h2>次のセッション</h2><p class="muted" style="margin:0">予定はまだありません</p>${S.isAdmin?`<button class="btn block" id="hadd" style="margin-top:12px">活動日を追加</button>`:""}</div>`)){bindEvCards($("#h-next"));const ha=$("#hall");if(ha)ha.onclick=()=>go("plan");const hd=$("#hadd");if(hd)hd.onclick=()=>eventForm()}}
@@ -1497,14 +1513,12 @@ VIEWS.home=()=>{
   else setH($("#h-team"),S.isAdmin?`<button class="card li" id="tnew" style="padding:14px 16px;text-align:left"><span style="font-size:22px">🏁</span><div class="grow"><b>チーム目標を設定</b><div class="small muted">サークル全体で取り組む短期目標</div></div>${I.right.replace('<svg','<svg width="20" height="20"')}</button>`:"");
   const tn=$("#tnew");if(tn)tn.onclick=teamGoalSheet;
   // play
-  const w=myDailyWord(),myW=S.games.find(g=>g.id===`w_${today()}_${S.me}`),nW=S.games.filter(g=>g.type==="word"&&g.date===today()).length;
   setH($("#h-play"),`<div class="card"><h2>あそぶ<span class="sp"></span><button class="btn sm ghost" id="pall">すべて</button></h2>
-   <button class="gcard wide" id="pw"><div class="grow"><div class="small muted">今日のワード${w.lv?`（${w.lv}）`:""} ・ ${nW}人が回答</div><b class="wordt">${esc(w.word)}</b></div>${myW?`<span class="chip ${myW.correct?"g":"r"}">${myW.correct?"正解":"不正解"}</span>`:'<span class="chip o">挑戦する</span>'}</button>
-   <div class="gmini g5"><button class="gcard" id="pt"><span>⏱️</span><b>タイム<wbr>アタック</b></button><button class="gcard" id="pd"><span>📘</span><b>単語<wbr>ドリル</b></button><button class="gcard" id="pgr"><span>📝</span><b>TOEIC<wbr>文法</b></button><button class="gcard" id="pq"><span>💬</span><b>今日のお題</b></button><button class="gcard" id="pg"><span>🎲</span><b>質問ガチャ</b></button></div>
+   <div class="gmini g4"><button class="gcard" id="pt"><span>⏱️</span><b>タイム<wbr>アタック</b></button><button class="gcard" id="pd"><span>📘</span><b>単語<wbr>ドリル</b></button><button class="gcard" id="pgr"><span>📝</span><b>TOEIC<wbr>文法</b></button><button class="gcard" id="pq"><span>💬</span><b>今日のお題</b></button></div>
    <div class="gmini party">${Object.entries(PARTY).map(([k,g])=>`<button class="gcard" data-hp="${k}"><span>${g.icon}</span><b style="font-size:13px">${g.name.replace("（ワンナイト）","").replace("ゲーム","")}</b></button>`).join("")}</div>
    ${(()=>{const r=(S.prooms||[]).find(r=>r.status==="lobby"&&r.host!==S.me&&Date.now()-(r.updatedAt||0)<36e5);return r&&PARTY[r.game]?`<button class="btn block ghost" id="pjoin" data-r="${r.id}" style="margin-top:10px">${PARTY[r.game].icon} ${esc(nameOf(r.host))}さんの「${PARTY[r.game].name}」に参加</button>`:""})()}</div>`);
   $$("#h-play [data-hp]").forEach(b=>b.onclick=()=>partyHub(b.dataset.hp));const pj=$("#pjoin");if(pj)pj.onclick=()=>openParty(pj.dataset.r);
-  $("#pall").onclick=openPlay;$("#pw").onclick=openWordGame;$("#pt").onclick=openTimeAttack;$("#pd").onclick=openDrill;$("#pgr").onclick=openGrammar;$("#pq").onclick=openDailyQ;$("#pg").onclick=openGacha;
+  $("#pall").onclick=openPlay;$("#pt").onclick=openTimeAttack;$("#pd").onclick=openDrill;$("#pgr").onclick=openGrammar;$("#pq").onclick=openDailyQ;
   // week bars
   const days=[...Array(7)].map((_,i)=>addDays(weekStartYmd(),i));
   const mins=days.map(d=>sumMin(S.logs.filter(l=>l.date===d)));const mx=Math.max(60,...mins);
@@ -1705,14 +1719,14 @@ async function reactMsg(roomId,m,key){
 function rxErr(e){dbErr(e);toast(e&&e.code==="permission-denied"&&S.isAdmin?"リアクションを保存できませんでした。Firebase のルールを新しいものに貼り直してください（メニュー →「運営設定」→「ルールをコピー」）":"リアクションを保存できませんでした")}
 function msgMenu(roomId,mid,m){
  const box=$$(".overlay").find(x=>x.querySelector(`.msg[data-mid="${mid}"]`));const el=box&&box.querySelector(`.msg[data-mid="${mid}"]`);if(!el)return;
- const mine=el.classList.contains("mine");const text=(el.querySelector(".bubble")||{}).textContent||"";vib(15);
+ const mine=el.classList.contains("mine"),voice=!!(m&&m.audio);const text=voice?`🎤 音声メッセージ（${fmtDur(m.dur)}）`:(el.querySelector(".bubble")||{}).textContent||"";vib(15);
  const my=m&&(m.reactions||{})[S.me],rl=rxList(m);
  openSheet(`<h3>メッセージ</h3>${m?`<div class="rxpick" role="group" aria-label="リアクション">${RX.map(([k,e])=>`<button data-k="${k}" class="${my===k?"on":""}" aria-pressed="${my===k}" aria-label="${e}${my===k?"（付けています。押すと外します）":""}">${e}</button>`).join("")}</div>`:""}
   <p class="small" style="margin:10px 0 0;white-space:pre-wrap;background:var(--surface);padding:10px 12px;border-radius:12px;max-height:120px;overflow:auto">${esc(text)}</p>
   ${rl.length?`<div class="rxwho list">${rl.flatMap(x=>x.who.map(u=>`<div class="li">${avatar(u,"sm")}<b class="grow">${esc(u===S.me?"あなた":nameOf(u))}</b><span style="font-size:22px" aria-label="${x.e}">${x.e}</span></div>`)).join("")}</div>`:""}
-  <div class="row" style="margin-top:14px"><button class="btn ghost grow" id="mcp">コピー</button>${mine||S.isAdmin?`<button class="btn danger grow" id="mdl">${mine?"削除する":"削除（運営）"}</button>`:""}</div>`,(sh,close)=>{
+  <div class="row" style="margin-top:14px">${voice?"":`<button class="btn ghost grow" id="mcp">コピー</button>`}${mine||S.isAdmin?`<button class="btn danger grow" id="mdl">${mine?"削除する":"削除（運営）"}</button>`:""}</div>`,(sh,close)=>{
   $$(".rxpick button",sh).forEach(b=>b.onclick=()=>{close();reactMsg(roomId,m,b.dataset.k)});
-  $("#mcp",sh).onclick=async()=>{close();toast(await copyText(text)?"コピーしました":"コピーできませんでした")};
+  const cp=$("#mcp",sh);if(cp)cp.onclick=async()=>{close();toast(await copyText(text)?"コピーしました":"コピーできませんでした")};
   const d=$("#mdl",sh);if(d)d.onclick=async()=>{close();try{await S.db.doc(`chats/${roomId}/messages/${mid}`).delete();toast("メッセージを削除しました")}catch(e){dbErr(e);toast("削除できませんでした")}};
  });
 }
@@ -1727,6 +1741,27 @@ function roomInfo(id,ov){
  });
 }
 let roomOpening=false;
+/* ---- voice messages: recorded on the phone (MediaRecorder), kept in the message itself as a data: URL ----
+   up to VOICE_MAX seconds at ~24 kbps (60 s ≈ 240 KB, well under Firestore's 1 MB per message) */
+const VOICE_MAX=60,VOICE_BYTES=900000;
+const VOICE={id:null,audio:null,playing:false,pct:0};
+const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+":"+pad2(s%60)};
+function voiceMime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return "";
+ // mp4 (AAC) first: it plays on iPhone and Android alike; otherwise WebM/Opus (Chrome on Android, desktop)
+ return ["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/aac","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||""}
+function voiceUi(root){if(!root||!VOICE.id)return;const b=root.querySelector(`[data-vp="${VOICE.id}"]`);if(!b)return;const w=b.closest(".vmsg");
+ $("span",b).innerHTML=(VOICE.playing?I.pause:I.play).replace('<svg','<svg width="16" height="16"');b.setAttribute("aria-label",VOICE.playing?"一時停止":"音声メッセージを再生");const i=$(".vbar i",w);if(i)i.style.width=VOICE.pct+"%";
+ const a=VOICE.audio,d=$(".vdur",w);if(d&&a&&isFinite(a.duration)&&a.currentTime>0)d.textContent=fmtDur(VOICE.playing?a.currentTime:a.duration)}
+function stopVoice(){const a=VOICE.audio;if(a){try{a.pause()}catch(e){}}VOICE.playing=false}
+function playVoice(m,root){if(!m||!m.audio)return;
+ if(VOICE.id===m.id&&VOICE.audio){if(VOICE.playing){VOICE.audio.pause()}else{VOICE.audio.play().catch(()=>toast("この端末では再生できませんでした"))}return}
+ stopVoice();const prev=VOICE.id;VOICE.id=m.id;VOICE.pct=0;VOICE.playing=false;if(prev){const pb=root.querySelector(`[data-vp="${prev}"]`);if(pb){$("span",pb).innerHTML=I.play.replace('<svg','<svg width="16" height="16"');const i=$(".vbar i",pb.closest(".vmsg"));if(i)i.style.width="0%"}}
+ const a=new Audio(m.audio);VOICE.audio=a;a.preload="auto";
+ a.onplay=()=>{VOICE.playing=true;voiceUi(root)};a.onpause=()=>{VOICE.playing=false;voiceUi(root)};
+ a.ontimeupdate=()=>{const d=isFinite(a.duration)&&a.duration>0?a.duration:(m.dur||1);VOICE.pct=Math.min(100,a.currentTime/d*100);voiceUi(root)};
+ a.onended=()=>{VOICE.playing=false;VOICE.pct=0;voiceUi(root)};
+ a.onerror=()=>{VOICE.playing=false;toast("この端末では再生できませんでした")};
+ a.play().catch(e=>{if(e&&e.name!=="AbortError")toast("この端末では再生できませんでした")})}
 async function openRoom(id,hint){
  if(roomOpening)return;if(S.openRoom===id&&S.overlays.some(x=>!x.closed&&x.room===id))return;
  roomOpening=true;setTimeout(()=>roomOpening=false,700);
@@ -1736,7 +1771,7 @@ async function openRoom(id,hint){
  S.overlays.filter(x=>x.room&&!x.closed).forEach(x=>x.doClose());
  S.openRoom=id;const readAtOpen=S.reads["room:"+id]||0;
  const ov=openOverlay(roomTitle(r0),`${id==="room_all"?'<div id="pbar"></div>':""}<div class="msgs" id="msgs"><div class="sk skl" style="width:50%;height:36px;border-radius:18px"></div><div class="sk skl" style="width:40%;height:36px;border-radius:18px;align-self:flex-end"></div><div class="sk skl" style="width:60%;height:36px;border-radius:18px"></div></div>`,
-  {actions:(id==="room_all"?`<button class="iconbtn" id="rplay" aria-label="みんなで遊ぶ（部屋を作って募集）">🎲</button>`:"")+(r0.type==="group"||S.isAdmin?`<button class="iconbtn" id="rinfo" aria-label="チャットの情報">${I.group}</button>`:""),footer:`<div class="typing" id="typing"></div><div class="composer"><textarea id="mt" rows="1" placeholder="メッセージを入力" maxlength="1000" aria-label="メッセージ"></textarea><button class="send" id="sendb" disabled aria-label="送信">${I.send.replace('<svg','<svg width="20" height="20"')}</button></div>`});
+  {actions:(id==="room_all"?`<button class="iconbtn" id="rplay" aria-label="みんなで遊ぶ（部屋を作って募集）">🎲</button>`:"")+(r0.type==="group"||S.isAdmin?`<button class="iconbtn" id="rinfo" aria-label="チャットの情報">${I.group}</button>`:""),footer:`<div class="typing" id="typing"></div><div class="recbar" id="recbar" hidden><button class="iconbtn" id="recx" aria-label="録音をやめる">${I.x}</button><span class="recdot"></span><b class="num" id="rect">0:00</b><span class="grow small muted">録音中（最大${VOICE_MAX}秒）</span><button class="send" id="recs" aria-label="音声を送信">${I.send.replace('<svg','<svg width="20" height="20"')}</button></div><div class="composer"><button class="micb" id="micb" aria-label="音声メッセージを録音">${I.mic.replace('<svg','<svg width="22" height="22"')}</button><textarea id="mt" rows="1" placeholder="メッセージを入力" maxlength="1000" aria-label="メッセージ"></textarea><button class="send" id="sendb" disabled aria-label="送信">${I.send.replace('<svg','<svg width="20" height="20"')}</button></div>`});
  ov.room=id;const o=ov.el,box=$(".obody",o),list=$("#msgs",o),ta=$("#mt",o),sb=$("#sendb",o);let msgs=[],first=true;
  const ri=$("#rinfo",o);if(ri)ri.onclick=()=>roomInfo(id,ov);
  const rp=$("#rplay",o);if(rp)rp.onclick=playFromChat;
@@ -1750,6 +1785,30 @@ async function openRoom(id,hint){
  list.addEventListener("pointerdown",e=>{const m=e.target.closest(".msg[data-mid]");if(!m)return;lpCancel();lp=setTimeout(()=>{lp=null;msgMenu(id,m.dataset.mid,msgs.find(x=>x.id===m.dataset.mid))},520)});
  ["pointerup","pointercancel","pointerleave","pointermove"].forEach(t=>list.addEventListener(t,e=>{if(t!=="pointermove"||Math.abs(e.movementY)>3)lpCancel()}));
  list.addEventListener("contextmenu",e=>{const m=e.target.closest(".msg[data-mid]");if(m){e.preventDefault();lpCancel();msgMenu(id,m.dataset.mid,msgs.find(x=>x.id===m.dataset.mid))}});
+ list.addEventListener("click",e=>{const v=e.target.closest("[data-vp]");if(v){e.stopPropagation();lpCancel();playVoice(msgs.find(x=>x.id===v.dataset.vp),list)}});
+ ov.cleanup.push(()=>{stopVoice();recStop(true)});
+ // recording a voice message: the mic button -> the recording bar (cancel / time / send). At the limit it is sent as it is.
+ const comp=$(".composer",o),rbar=$("#recbar",o);let rec=null;
+ const recShow=on=>{comp.hidden=on;rbar.hidden=!on};
+ function recStop(discard){if(!rec)return;const r=rec;rec=null;clearInterval(r.tk);r.discard=!!discard;try{if(r.mr.state!=="inactive")r.mr.stop()}catch(e){}try{r.stream.getTracks().forEach(t=>t.stop())}catch(e){}recShow(false)}
+ $("#micb",o).onclick=async()=>{if(rec)return;if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("この端末・ブラウザでは録音できません");return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("マイクを使えません。設定でマイクを許可してください");return}
+  const mime=voiceMime();let mr;try{mr=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:24000})}catch(e){try{mr=new MediaRecorder(stream)}catch(x){stream.getTracks().forEach(t=>t.stop());toast("録音を始められませんでした");return}}
+  const chunks=[],r={mr,stream,t0:Date.now(),tk:0,discard:false};rec=r;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=async()=>{if(r.discard)return;const dur=Math.round((Date.now()-r.t0)/1e3);if(dur<1){toast("短すぎます。もう少し長く話してください");return}
+   const blob=new Blob(chunks,{type:mr.mimeType||mime||"audio/webm"});sendVoice(blob,Math.min(dur,VOICE_MAX))};
+  try{mr.start(250)}catch(e){recStop(true);toast("録音を始められませんでした");return}
+  vib(15);recShow(true);$("#rect",o).textContent="0:00";
+  r.tk=setInterval(()=>{const sec=Math.floor((Date.now()-r.t0)/1e3);const el=$("#rect",o);if(el)el.textContent=fmtDur(sec);if(sec>=VOICE_MAX)recStop(false)},250)};
+ $("#recx",o).onclick=()=>{recStop(true);vib(8)};
+ $("#recs",o).onclick=()=>recStop(false);
+ async function sendVoice(blob,dur){
+  let data;try{data=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob)})}catch(e){toast("音声を読み込めませんでした");return}
+  if(data.length>VOICE_BYTES){toast("音声が長すぎて送れません");return}
+  const at=Date.now();vib(10);
+  try{const mref=await S.db.collection(`chats/${id}/messages`).add({by:S.me,text:"",audio:data,dur,at});await S.db.doc("chats/"+id).update({lastAt:at,lastText:"🎤 音声メッセージ",lastBy:S.me});markRead("room:"+id,at);chatPush(id,mref&&mref.id)}
+  catch(e){dbErr(e);toast("音声を送信できませんでした")}}
  list.addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b)return;e.stopPropagation();lpCancel();const v=b.dataset.rx,i=v.lastIndexOf("|");reactMsg(id,msgs.find(x=>x.id===v.slice(0,i)),v.slice(i+1))});
  const unsub=S.db.collection(`chats/${id}/messages`).orderBy("at","desc").limit(200).onSnapshot(s=>{
   const nm=s.docs.map(d=>({id:d.id,...dataOf(d)})).reverse();const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;const known=new Set(msgs.map(m=>m.id));msgs=nm;draw(known);
@@ -1764,8 +1823,8 @@ async function openRoom(id,hint){
   let html="",lastDay="",unreadShown=false;
   msgs.forEach((m,i)=>{const d=ymd(jd(m.at));if(d!==lastDay){html+=`<div class="sep">${d===today()?"今日":fmtMD(d)}</div>`;lastDay=d}
    if(!unreadShown&&readAtOpen&&m.at>readAtOpen&&m.by!==S.me){html+=`<div class="sep unread">ここから未読</div>`;unreadShown=true}
-   const mine=m.by===S.me,prev=msgs[i-1],showWho=!mine&&r0.type==="group"&&(!prev||prev.by!==m.by);const anim=known&&known.size&&!known.has(m.id)?"":"animation:none";
-   html+=`<div class="msg ${mine?"mine":""} ${rxList(m).length?"hasrx":""}" data-mid="${m.id}" style="${anim}">${!mine?(!prev||prev.by!==m.by?avatar(m.by,"sm"):'<span style="width:30px;flex:none"></span>'):""}<div>${showWho?`<div class="who">${esc(nameOf(m.by))}</div>`:""}<div class="bubble">${esc(m.text)}</div>${m.party&&m.party.id?partyInviteCard(m.party):""}${rxChips(m)}</div><span class="meta">${fmtHM(m.at)}</span></div>`});
+   const mine=m.by===S.me,prev=msgs[i-1],first=!mine&&(!prev||prev.by!==m.by),showWho=first&&r0.type==="group";const anim=known&&known.size&&!known.has(m.id)?"":"animation:none";
+   html+=`<div class="msg ${mine?"mine":""} ${rxList(m).length?"hasrx":""}" data-mid="${m.id}" style="${anim}">${!mine?(!prev||prev.by!==m.by?avatar(m.by,"sm"):'<span style="width:30px;flex:none"></span>'):""}<div>${first?`<div class="who">${showWho?esc(nameOf(m.by)):""}<span class="lvt">${esc(lvTitleOf(m.by))}</span></div>`:""}${m.audio?`<div class="bubble"><div class="vmsg"><button class="vplay" data-vp="${m.id}" aria-label="音声メッセージを再生"><span>${VOICE.id===m.id&&VOICE.playing?I.pause.replace('<svg','<svg width="16" height="16"'):I.play.replace('<svg','<svg width="16" height="16"')}</span></button><span class="vbar"><i style="width:${VOICE.id===m.id?VOICE.pct:0}%"></i></span><span class="vdur">${fmtDur(m.dur)}</span></div></div>`:`<div class="bubble">${esc(m.text)}</div>`}${m.party&&m.party.id?partyInviteCard(m.party):""}${rxChips(m)}</div><span class="meta">${fmtHM(m.at)}</span></div>`});
   setH(list,html);
  }
  const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px";sb.disabled=!ta.value.trim()};
@@ -1834,7 +1893,7 @@ function editProfile(){
 function openAdmin(first){
  if(!S.isAdmin){toast("運営のみ利用できます");return}
  let seg=typeof first==="string"?first:"staff";
- const ov=openOverlay("運営者パネル",`<div class="adtabs" id="as">${[["staff","運営メンバー"],["events","活動予定"],["notices","お知らせ"],["members","メンバー"],["team","チーム目標"],["play","あそび"],["app","アプリ"]].map(([k,l])=>`<button class="ck" data-s="${k}">${l}</button>`).join("")}</div><div id="ab"></div>`);
+ const ov=openOverlay("運営者パネル",`<div class="adtabs" id="as">${[["staff","運営メンバー"],["events","活動予定"],["notices","お知らせ"],["members","メンバー"],["team","チーム目標"],["play","今日のお題"],["app","アプリ"]].map(([k,l])=>`<button class="ck" data-s="${k}">${l}</button>`).join("")}</div><div id="ab"></div>`);
  const o=ov.el;const pos=()=>{const b=$(`#as button[data-s="${seg}"]`,o);$$("#as button",o).forEach(x=>x.classList.toggle("on",x===b));try{b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}};
  $$("#as button",o).forEach(b=>b.onclick=()=>{seg=b.dataset.s;vib(6);draw(true)});
  function draw(anim){requestAnimationFrame(pos);const ab=$("#ab",o);if(anim){ab.classList.remove("enter");void ab.offsetWidth;ab.classList.add("enter")}
@@ -1848,15 +1907,14 @@ function openAdmin(first){
     <div class="card" style="padding:4px 14px"><div class="list">${list.map(n=>`<div class="li" style="align-items:flex-start"><div class="grow"><b>${esc(n.title)}</b><div class="small muted">${relTime(n.at)} ・ ${n.to==="all"?"全員":esc(n.to.map(nameOf).join("、"))}</div></div><button class="iconbtn" data-dn="${n.id}" aria-label="削除">${I.trash}</button></div>`).join("")||`<div class="empty">送信したお知らせはありません</div>`}</div></div>`);
    $("#cn",ab).onclick=()=>composeNotice();$$("[data-dn]",ab).forEach(b=>b.onclick=()=>confirmDel("このお知らせを削除しますか？",()=>S.db.doc("notices/"+b.dataset.dn).delete()))}
   else if(seg==="staff")staffTab(ab,draw);
-  else if(seg==="play"){const d=S.daily&&S.daily.date===today()?S.daily:{};const nw=S.games.filter(g=>g.type==="word"&&g.date===today()).length,nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
-   setH(ab,`<div class="card"><h2>今日のあそびを設定</h2><p class="small muted" style="margin:0 0 4px">空欄のままなら自動で出題されます。設定は今日（${fmtMD(today())}）だけ有効です。</p>
-    <div class="two"><label class="field"><span>今日のワード（英語）</span><input class="in-t" id="dw" maxlength="30" value="${esc(d.word||"")}" placeholder="${esc(WORDS[(dayNum()*7+3)%WORDS.length][0])}"></label><label class="field"><span>意味（日本語）</span><input class="in-t" id="dm" maxlength="30" value="${esc(d.meaning||"")}"></label></div>
+  else if(seg==="play"){const d=S.daily&&S.daily.date===today()?S.daily:{};const nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
+   setH(ab,`<div class="card"><h2>今日のお題を設定</h2><p class="small muted" style="margin:0 0 4px">空欄のままなら自動で出題されます。設定は今日（${fmtMD(today())}）だけ有効です。</p>
     <label class="field"><span>今日のお題（英語）</span><input class="in-t" id="dq" maxlength="140" value="${esc(d.q||"")}" placeholder="例：What's your favorite movie?"></label>
     <label class="field"><span>お題の日本語訳</span><input class="in-t" id="dqj" maxlength="80" value="${esc(d.qja||"")}"></label>
     <div class="row" style="margin-top:14px">${d.date?`<button class="btn ghost" id="dclr">自動に戻す</button>`:""}<button class="btn grow" id="dsv">保存する</button></div>
-    <p class="small muted" style="margin:12px 0 0">今日の参加：ワード ${nw}人 ・ お題 ${nq}人</p></div>`);
-   $("#dsv",ab).onclick=async()=>{const w=$("#dw",ab).value.trim(),m=$("#dm",ab).value.trim(),q=$("#dq",ab).value.trim(),qj=$("#dqj",ab).value.trim();if((w&&!m)||(!w&&m)){toast("ワードと意味は両方入力してください");return}
-    try{await S.db.doc("settings/daily").set({date:today(),word:w,meaning:m,q,qja:qj,by:S.me,updatedAt:Date.now()});SND.ok();toast("今日のあそびを設定しました")}catch(x){dbErr(x);toast("保存できませんでした")}};
+    <p class="small muted" style="margin:12px 0 0">今日の参加：お題 ${nq}人</p></div>`);
+   $("#dsv",ab).onclick=async()=>{const q=$("#dq",ab).value.trim(),qj=$("#dqj",ab).value.trim();
+    try{await S.db.doc("settings/daily").set({date:today(),q,qja:qj,by:S.me,updatedAt:Date.now()});SND.ok();toast("今日のお題を設定しました")}catch(x){dbErr(x);toast("保存できませんでした")}};
    const dc=$("#dclr",ab);if(dc)dc.onclick=()=>S.db.doc("settings/daily").delete().then(()=>toast("自動に戻しました")).catch(()=>toast("戻せませんでした"))}
   else if(seg==="app"){setH(ab,`<div class="card"><h2>アプリのアイコン</h2><p class="small muted" style="margin:0 0 10px">画面左上とブラウザのタブに表示されます。正方形に切り抜かれます。</p><div class="row"><span class="appicon on" style="width:64px;height:64px;border-radius:16px;${S.appIcon?`background-image:url(${S.appIcon})`:"background:var(--surface2)"}"></span><button class="btn sm" id="aip">画像を選ぶ</button>${S.appIcon?`<button class="btn sm line" id="air">削除</button>`:""}</div></div>`);
    $("#aip",ab).onclick=async()=>{const d=await pickImage(256);if(!d)return;try{await S.db.doc("settings/app").set({icon:d,by:S.me,updatedAt:Date.now()});SND.ok();toast("アイコンを変更しました")}catch(e){dbErr(e);toast("保存できませんでした")}};
@@ -2261,58 +2319,32 @@ const dayNum=(d=today())=>{const[y,m,dd]=d.split("-").map(Number);return Math.fl
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function shuffle(arr,r=Math.random){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeQ(idx,r,L=WORDS){const[w,m]=L[idx];const others=shuffle(L.filter((x,i)=>i!==idx&&x[1]!==m),r).slice(0,3).map(x=>x[1]);return{word:w,answer:m,choices:shuffle([m,...others],r)}}
-function dailyWord(lv=myWordLv(),n=dayNum()){const r=rng(n*2654435761);const d=S.daily;if(d&&d.date===today()&&d.word&&d.meaning){const others=shuffle(WORDS.filter(x=>x[1]!==d.meaning),r).slice(0,3).map(x=>x[1]);return{word:d.word,answer:d.meaning,choices:shuffle([d.meaning,...others],r),lv:null}}
- const k=WORD_LV[lv]?lv:"C",L=WORD_LV[k],r2=rng(n*2654435761+(WORD_LVS.indexOf(k)+1)*7919);
- const order=shuffle([...L.keys()],rng(104729*(WORD_LVS.indexOf(k)+1)));   // the same order for everyone: one word a day, no repeat for L.length days
- return{...makeQ(order[((n%L.length)+L.length)%L.length],r2,L),lv:k}}
-/* the word this person answered today (kept in the game record), or today's word at their level */
-function myDailyWord(lv){const m=S.games.find(g=>g.id===`w_${today()}_${S.me}`);if(m&&m.word&&m.answer&&Array.isArray(m.choices))return{word:m.word,answer:m.answer,choices:m.choices,lv:m.lv??null};return dailyWord(lv||(m&&m.lv)||myWordLv())}
 const dailyIce=()=>{const d=S.daily;if(d&&d.date===today()&&d.q)return[d.q,d.qja||""];return ICE[(dayNum()*5+1)%ICE.length]};
-function gameStreak(){let s=0,k=today();for(let i=0;i<365;i++){const g=S.games.find(x=>x.id===`w_${k}_${S.me}`);if(g&&g.correct)s++;else if(i>0||g)break;k=addDays(k,-1)}return s}
 async function logGame(id,data,act){try{await S.db.doc("games/"+id).set({...data,by:S.me,at:Date.now()})}catch(e){dbErr(e);throw e}if(act)S.db.doc("activity/gm_"+rid()).set({type:"game",by:S.me,at:Date.now(),...act}).catch(()=>{})}
 function openPlay(){
  const ov=openOverlay("あそぶ",`<div id="pl"></div>`);const box=$("#pl",ov.el);
- const draw=()=>{const w=myDailyWord(),mw=S.games.find(g=>g.id===`w_${today()}_${S.me}`),q=dailyIce(),nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
+ const draw=()=>{const q=dailyIce(),nq=S.games.filter(g=>g.type==="qa"&&g.date===today()).length;
   const best=S.games.filter(g=>g.type==="ta"&&g.week===weekStartYmd()).sort((a,b)=>b.score-a.score)[0];
   setH(box,`<p class="small muted" style="margin:12px 2px 0">毎日ちょっとずつ。結果はみんなに共有されます。</p>
-   <button class="gcard big" id="g1"><span class="ge" style="font-family:var(--num);font-weight:800;font-size:20px;color:var(--g-d)">Aa</span><div class="grow"><b>今日のワード</b><div class="small muted">${mw?(mw.correct?"正解しました":"挑戦済み"):"1日1問。意味を4択で当てよう"}${gameStreak()?` ・ ${gameStreak()}日連続正解`:""}</div></div></button>
    <button class="gcard big" id="g2"><span class="ge" style="color:var(--g-d)">${I.rec}</span><div class="grow"><b>単語タイムアタック</b><div class="small muted">30秒で何問解ける？${best?` ・ 今週の1位 ${esc(nameOf(best.by))} ${best.score}点（${best.lv||"B"}）`:""}</div></div></button>
    <button class="gcard big" id="g5"><span class="ge">📘</span><div class="grow"><b>単語ドリル</b><div class="small muted">難易度 D・C・B・A・S から選んで10問。間違えた単語を復習</div></div></button>
    <button class="gcard big" id="g6"><span class="ge">📝</span><div class="grow"><b>TOEIC 文法</b><div class="small muted">〜400・600・800・900・990点向けの5セット（解説つき）</div></div></button>
    <button class="gcard big" id="g3"><span class="ge" style="color:var(--g-d)">${I.chat}</span><div class="grow"><b>今日のお題</b><div class="small muted">${esc(q[1])} ・ ${nq}人が回答</div></div></button>
-   <button class="gcard big" id="g4"><span class="ge" style="font-family:var(--num);font-weight:800;font-size:20px;color:var(--g-d)">?</span><div class="grow"><b>質問ガチャ</b><div class="small muted">話題に音声で答えると、英語と日本語で読み上げます</div></div></button>
    <h3 style="margin:22px 2px 4px;font-size:16px">みんなで遊ぶ</h3><p class="small muted" style="margin:0 2px">対面や通話をしながら、それぞれのスマホで参加します。</p>
    ${Object.entries(PARTY).map(([k,g])=>{const n=(S.prooms||[]).filter(r=>r.game===k&&r.status==="lobby"&&Date.now()-(r.updatedAt||0)<36e5).length;return `<button class="gcard big" data-party="${k}"><span class="ge">${g.icon}</span><div class="grow"><b>${g.name}</b><div class="small muted">${g.min}〜${g.max}人 ・ ${esc(g.desc)}</div></div>${n?`<span class="chip o">${n}部屋募集中</span>`:""}</button>`}).join("")}`);
   $$("[data-party]",box).forEach(b=>b.onclick=()=>partyHub(b.dataset.party));
-  $("#g1",box).onclick=openWordGame;$("#g2",box).onclick=openTimeAttack;$("#g5",box).onclick=openDrill;$("#g6",box).onclick=openGrammar;$("#g3",box).onclick=openDailyQ;$("#g4",box).onclick=openGacha};
+  $("#g2",box).onclick=openTimeAttack;$("#g5",box).onclick=openDrill;$("#g6",box).onclick=openGrammar;$("#g3",box).onclick=openDailyQ};
  draw();listeners.add(draw);ov.cleanup.push(()=>listeners.delete(draw));
-}
-function openWordGame(){
- const id=`w_${today()}_${S.me}`;const mine=()=>S.games.find(g=>g.id===id);let lv=myWordLv(),q=myDailyWord(lv);
- const ov=openOverlay("今日のワード",`<div id="wlv"></div><div class="wcard" id="wc"></div><div id="wch" class="choices"></div><div id="wres"></div>`);
- const o=ov.el;
- const drawCard=()=>{const m=mine();q=myDailyWord(m?null:lv);
-  $("#wlv",o).innerHTML=q.lv===null?`<p class="small muted" style="margin:12px 2px 0">今日は運営が選んだ単語です</p>`:`<div style="margin-top:12px">${lvChips(q.lv,"data-wlv",!!m)}<p class="small muted" style="margin:6px 2px 0">${m?"今日はこのレベルで挑戦しました":`難易度を選べます ・ ${esc(WORD_LV_INFO[q.lv])}`}</p></div>`;
-  $("#wc",o).innerHTML=`<div class="small muted">${fmtMD(today())}${q.lv?` ・ レベル ${q.lv}`:""}</div><div class="wword">${esc(q.word)}</div><div class="small muted">この単語の意味は？</div>`;
-  $$("[data-wlv]",o).forEach(b=>b.onclick=()=>{if(mine())return;lv=b.dataset.wlv;setWordLv(lv);vib(8);drawCard();drawChoices()})};
- const drawRes=()=>{const res=S.games.filter(g=>g.type==="word"&&g.date===today()).sort((a,b)=>a.at-b.at);
-  setH($("#wres",o),`<div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 0">みんなの結果<span class="sp"></span><span class="chip n num">${res.length}人</span></h2><div class="list">${res.map(g=>`<div class="li">${avatar(g.by,"sm")}<div class="grow"><b>${esc(nameOf(g.by))}</b>${g.word?`<div class="small muted">${g.lv?`レベル ${g.lv} ・ `:""}<span lang="en">${esc(g.word)}</span></div>`:""}</div><span class="small muted num">${fmtHM(g.at)}</span><span class="chip ${g.correct?"g":"r"}">${g.correct?"正解":"不正解"}</span></div>`).join("")||`<div class="empty" style="padding:12px">まだ誰も答えていません。一番乗りしましょう</div>`}</div></div>`)};
- const drawChoices=()=>{const m=mine();$("#wch",o).innerHTML=q.choices.map((c,i)=>`<button class="choice ${m?(c===q.answer?"right":c===m.choice?"wrong":"dim"):""}" data-i="${i}" ${m?"disabled":""}>${esc(c)}</button>`).join("")+(m?`<p class="small muted" style="text-align:center;margin:10px 0 0">${m.correct?`正解です${gameStreak()>1?`（${gameStreak()}日連続）`:""}`:`正解は「${esc(q.answer)}」`}。また明日挑戦しましょう</p>`:"");
-  $$("#wch .choice",o).forEach(b=>b.onclick=async()=>{if(mine())return;const c=q.choices[+b.dataset.i],ok=c===q.answer;
-   $$("#wch .choice",o).forEach(x=>x.disabled=true);b.classList.add(ok?"right":"wrong");if(!ok){$("#wc",o).classList.add("shake");$$("#wch .choice",o).forEach(x=>{if(stripZW(x.textContent)===q.answer)x.classList.add("right")})}
-   if(ok){SND.success();vib([30,50,30,50,90]);confetti()}else{SND.bad();vib([60,40,60])}
-   try{await logGame(id,{type:"word",date:today(),correct:ok,choice:c,lv:q.lv,word:q.word,answer:q.answer,choices:q.choices},{game:"word",correct:ok})}catch(e){toast("結果を保存できませんでした")}setTimeout(()=>{drawCard();drawChoices()},900)})};
- drawCard();drawChoices();drawRes();listeners.add(drawRes);ov.cleanup.push(()=>listeners.delete(drawRes));
 }
 function openTimeAttack(){
  const ov=openOverlay("単語タイムアタック",`<div id="ta"></div>`);const box=$("#ta",ov.el);let timer=null,st=null,lv=myWordLv();const taId=()=>`t_${weekStartYmd()}_${lv}_${S.me}`;
  ov.cleanup.push(()=>clearInterval(timer));
  const lb=()=>{const wk=weekStartYmd();const seen=new Set(),list=S.games.filter(g=>g.type==="ta"&&g.week===wk&&(g.lv||"B")===lv).sort((a,b)=>b.score-a.score).filter(g=>!seen.has(g.by)&&seen.add(g.by));
   return `<div class="card" style="padding:4px 14px"><h2 style="margin:12px 0 0">今週のランキング（レベル ${lv}）</h2><div class="list">${list.map((g,i)=>`<div class="li"><b class="num" style="width:22px">${i+1}</b>${avatar(g.by,"sm")}<b class="grow">${esc(nameOf(g.by))}</b><b class="num">${g.score}点</b></div>`).join("")||`<div class="empty" style="padding:12px">まだ記録がありません</div>`}</div></div>`};
- const home=()=>{clearInterval(timer);const my=S.games.find(g=>g.id===taId());
+ const home=()=>{ov.leaveSub();clearInterval(timer);const my=S.games.find(g=>g.id===taId());
   box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">⏱️</div><h2 style="justify-content:center">30秒で何問解ける？</h2><p class="small muted" style="margin:0 0 12px">英単語の意味を4択で答えます。連続正解でボーナス。</p>${lvChips(lv)}<p class="small muted" style="margin:8px 0 14px">${esc(WORD_LV_INFO[lv])}</p>${my?`<p class="small">あなたの今週のベスト <b class="num">${my.score}点</b></p>`:""}<button class="btn block" id="tas" style="height:54px;font-size:17px">スタート</button></div>${lb()}`;
   $("#tas",box).onclick=play;$$("[data-wlv]",box).forEach(b=>b.onclick=()=>{lv=b.dataset.wlv;setWordLv(lv);vib(8);home()})};
- const play=()=>{st={score:0,combo:0,correct:0,n:0,end:Date.now()+30e3};
+ const play=()=>{ov.enterSub(home);st={score:0,combo:0,correct:0,n:0,end:Date.now()+30e3};
   box.innerHTML=`<div class="tabar"><i id="tbar"></i></div><div class="row" style="margin:10px 2px"><b class="num grow" id="tsc">0点</b><span class="chip g num" id="tcb" hidden></span><span class="num muted" id="ttm">30</span></div><div class="wcard" id="tq"></div><div class="choices" id="tch"></div>`;
   next();timer=setInterval(()=>{const left=st.end-Date.now();$("#ttm",box).textContent=Math.max(0,Math.ceil(left/1e3));$("#tbar",box).style.width=Math.max(0,left/300)+"%";if(left<=0)finish()},100)};
  const next=()=>{const L=WORD_LV[lv];const q=makeQ(wordDeckNext(lv)[0],Math.random,L);st.q=q;
@@ -2342,28 +2374,13 @@ function openDailyQ(){
    const first=!S.games.find(g=>g.id===id);try{await logGame(id,{type:"qa",date:today(),text},first?{game:"qa"}:null);SND.ok();vib([20,40,20]);toast("答えを投稿しました");t.dataset.touched=""}catch(e){toast("投稿できませんでした")}b.disabled=false}}
  draw();listeners.add(draw);ov.cleanup.push(()=>listeners.delete(draw));
 }
-function openGacha(){
- const ov=openOverlay("質問ガチャ",`<div class="gacha"><div class="gm" id="gm"><div class="gglobe"><i style="--c:#13A058;left:22%;top:30%"></i><i style="--c:#EE8626;left:52%;top:20%"></i><i style="--c:#2D6CEA;left:38%;top:52%"></i><i style="--c:#F2C94C;left:64%;top:48%"></i><i style="--c:#D2433F;left:16%;top:58%"></i></div><div class="gbase"></div></div>
-  <div class="wcard" id="gq" hidden></div><button class="btn block" id="gspin" style="height:54px;font-size:17px;margin-top:16px">回す</button></div>
-  <div id="gans" hidden>${voiceAnswerBlock("ga")}</div>`);
- const o=ov.el;let cur=null,last=null;
- bindVoiceAnswer(o,"ga",()=>cur?cur[0]:"",(r,a)=>{last={r,a}});
- ov.cleanup.push(()=>{try{speechSynthesis.cancel()}catch(e){}});
- $("#gspin",o).onclick=async()=>{const b=$("#gspin",o);b.disabled=true;const gq=$("#gq",o);gq.hidden=true;$("#gm",o).classList.remove("spin");void $("#gm",o).offsetWidth;$("#gm",o).classList.add("spin");
-  for(let i=0;i<6;i++){AUD.tone([[500+i*60,0,.05,.06]]);vib(8);await sleep(140)}
-  let n;do{n=ICE[Math.floor(Math.random()*ICE.length)]}while(cur&&n===cur&&ICE.length>1);cur=n;last=null;
-  gq.hidden=false;gq.classList.remove("pop");void gq.offsetWidth;gq.classList.add("pop");gq.innerHTML=`<div class="qen">${esc(n[0])}</div><div class="small muted">${esc(n[1])}</div><button class="iconbtn" id="gsay" aria-label="読み上げ" style="margin:6px auto 0">🔊</button>`;
-  $("#gsay",o).onclick=()=>speak(n[0],"en-US");
-  $("#gaout",o).innerHTML="";$("#gatxt",o).value="";$("#gans",o).hidden=false;
-  SND.ok();vib([20,40,20]);b.disabled=false;b.textContent="もう一回";speak(n[0],"en-US")};
-}
 
 /* ---- 単語ドリル（レベル別・10問・時間制限なし） ---- */
 function openDrill(){
  const ov=openOverlay("単語ドリル",`<div id="dr"></div>`);const box=$("#dr",ov.el);let lv=myWordLv(),st=null;
- const home=()=>{box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">📘</div><h2 style="justify-content:center">レベル別 10問ドリル</h2><p class="small muted" style="margin:0 0 12px">時間制限なし。間違えた単語は最後にまとめて復習できます。</p>${lvChips(lv)}<p class="small muted" style="margin:8px 0 14px">${esc(WORD_LV_INFO[lv])} ・ ${WORD_LV[lv].length}語</p><button class="btn block" id="drs" style="height:54px;font-size:17px">はじめる</button></div>`;
+ const home=()=>{ov.leaveSub();box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">📘</div><h2 style="justify-content:center">レベル別 10問ドリル</h2><p class="small muted" style="margin:0 0 12px">時間制限なし。間違えた単語は最後にまとめて復習できます。</p>${lvChips(lv)}<p class="small muted" style="margin:8px 0 14px">${esc(WORD_LV_INFO[lv])} ・ ${WORD_LV[lv].length}語</p><button class="btn block" id="drs" style="height:54px;font-size:17px">はじめる</button></div>`;
   $$("[data-wlv]",box).forEach(b=>b.onclick=()=>{lv=b.dataset.wlv;setWordLv(lv);vib(8);home()});$("#drs",box).onclick=start};
- const start=()=>{const L=WORD_LV[lv];st={lv,L,idx:wordDeckNext(lv,10),i:0,ok:0,miss:[]};ask()};
+ const start=()=>{ov.enterSub(home);const L=WORD_LV[lv];st={lv,L,idx:wordDeckNext(lv,10),i:0,ok:0,miss:[]};ask()};
  const ask=()=>{const q=makeQ(st.idx[st.i],Math.random,st.L);
   box.innerHTML=`<div class="row" style="margin:12px 2px 0"><b class="num grow">${st.i+1} / ${st.idx.length}</b><span class="chip g num">${st.ok}問正解</span></div><div class="wcard" id="drq"><div class="small muted">レベル ${st.lv}</div><div class="wword" style="font-size:30px">${esc(q.word)}</div><button class="iconbtn" id="drsay" aria-label="読み上げ" style="margin:4px auto 0">🔊</button></div><div class="choices" id="drc">${q.choices.map((c,i)=>`<button class="choice" data-i="${i}">${esc(c)}</button>`).join("")}</div>`;
   $("#drsay",box).onclick=()=>speak(q.word,"en-US");
@@ -2381,21 +2398,24 @@ function openDrill(){
 function openGrammar(){
  const ov=openOverlay("TOEIC 文法",`<div id="gr"></div>`);const box=$("#gr",ov.el);let st=null;
  const mineOf=k=>S.games.find(g=>g.id===`gr_${k}_${S.me}`);
- const home=()=>{st=null;box.innerHTML=`<p class="small muted" style="margin:12px 2px 0">TOEIC Part 5 形式の文法問題です。目標スコアに合わせて選んでください（1回10問・解説つき）。</p>
+ const home=()=>{ov.leaveSub();st=null;box.innerHTML=`<p class="small muted" style="margin:12px 2px 0">TOEIC Part 5（短文穴埋め）と同じ形式です。ビジネスの英文で、品詞・動詞の形・前置詞と接続詞・関係詞・語彙などを出題します。目標スコアに合わせて選んでください（1回10問・解説つき）。本番の目安は1問20秒です。</p>
   ${GRAM_KEYS.map(k=>{const g=GRAM_SETS[k],b=mineOf(k);return `<button class="gcard big" data-gk="${k}"><span class="ge num" style="font-size:${k==="400"?15:19}px;font-weight:800;color:var(--g-d)">${k==="400"?"〜400":k}</span><div class="grow"><b>${esc(g.name)}向け</b><div class="small muted">${esc(g.sub)} ・ ${g.q.length}問から出題${b?` ・ ベスト ${b.best}/10`:""}</div></div></button>`}).join("")}`;
   $$("[data-gk]",box).forEach(b=>b.onclick=()=>start(b.dataset.gk))};
- const start=k=>{st={k,qs:shuffle(GRAM_SETS[k].q).slice(0,10).map(q=>{const o=shuffle([0,1,2,3]);return{s:q[0],ch:o.map(i=>q[1][i]),ans:o.indexOf(q[2]),ex:q[3]}}),i:0,ok:0,miss:[]};ask()};
- const ask=()=>{const q=st.qs[st.i];
+ const start=k=>{ov.enterSub(home);st={k,qs:gramDeckNext(k,10).map(n=>{const q=GRAM_SETS[k].q[n],o=shuffle([0,1,2,3]);return{s:q[0],ch:o.map(i=>q[1][i]),ans:o.indexOf(q[2]),ex:q[3],cat:q[4]||""}}),i:0,ok:0,miss:[],sec:0};ask()};
+ const ask=()=>{const q=st.qs[st.i];st.t0=Date.now();
   box.innerHTML=`<div class="row" style="margin:12px 2px 0"><b class="num grow">${st.i+1} / ${st.qs.length}</b><span class="chip n">${esc(GRAM_SETS[st.k].name)}向け</span></div>
    <div class="card"><p class="gsent" lang="en">${esc(q.s).replace("___",'<span class="gblank" aria-label="空所">　　　　</span>')}</p></div>
    <div class="choices" id="grc">${q.ch.map((c,i)=>`<button class="choice gch" data-i="${i}"><span class="gl">(${"ABCD"[i]})</span><span lang="en">${esc(c)}</span></button>`).join("")}</div><div id="grx"></div>`;
-  $$("#grc .choice",box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.ans;$$("#grc .choice",box).forEach((x,j)=>{x.disabled=true;if(j===q.ans)x.classList.add("right")});
+  $$("#grc .choice",box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.ans;st.sec+=Math.min(120,(Date.now()-st.t0)/1e3);$$("#grc .choice",box).forEach((x,j)=>{x.disabled=true;if(j===q.ans)x.classList.add("right")});
    if(ok){st.ok++;SND.ok();vib(12)}else{b.classList.add("wrong");SND.bad();vib([40,30,40]);st.miss.push(q)}
-   $("#grx",box).innerHTML=`<div class="card gex ${ok?"ok":"ng"}"><b>${ok?"⭕ 正解":"❌ 不正解"} ・ 正解は (${"ABCD"[q.ans]}) <span lang="en">${esc(q.ch[q.ans])}</span></b><p class="small" style="margin:6px 0 0">${esc(q.ex)}</p></div><button class="btn block" id="grn" style="margin-top:12px">${st.i+1<st.qs.length?"次の問題へ":"結果を見る"}</button>`;
+   $("#grx",box).innerHTML=`<div class="card gex ${ok?"ok":"ng"}"><b>${ok?"⭕ 正解":"❌ 不正解"} ・ 正解は (${"ABCD"[q.ans]}) <span lang="en">${esc(q.ch[q.ans])}</span></b><p class="small" style="margin:6px 0 0">${q.cat?`<span class="chip n" style="height:24px;margin-right:6px">${esc(q.cat)}</span>`:""}${esc(q.ex)}</p></div><button class="btn block" id="grn" style="margin-top:12px">${st.i+1<st.qs.length?"次の問題へ":"結果を見る"}</button>`;
    $("#grn",box).onclick=()=>{st.i++;if(st.i<st.qs.length)ask();else finish()};try{$("#grn",box).scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}})};
  const finish=async()=>{const k=st.k,n=st.qs.length,sc=st.ok,prev=mineOf(k),better=!prev||sc>(prev.best||0);if(sc===n){SND.success();confetti()}else SND.ok();
-  box.innerHTML=`<div class="card" style="text-align:center"><div class="small muted">${esc(GRAM_SETS[k].name)}向け の結果</div><div class="tamin num">${sc} / ${n}</div><p class="small" style="margin:4px 0 0">${sc===n?"全問正解！":better&&prev?"自己ベスト更新！":"間違えた問題を見直しましょう"}</p></div>
-   ${st.miss.length?`<div class="card"><h2>見直し</h2>${st.miss.map(q=>`<div class="gmiss"><p class="small" lang="en" style="margin:0">${esc(q.s).replace("___",`<b class="gans">${esc(q.ch[q.ans])}</b>`)}</p><p class="small muted" style="margin:4px 0 0">${esc(q.ex)}</p></div>`).join("")}</div>`:""}
+  const avg=Math.round(st.sec/n),weak={};st.miss.forEach(q=>{if(q.cat)weak[q.cat]=(weak[q.cat]||0)+1});
+  box.innerHTML=`<div class="card" style="text-align:center"><div class="small muted">${esc(GRAM_SETS[k].name)}向け の結果</div><div class="tamin num">${sc} / ${n}</div><p class="small" style="margin:4px 0 0">${sc===n?"全問正解！":better&&prev?"自己ベスト更新！":"間違えた問題を見直しましょう"}</p>
+   <p class="small muted" style="margin:6px 0 0">1問あたり平均 <b class="num">${avg}</b> 秒${avg<=20?"（本番のペースで解けています）":"（本番の目安は20秒）"}</p>
+   ${Object.keys(weak).length?`<p class="small" style="margin:8px 0 0">間違えた型：${Object.entries(weak).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`${esc(c)} ${m}問`).join("・")}</p>`:""}</div>
+   ${st.miss.length?`<div class="card"><h2>見直し</h2>${st.miss.map(q=>`<div class="gmiss"><p class="small" lang="en" style="margin:0">${esc(q.s).replace("___",`<b class="gans">${esc(q.ch[q.ans])}</b>`)}</p><p class="small muted" style="margin:4px 0 0">${q.cat?`【${esc(q.cat)}】`:""}${esc(q.ex)}</p></div>`).join("")}</div>`:""}
    <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" id="grh">セットを選ぶ</button><button class="btn grow" id="grr">もう一度</button></div>`;
   $("#grh",box).onclick=home;$("#grr",box).onclick=()=>start(k);
   try{await logGame(`gr_${k}_${S.me}`,{type:"gram",set:k,best:Math.max(sc,(prev&&prev.best)||0),last:sc,date:today()},better?{game:"gram",set:k,score:sc,n}:null)}catch(e){}};
@@ -2405,6 +2425,8 @@ function openGrammar(){
 /* ========== growth & motivation ========== */
 const LV_TITLES=[[1,"見習いクルー"],[3,"訓練生"],[5,"パイロット"],[8,"副船長"],[12,"船長"],[16,"宇宙の旅人"],[22,"伝説のパイロット"]];
 const lvNeed=L=>30*L*(L-1);
+/* a member's title (見習いクルー, 訓練生, ...) from their total study time (profiles.totalMinutes; my own from my records) */
+const lvTitleOf=id=>id===S.me?levelInfo().title:levelInfo(Math.max(0,+((S.profiles[id]||{}).totalMinutes)||0)).title;
 function levelInfo(min=S.logs.reduce((a,l)=>a+(l.minutes||0),0)){let L=1;while(min>=lvNeed(L+1))L++;const cur=lvNeed(L),nx=lvNeed(L+1);let title=LV_TITLES[0][1];LV_TITLES.forEach(([l,t])=>{if(L>=l)title=t});return{L,title,into:min-cur,span:nx-cur,left:nx-min,pct:Math.round((min-cur)/(nx-cur)*100)}}
 function streakInfo(){const days=new Set(S.logs.map(l=>l.date));let k=today(),n=0;const todayDone=days.has(k);if(!todayDone)k=addDays(k,-1);while(days.has(k)){n++;k=addDays(k,-1)}
  let best=0,run=0;const sorted=[...days].sort();let prev=null;sorted.forEach(k=>{if(prev){const diff=Math.round((parseYmd(k)-parseYmd(prev))/864e5);run=diff===1?run+1:1}else run=1;best=Math.max(best,run);prev=k});return{n,todayDone,best}}
@@ -2424,13 +2446,13 @@ const BADGES=[
  ["early","🌅","朝活","朝8時前に記録",st=>st.early],
  ["night","🌙","夜ふかし学習","夜11時以降に記録",st=>st.night],
  ["allcat","🎨","オールラウンダー","6カテゴリすべて記録",st=>st.cats>=6],
- ["word","📘","ワードマスター","今日のワードに正解",st=>st.word],
+ ["word","📘","ワードマスター","タイムアタックで100点以上",st=>st.word],
  ["talk","💬","おしゃべり上手","今日のお題に回答",st=>st.qa]
 ];
 function badgeStats(){const total=sumMin(S.logs),byWeek={};S.logs.forEach(l=>{const k=weekOf(l.date);byWeek[k]=(byWeek[k]||0)+l.minutes});
  return{count:S.logs.length,total,best:streakInfo().best,weekHit:Object.values(byWeek).some(v=>v>=weekGoal()),long:S.logs.some(l=>l.minutes>=120),
   early:S.logs.some(l=>l.at&&jd(l.at).getUTCHours()<8),night:S.logs.some(l=>l.at&&jd(l.at).getUTCHours()>=23),cats:new Set(S.logs.map(l=>l.category)).size,
-  word:S.games.some(g=>g.type==="word"&&g.by===S.me&&g.correct),qa:S.games.some(g=>g.type==="qa"&&g.by===S.me)}}
+  word:S.games.some(g=>g.by===S.me&&((g.type==="word"&&g.correct)||(g.type==="ta"&&g.score>=100))),qa:S.games.some(g=>g.type==="qa"&&g.by===S.me)}}
 function earnedBadges(){const st=badgeStats();return BADGES.filter(b=>b[4](st)).map(b=>b[0])}
 let badgeInit=false;
 function checkBadges(){if(!S.logsReady)return;const got=earnedBadges();const k="ec-badges:"+S.me;let seen;try{seen=JSON.parse(lsGet(k)||"null")}catch(e){seen=null}
@@ -2459,50 +2481,10 @@ function heroCard(){
 }
 function badgeCard(){const got=new Set(earnedBadges());
  return `<div class="card"><h2>バッジ<span class="sp"></span><span class="chip g num">${got.size}/${BADGES.length}</span></h2><div class="badges">${BADGES.map(b=>`<button class="bdg ${got.has(b[0])?"on":""}" data-b="${b[0]}"><span>${b[1]}</span><small>${esc(b[2])}</small></button>`).join("")}</div></div>`}
-/* ========== voice: speech-to-text, translation, text-to-speech ========== */
-let sampleFn;async function getSample(){if(sampleFn!==undefined)return sampleFn;try{sampleFn=window.claude&&typeof window.claude.use==="function"?await Promise.race([window.claude.use("sample"),sleep(10000).then(()=>null)]):null}catch(e){sampleFn=null}return sampleFn}
-const hasJa=t=>/[\u3040-\u30ff\u3400-\u9fff]/.test(t);
+/* ========== text-to-speech ========== */
 function speak(text,lang){return new Promise(res=>{try{if(!("speechSynthesis"in window)||!text)return res();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=lang.startsWith("en")?.95:1;
  const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang&&x.lang.replace("_","-").toLowerCase().startsWith(lang.toLowerCase()))||vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
  u.onend=res;u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}})}
-async function speakPair(en,ja){try{speechSynthesis.cancel()}catch(e){}await speak(en,"en-US");await sleep(250);await speak(ja,"ja-JP")}
-function dictate(lang,onText,onEnd){
- const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){onEnd("unsupported");return null}
- let r;try{r=new R()}catch(e){onEnd("unsupported");return null}
- r.lang=lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
- r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;onText(t,e.results[e.results.length-1].isFinal)};
- r.onerror=e=>onEnd(e.error||"error");r.onend=()=>onEnd(null);
- try{r.start()}catch(e){onEnd("not-allowed");return null}return r;
-}
-const MIC_ERR={"not-allowed":"マイクが使えません。キーボードのマイクボタン（音声入力）でも入力できます","service-not-allowed":"この画面では音声認識が使えません。キーボードのマイクボタンで入力してください","unsupported":"このブラウザは音声認識に対応していません。キーボードのマイクボタンで入力してください","no-speech":"声が聞き取れませんでした。もう一度どうぞ","audio-capture":"マイクが見つかりません"};
-async function translateAnswer(q,a){
- const sample=await getSample();
- if(sample){try{const d=await sample.json(`あなたは日本の大学生向けの英会話コーチです。
-質問: ${q}
-学生の回答（日本語・英語・混在のいずれか）: ${a}
-
-回答の意味を保ったまま、一人称の自然な英語の回答（1〜3文）にしてください。英語の回答として明らかに間違っている部分は直してください。
-JSONだけを返してください。形式: {"en": "自然な英語の回答", "ja": "enの自然な日本語訳", "tip": "使われている英語表現についての短い日本語のヒント（40字以内）"}`);
-  if(d&&typeof d.en==="string"&&typeof d.ja==="string")return{en:d.en.trim(),ja:d.ja.trim(),tip:typeof d.tip==="string"?d.tip.trim():"",ai:true}}catch(e){if(e&&e.code==="not_granted")toast("翻訳を使うには、AIの利用を許可してください")}}
- return hasJa(a)?{en:"",ja:a,tip:"",ai:false}:{en:a,ja:"",tip:"",ai:false};
-}
-function voiceAnswerBlock(prefix){return `<div class="card va" id="${prefix}va"><div class="row" style="gap:8px"><b class="grow">あなたの答え</b><div class="seg mini" id="${prefix}lang"><span class="ind"></span><button type="button" data-l="ja-JP" class="on">日本語</button><button type="button" data-l="en-US">English</button></div></div>
- <div class="vin"><textarea class="in-t" id="${prefix}txt" rows="3" maxlength="300" placeholder="話すか入力してください（日本語でもOK）"></textarea><button type="button" class="mic" id="${prefix}mic" aria-label="音声入力">🎤</button></div>
- <p class="small muted" id="${prefix}st" style="margin:6px 2px 0;min-height:18px"></p>
- <button class="btn block" id="${prefix}go" style="margin-top:6px">英語と日本語にする</button><div id="${prefix}out"></div></div>`}
-function bindVoiceAnswer(root,prefix,getQ,onResult){
- let lang="ja-JP",rec=null;const seg=$(`#${prefix}lang`,root),ind=$(".ind",seg),ta=$(`#${prefix}txt`,root),st=$(`#${prefix}st`,root),mic=$(`#${prefix}mic`,root);
- const pos=()=>{const b=$("button.on",seg);ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"};requestAnimationFrame(pos);
- $$("button",seg).forEach(b=>b.onclick=()=>{lang=b.dataset.l;$$("button",seg).forEach(x=>x.classList.toggle("on",x===b));pos()});
- let base="";
- mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){}return}base=ta.value?ta.value+" ":"";mic.classList.add("rec");st.textContent="聞き取っています…話し終わったらもう一度押してください";vib(15);
-  rec=dictate(lang,(t)=>{ta.value=base+t},err=>{rec=null;mic.classList.remove("rec");st.textContent=err?(MIC_ERR[err]||"音声入力を終了しました"):"";if(err)ta.focus()})};
- $(`#${prefix}go`,root).onclick=async()=>{const a=ta.value.trim();if(!a){toast("答えを話すか入力してください");vib([10,30,10]);return}const b=$(`#${prefix}go`,root);b.disabled=true;b.textContent="英語にしています…";
-  const r=await translateAnswer(getQ(),a);b.disabled=false;b.textContent="英語と日本語にする";
-  const out=$(`#${prefix}out`,root);out.innerHTML=`<div class="tr pop">${r.en?`<div class="tren"><span class="chip b">English</span><p>${esc(r.en)}</p><button class="iconbtn" data-say="en" aria-label="英語を読み上げ">🔊</button></div>`:""}${r.ja?`<div class="trja"><span class="chip g">日本語</span><p>${esc(r.ja)}</p><button class="iconbtn" data-say="ja" aria-label="日本語を読み上げ">🔊</button></div>`:""}${r.tip?`<p class="small muted" style="margin:8px 2px 0">💡 ${esc(r.tip)}</p>`:""}${!r.ai?`<p class="small muted" style="margin:8px 2px 0">この画面では自動翻訳が使えないため、入力した文をそのまま表示しています。</p>`:""}</div>`;
-  $$("[data-say]",out).forEach(x=>x.onclick=()=>x.dataset.say==="en"?speak(r.en,"en-US"):speak(r.ja,"ja-JP"));
-  SND.ok();vib([20,40,20]);speakPair(r.en,r.ja);onResult&&onResult(r,a)};
-}
 /* ========== party games (multiplayer rooms) ========== */
 const WW_PAIRS=[["coffee","tea"],["cat","dog"],["summer","winter"],["pizza","hamburger"],["beach","pool"],["train","bus"],["piano","guitar"],["soccer","basketball"],["Netflix","YouTube"],["library","bookstore"],["sushi","ramen"],["birthday","Christmas"],["smartphone","laptop"],["rain","snow"],["airport","train station"],["chocolate","candy"],["zoo","aquarium"],["teacher","doctor"],["camping","picnic"],["morning","night"],["movie theater","concert hall"],["bicycle","motorcycle"],["ice cream","cake"],["Instagram","TikTok"]];
 const ITO_THEMES=[["人気の食べ物"],["怖いもの"],["無人島に持っていきたいもの"],["強い動物"],["有名な人"],["高いもの"],["楽しい学校行事"],["うれしいこと"],["大きいもの"],["おいしい飲み物"],["盛り上がるスポーツ"],["デートで行きたい場所"],["便利な発明"],["もらってうれしいプレゼント"],["朝ごはんに食べたいもの"],["旅行先として人気の国"],["テンションが上がる曲"],["子どもが喜ぶもの"],["痛いもの"],["モテそうな職業"],["好きな季節のイベント"],["夏に食べたいもの"],["冬に食べたいもの"],["カラオケで盛り上がる曲"],["かっこいい職業"],["お金持ちになれそうな職業"],["コンビニで買うもの"],["旅行に持っていくもの"],["音が大きいもの"],["重いもの"],["速いもの"],["かわいい動物"],["人気のアニメ"],["人気の映画"],["寝る前にしたいこと"],["休みの日にしたいこと"],["もらってうれしい言葉"],["言われたら傷つく言葉"],["日本の有名な観光地"],["行ってみたい国"],["朝起きてすぐすること"],["テスト前にやりがちなこと"],["学生に人気の場所"],["高いブランド"],["おいしい果物"],["辛い食べ物"],["甘いもの"],["ラーメンの具"],["お寿司のネタ"],["おにぎりの具"],["小学生がなりたい職業"],["ストレス解消法"],["英語で言いにくい言葉"],["英語の勉強法"],["留学先で困ること"],["サークルでやりたいこと"],["人生で大事なもの"],["欲しい超能力"],["人気のスマホアプリ"],["SNSに載せたいもの"],["びっくりすること"],["恥ずかしいこと"],["泣けるもの"],["笑えるもの"],["かっこいい乗り物"],["長生きしそうな生き物"],["強そうな名前"],["お祭りの屋台"],["遊園地のアトラクション"],["家にあったら便利なもの"],["一人暮らしに必要なもの"],["お弁当のおかず"],["人気の部活"],["好きな科目"],["夢に出てきたらうれしいもの"],["老後にやりたいこと"],["結婚相手に求める条件"],["初デートにおすすめの食べ物"],["地球にいなくなったら困るもの"],["100年後にもありそうなもの"]];
@@ -2576,19 +2558,25 @@ function partyHub(game,{invite=false}={}){
   <p style="margin:10px 0 0">${g.desc}</p>
   ${PARTY_MODES[game]?`<div class="row" style="gap:8px;margin-top:14px"><button class="btn sm grow" data-pmode="normal">通常モード</button><button class="btn sm ghost grow" data-pmode="enword">英単語モード</button></div><p class="small muted" style="margin:8px 2px 0">${PARTY_MODES[game]}</p>${game==="ito"?`<div id="plvw" hidden style="margin-top:10px"><div class="small muted" style="margin:0 2px 6px">英単語の難易度</div>${lvChips(plv,"data-plv")}</div>`:""}`:""}
   <button class="btn block" id="pcr" style="margin-top:14px">部屋を作る${invite?"（全体チャットで募集）":""}</button>
-  ${open.length?`<h4 style="margin:16px 0 4px">参加できる部屋</h4><div class="list">${open.map(r=>`<button class="li" data-r="${r.id}">${avatar(r.host,"sm")}<div class="grow"><b class="small">${esc(nameOf(r.host))}の部屋</b><div class="small muted">${r.players.length}人 ・ ${r.status==="lobby"?"参加者を募集中":"プレイ中"}</div></div><span class="chip ${r.players.includes(S.me)?"g":"o"}">${r.players.includes(S.me)?"開く":"参加"}</span></button>`).join("")}</div>`:""}`,(sh,close)=>{
+  ${open.length?`<h4 style="margin:16px 0 4px">参加できる部屋</h4><div class="list">${open.map(r=>`<div class="li" style="padding:0;gap:6px"><button class="li grow" data-r="${r.id}" style="min-width:0">${avatar(r.host,"sm")}<div class="grow" style="min-width:0"><b class="small">${esc(nameOf(r.host))}の部屋</b><div class="small muted">${r.players.length}人 ・ ${r.status==="lobby"?"参加者を募集中":"プレイ中"}</div></div><span class="chip ${r.players.includes(S.me)?"g":"o"}">${r.players.includes(S.me)?"開く":"参加"}</span></button>${r.host===S.me||S.isAdmin?`<button class="btn sm line" data-rdel="${r.id}" style="flex:none">消す</button>`:""}</div>`).join("")}</div>`:""}`,(sh,close)=>{
   $$("[data-pmode]",sh).forEach(b=>b.onclick=()=>{pmode=b.dataset.pmode;$$("[data-pmode]",sh).forEach(x=>x.classList.toggle("ghost",x.dataset.pmode!==pmode));const w=$("#plvw",sh);if(w)w.hidden=pmode!=="enword"});
   $$("[data-plv]",sh).forEach(b=>b.onclick=()=>{plv=b.dataset.plv;vib(8);$$("[data-plv]",sh).forEach(x=>{x.classList.toggle("on",x.dataset.plv===plv);x.setAttribute("aria-pressed",x.dataset.plv===plv)})});
   $("#pcr",sh).onclick=()=>{close();setTimeout(()=>createParty(game,pmode,plv,{invite}),300)};
   $$("[data-r]",sh).forEach(b=>b.onclick=()=>{close();setTimeout(()=>joinParty(b.dataset.r),300)});
+  $$("[data-rdel]",sh).forEach(b=>b.onclick=()=>{close();setTimeout(()=>deletePartyRoom(b.dataset.rdel),300)});
  });
 }
+/* 部屋を消す（解散）: the room document is removed, so it disappears from every list and every player's screen.
+   Each player's own answers (rooms/{id}/in/{uid}) are removed by their own phone when it sees the room is gone. */
+function deletePartyRoom(id,after){
+ confirmDel("この部屋を消しますか？参加している人の画面からも消えます",async()=>{
+  try{await S.db.doc("rooms/"+id).delete();S.db.doc(`rooms/${id}/in/${S.me}`).delete().catch(()=>{});vib([20,40,20]);toast("部屋を消しました");after&&after()}catch(e){dbErr(e);toast("消せませんでした")}},"消す")}
 function jWin(roles,alive){const w=alive.filter(p=>roles[p]==="wolf").length;if(w===0)return"village";if(w>=alive.length-w)return"wolf";return null}
 function partyVote(players,inputs){const tally={};players.forEach(p=>tally[p]=0);Object.values(inputs).forEach(x=>{if(tally[x.v]!=null)tally[x.v]++});const mx=Math.max(0,...Object.values(tally));return{tally,top:mx?Object.keys(tally).filter(k=>tally[k]===mx):[]}}
 function openParty(id){
  let room=null,inputs={},local={reveal:false},advKey="";
  const ov=openOverlay("ゲーム",`<div id="pt"></div>`);const box=$("#pt",ov.el);const ref=S.db.doc("rooms/"+id);
- const u1=ref.onSnapshot(s=>{if(!s.exists){room=null;draw();return}const prevPhase=room&&room.phase+room.round;room={id,...dataOf(s)};if(prevPhase!==room.phase+room.round){local={reveal:room.game==="jinro"&&room.status==="play"&&room.phase!=="night"?false:false};if(prevPhase)vib([20,40,20])}draw()},dbErr);
+ let gone=false;const u1=ref.onSnapshot(s=>{if(!s.exists){if(room&&!gone){gone=true;S.db.doc(`rooms/${id}/in/${S.me}`).delete().catch(()=>{})}room=null;draw();return}const prevPhase=room&&room.phase+room.round;room={id,...dataOf(s)};if(prevPhase!==room.phase+room.round){local={reveal:room.game==="jinro"&&room.status==="play"&&room.phase!=="night"?false:false};if(prevPhase)vib([20,40,20])}draw()},dbErr);
  const u2=S.db.collection(`rooms/${id}/in`).onSnapshot(s=>{inputs={};s.docs.forEach(d=>inputs[d.id]=dataOf(d));draw()},()=>{});
  const tk=setInterval(()=>{if(room&&room.data&&room.data.endAt)draw(true)},1000);
  ov.cleanup.push(()=>{u1();u2();clearInterval(tk)});
@@ -2609,7 +2597,7 @@ function openParty(id){
  box.addEventListener("pointerup",release);box.addEventListener("pointercancel",release);
  function draw(tickOnly){
   if(!tickOnly&&holding&&Date.now()-holding<1500){heldDraw=true;return}   // a finger is on a button: redraw right after it is lifted
-  if(!room){box.innerHTML=`<div class="empty" style="margin-top:40px">この部屋は終了しました</div>`;return}
+  if(!room){box.innerHTML=`<div class="empty" style="margin-top:40px">${gone?"この部屋は消されました":"この部屋は終了しました"}</div>`;return}
   const g=PARTY[room.game];if(!g){box.innerHTML=`<div class="empty" style="margin-top:40px">このゲームは終了しました</div>`;return}const h=$(".ohead h2",ov.el);if(h)h.textContent=`${g.icon} ${g.name}`;
   const isHost=room.host===me,inRoom=room.players.includes(me),c=cur(),d=room.data||{};
   let html="";
@@ -2620,7 +2608,7 @@ function openParty(id){
   }
   else if(!inRoom)html=`<div class="empty" style="margin-top:40px">このゲームはプレイ中です。次のラウンドから参加できます</div><button class="btn block ghost" data-act="join">参加を予約する</button>`;
   else html=renderGame(room.game,{room,d,c,isHost,me});
-  html+=room.status!=="done"?`<div class="row" style="margin-top:18px;gap:8px">${inRoom&&!isHost?`<button class="btn sm line" data-act="leave">退出する</button>`:""}${isHost?`<button class="btn sm danger" data-act="close">部屋を閉じる</button>`:""}<span class="grow"></span><span class="small muted">ホスト：${esc(nameOf(room.host))}</span></div>`:"";
+  html+=room.status!=="done"?`<div class="row" style="margin-top:18px;gap:8px">${inRoom&&!isHost?`<button class="btn sm line" data-act="leave">退出する</button>`:""}${isHost||S.isAdmin?`<button class="btn sm danger" data-act="close">部屋を消す</button>`:""}<span class="grow"></span><span class="small muted">ホスト：${esc(nameOf(room.host))}</span></div>`:"";
   if(tickOnly){const t=$(".ptimer",box);if(t&&d.endAt){t.outerHTML=timer(d.endAt)}}else{const pk=room.round+":"+room.phase,keep={};$$("input,textarea",box).forEach(i=>{if(i.id)keep[i.id]={v:i.value,f:document.activeElement===i,s:i.selectionStart}});
    const changedHtml=setH(box,html);if(changedHtml&&local.pk===pk)Object.entries(keep).forEach(([k,x])=>{const el=$("#"+k,box);if(el&&x.v){el.value=x.v;if(x.f){el.focus();try{el.setSelectionRange(x.s,x.s)}catch(e){}}}});local.pk=pk}
   // auto-advance (time up -> vote, everyone voted -> result, ...): the host's phone does it at once. If the host's phone is asleep
@@ -2720,7 +2708,7 @@ function openParty(id){
   if(a==="reveal"){local.reveal=!local.reveal;vib(10);draw();return}
   if(a==="join"){await joinParty(room.id,{open:false});return}
   if(a==="leave"){ov.close();await upd({players:room.players.filter(p=>p!==S.me)});return}
-  if(a==="close"){confirmDel("部屋を閉じますか？",async()=>{await upd({status:"done"});ov.close()},"閉じる");return}
+  if(a==="close"){deletePartyRoom(room.id,()=>ov.close());return}
   if(a==="start"){start();return}
   if(a==="invite"){if(await postPartyInvite(room.id,room.game))toast("全体チャットで募集しました");return}
   if(a==="addtime"){upd({data:{...d,endAt:Math.max(Date.now(),d.endAt||0)+60e3}});return}
@@ -3290,9 +3278,11 @@ VIEWS.plan=()=>{
  const v={mount(root){el=root;
   root.innerHTML=`<div class="seg" id="pmode" style="margin:6px 0 4px"><span class="ind"></span><button data-m="cal">カレンダー</button><button data-m="list">予定リスト</button></div>
    ${S.isAdmin?`<button class="btn block big" id="padd" style="margin-top:12px">${I.plus.replace('<svg','<svg width="22" height="22"')}活動日を追加</button>`:""}
+   ${STAFF_MT&&S.isAdmin&&S.mode!=="cloud"?`<button class="btn block ghost" id="mtadd" style="margin-top:10px">${I.plus.replace('<svg','<svg width="20" height="20"')}運営ミーティングを追加（運営のみ）</button>`:""}
    <div id="pbody"></div>`;
   $$("#pmode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;lsSet("pp-cal-mode",mode);el.__built=false;v.update()});
   const pa=$("#padd");if(pa)pa.onclick=()=>eventForm(null,sel>=today()?sel:today());
+  const ma=$("#mtadd");if(ma)ma.onclick=()=>meetingForm(null,sel>=today()?sel:today());
   v.update()},
  update(){if(!el)return;
   requestAnimationFrame(()=>{const b=$(`#pmode button[data-m="${mode}"]`);if(!b)return;$$("#pmode button").forEach(x=>x.classList.toggle("on",x===b));const ind=$("#pmode .ind");ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"});
@@ -3300,7 +3290,7 @@ VIEWS.plan=()=>{
   if(!S.logsReady||!S.eventsReady){setH(pb,`<div class="grid7" style="margin-top:14px">${[...Array(35)].map(()=>`<div class="sk" style="height:58px"></div>`).join("")}</div>`);return}
   if(mode==="list"){listMode(pb);return}
   if(!el.__built||!$("#cw",pb)){pb.innerHTML=`<div class="calhead" style="margin-top:12px"><button class="iconbtn" id="pm" aria-label="前の月">${I.left}</button><b id="mt"></b><button class="btn sm ghost" id="tt">今日</button><button class="iconbtn" id="nm" aria-label="次の月">${I.right}</button></div>
-    <div class="legend"><span><i class="mk going">✓</i>出席</span><span><i class="mk late">遅</i>遅刻</span><span><i class="mk absent">✕</i>欠席</span><span><i class="mk none">?</i>未回答</span><span><i class="mk nx">✕</i>欠席扱い</span><span><i class="dot" style="background:var(--g)"></i>学習</span><span>🎯 受験日</span></div>
+    <div class="legend"><span><i class="mk going">✓</i>出席</span><span><i class="mk late">遅</i>遅刻</span><span><i class="mk absent">✕</i>欠席</span><span><i class="mk none">?</i>未回答</span><span><i class="mk nx">✕</i>欠席扱い</span><span><i class="dot" style="background:var(--g)"></i>学習</span><span>🎯 受験日</span>${STAFF_MT&&S.isAdmin&&S.mode!=="cloud"?`<span><i class="dot" style="background:var(--blue)"></i>運営MTG</span>`:""}</div>
     <div class="calwrap" id="cw"></div><div id="dayd"></div>`;el.__built=true;
    $("#pm").onclick=()=>shift(-1);$("#nm").onclick=()=>shift(1);$("#tt").onclick=()=>{cur=today().slice(0,7);sel=today();save();v.update()};
    let sx=null;const cw=$("#cw");cw.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});cw.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)shift(dx<0?1:-1);sx=null},{passive:true})}
@@ -3311,8 +3301,8 @@ VIEWS.plan=()=>{
   const exam=myProfile()&&myProfile().examDate;
   setH($("#cw"),`<div class="grid7">${WD.map((w,i)=>`<div class="wd ${i===0?"sun":i===6?"sat":""}">${w}</div>`).join("")}${cells.map(k=>{const ev=(byE[k]||[]).sort(evSort);
    let mk="";if(ev.length){const e=ev[0],r=myRsvp(e.id);mk=r?`<i class="mk ${r.status}">${{going:"✓",late:"遅",absent:"✕"}[r.status]}</i>`:evEnd(e)<Date.now()?`<i class="mk ${e.status==="confirmed"?"ev":"tent"}">●</i>`:Date.now()>=evDeadline(e)?`<i class="mk nx">✕</i>`:`<i class="mk none">?</i>`;if(ev.length>1)mk+=`<small class="num" style="font-size:13px;line-height:1">+${ev.length-1}</small>`}
-   const dots=byL[k]?'<span class="dots"><i style="background:var(--g)"></i></span>':"";
-   return `<button class="day ${k.slice(0,7)!==cur?"out":""} ${k===t?"today":""} ${k===sel?"sel":""}" data-d="${k}" aria-label="${fmtMD(k)}${ev.length?` 活動${ev.length}件`:""}">${+k.slice(8)}${exam===k?'<span style="font-size:13px;line-height:1">🎯</span>':mk}${dots}</button>`}).join("")}</div>`);
+   const mts=meetingsOn(k).length,dots=byL[k]||mts?`<span class="dots">${byL[k]?'<i style="background:var(--g)"></i>':""}${mts?'<i style="background:var(--blue)"></i>':""}</span>`:"";
+   return `<button class="day ${k.slice(0,7)!==cur?"out":""} ${k===t?"today":""} ${k===sel?"sel":""}" data-d="${k}" aria-label="${fmtMD(k)}${ev.length?` 活動${ev.length}件`:""}${mts?` 運営ミーティング${mts}件`:""}">${+k.slice(8)}${exam===k?'<span style="font-size:13px;line-height:1">🎯</span>':mk}${dots}</button>`}).join("")}</div>`);
   $$(".day",el).forEach(b=>b.onclick=()=>{sel=b.dataset.d;save();$$(".day",el).forEach(x=>x.classList.toggle("sel",x===b));dayDetail()});
   dayDetail()}};
  function save(){lsSet("pp-cal-month",cur);lsSet("pp-cal-sel",sel)}
@@ -3323,7 +3313,9 @@ VIEWS.plan=()=>{
   const wk=weekOf(sel),wp=weekProgress(wk),exam=myProfile()&&myProfile().examDate===sel;
   setH($("#dayd"),`<h3 class="sec-t">${fmtMD(sel)}${sel===today()?"（今日）":""}</h3>
    ${evs.map(e=>`<div class="card">${evCard(e)}</div>`).join("")}
+   ${S.isAdmin&&S.meetingsErr?MT_RULE_HINT:meetingsOn(sel).map(mtCard).join("")}
    ${S.isAdmin?`<button class="btn block ghost" id="dadd" style="margin-top:14px">${I.plus.replace('<svg','<svg width="20" height="20"')}この日に活動を追加</button>`:""}
+   ${STAFF_MT&&S.isAdmin&&S.mode!=="cloud"&&!S.meetingsErr?`<button class="btn block ghost" id="dmt" style="margin-top:10px">${I.plus.replace('<svg','<svg width="20" height="20"')}この日に運営ミーティングを追加</button>`:""}
    ${!evs.length&&!S.isAdmin?`<div class="card"><p class="muted" style="margin:0">この日の活動予定はありません</p></div>`:""}
    ${exam?`<div class="card row" style="gap:12px"><span style="font-size:30px">🎯</span><div class="grow"><b>受験日：${esc(scoreTxt(myProfile().target))}</b><div class="small muted">目標スコアの画面で変更できます</div></div><button class="btn sm ghost" id="dexam">開く</button></div>`:""}
    <div class="card"><h2>この週の目標<span class="sp"></span><span class="small muted">${fmtMD(wk).replace(/（.）/,"")}〜</span></h2>
@@ -3336,6 +3328,7 @@ VIEWS.plan=()=>{
     ${sel<=today()?`<button class="btn block ghost" id="drec" style="margin-top:12px">この日の学習を記録</button>`:""}</div>`);
   bindEvCards($("#dayd"));
   const da=$("#dadd");if(da)da.onclick=()=>eventForm(null,sel);
+  const dm=$("#dmt");if(dm)dm.onclick=()=>meetingForm(null,sel);bindMtCards($("#dayd"));
   const dx=$("#dexam");if(dx)dx.onclick=openTargetScore;
   $("#dgoal").onclick=()=>openGoals(wk);
   const dr=$("#drec");if(dr)dr.onclick=()=>{REC.date=sel;TIMER.mode="manual";saveTimer();go("record")};
@@ -3344,11 +3337,11 @@ VIEWS.plan=()=>{
   $$("[data-del]",$("#dayd")).forEach(b=>b.onclick=()=>confirmDel("この記録を削除しますか？",()=>deleteLog(b.dataset.del)));
  }
  function listMode(pb){
-  const up=upcomingEvents(),past=pastEvents();
-  setH(pb,`${unansweredEvents().length?`<div class="notice-bar" style="margin-top:14px">⚠️ 未回答の活動が ${unansweredEvents().length} 件あります。締め切りまでに回答がないと欠席扱いになります</div>`:""}
+  const up=upcomingEvents(),past=pastEvents(),umt=upcomingMeetings();
+  setH(pb,`${S.isAdmin&&S.meetingsErr?MT_RULE_HINT:umt.length?`<h3 class="sec-t">運営ミーティング（運営のみ）</h3>${umt.map(mtCard).join("")}<h3 class="sec-t">活動予定</h3>`:""}${unansweredEvents().length?`<div class="notice-bar" style="margin-top:14px">⚠️ 未回答の活動が ${unansweredEvents().length} 件あります。締め切りまでに回答がないと欠席扱いになります</div>`:""}
    ${up.length?up.map(e=>`<div class="card">${evCard(e)}</div>`).join(""):`<div class="card"><p class="muted" style="margin:0">これからの活動予定はありません</p></div>`}
    ${past.length?`<h3 class="sec-t">終わった活動</h3><div class="card" style="padding:6px 16px"><div class="list">${past.map(e=>`<button class="li" data-ev="${e.id}"><span class="grow"><b>${esc(e.title)}</b><div class="small muted">${fmtMD(e.date)} ${esc(e.start||"")}</div></span>${myRsvp(e.id)?`<span class="st-chip st-${myRsvp(e.id).status}">${RSVP_L[myRsvp(e.id).status]}</span>`:""}</button>`).join("")}</div></div>`:""}`);
-  el.__built=false;bindEvCards(pb);
+  el.__built=false;bindEvCards(pb);bindMtCards(pb);
  }
  return v;
 };
@@ -3487,9 +3480,9 @@ VIEWS.menu=()=>{
    setH(el,`<div class="row" style="gap:14px;margin:8px 2px 4px">${avatar(S.me,"lg")}<div class="grow"><b style="font-size:19px">${esc(p?p.name:"")}</b><div class="small muted">${esc(p?[p.university,p.grade].filter(Boolean).join(" "):"")}</div></div></div>
     <div class="mtiles">${tile("notice","📣","お知らせ",nu?`未読 ${nu}件`:"すべて既読",nu)}${tile("plan","📅","予定・出欠",un?`未回答 ${un}件`:"回答済み",un)}
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
-     ${tile("members","👥","メンバーの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
+     ${tile("members","👥","メンバーの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","単語・文法・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
-     ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
+     ${tile("tut","📘","使い方","いつでも見返せます")}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
    $$("[data-go]",el).forEach(b=>b.onclick=()=>({notice:openNotices,plan:()=>go("plan"),goals:()=>openGoals(),score:openTargetScore,members:openMembers,split:openTeamSplit,play:openPlay,me:openMyPage,notify:()=>openNotifySettings(),tut:()=>openTutorial(false),admin:openAdmin,trial:()=>{if(S.trial)trialSheet();else confirmDel("お試しモードに切り替えますか？サンプルデータで練習できます（共有データはそのまま残ります）",()=>{lsSet("pp-mode","trial");try{location.hash="trial"}catch(e){}location.reload()},"切り替える")}})[b.dataset.go]())}};
  return v;
@@ -3534,6 +3527,61 @@ function weekGoalCard(){
  const tasks=(wp.goal&&wp.goal.tasks)||[];
  return `<div class="card"><h2>今週のゴール<span class="sp"></span><button class="btn sm ghost" id="hwg">編集</button></h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">${wp.pct>=100?"すべて達成！":`残り${daysLeftInWeek()}日`}</span></div>${goalBars(wp,6)}
   ${tasks.length?`<div style="margin-top:10px">${tasks.slice(0,3).map((t,i)=>`<div class="task ${(t.count||0)>=t.target?"done":""}"><b class="grow" style="font-size:15px">${esc(t.label)}</b><span class="cnt">${t.count||0}/${t.target}${esc(t.unit||"")}</span><button class="btn sm" data-htp="${i}" aria-label="${esc(t.label)}を1つ進める">＋1</button></div>`).join("")}</div>`:""}</div>`;
+}
+
+/* ========== 運営ミーティング（運営だけが見る予定。Firestore: staffMeetings/{id}、ルールで運営以外は読めない） ========== */
+// 運営ミーティングの表示スイッチ：Firebase のルール（staffMeetings）を貼ってもらってから true にして公開する
+let STAFF_MT=false;
+let mtUnsub=null;
+function syncMeetings(){
+ const want=!!(STAFF_MT&&S.db&&S.me&&S.isAdmin&&S.mode!=="cloud");
+ if(want&&!mtUnsub){S.meetingsErr=false;
+  mtUnsub=S.db.collection("staffMeetings").onSnapshot(s=>{S.meetings=s.docs.map(d=>({id:d.id,...dataOf(d)}));S.meetingsErr=false;changed()},
+   ()=>{S.meetings=[];S.meetingsErr=true;changed()})}   // permission error = the Firebase rules are still the old ones
+ else if(!want&&mtUnsub)stopMeetings();
+}
+function stopMeetings(){if(mtUnsub){try{mtUnsub()}catch(e){}mtUnsub=null}S.meetings=[];S.meetingsErr=false}
+const mtSort=(a,b)=>((a.date||"")+(a.start||"")).localeCompare((b.date||"")+(b.start||""));
+const meetingsOn=d=>S.isAdmin?(S.meetings||[]).filter(m=>m.date===d).sort(mtSort):[];
+const upcomingMeetings=()=>S.isAdmin?(S.meetings||[]).filter(m=>m.date>=today()).sort(mtSort):[];
+const MT_RULE_HINT=`<div class="card"><p class="small" style="margin:0">⚠️ 運営ミーティングを使うには、Firebase のルールの更新が必要です（運営者向け）</p></div>`;
+function mtCard(m){
+ return `<div class="card mtcard"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip b">運営のみ</span><b class="grow">${esc(m.title||"運営ミーティング")}</b></div>
+  <div class="small" style="margin-top:6px"><b>${fmtMD(m.date)}</b> ${esc(m.start||"")}${m.end?`〜${esc(m.end)}`:""}${m.place?` ・ ${esc(m.place)}`:""}</div>
+  ${m.memo?`<div class="small muted" style="margin-top:4px;white-space:pre-wrap">${esc(m.memo)}</div>`:""}
+  <div class="row" style="margin-top:10px;gap:8px"><span class="small muted grow">${m.by?`${esc(nameOf(m.by))}が登録`:""}</span><button class="btn sm ghost" data-mted="${esc(m.id)}">編集</button></div></div>`;
+}
+function bindMtCards(root){$$("[data-mted]",root).forEach(b=>b.onclick=()=>meetingForm((S.meetings||[]).find(x=>x.id===b.dataset.mted)))}
+function meetingForm(m,date){
+ if(!S.isAdmin){toast("運営のみ操作できます");return}
+ const isNew=!m;m=m||{title:"運営ミーティング",date:date||today(),start:"20:00",end:"21:00",place:"",memo:""};
+ openSheet(`<h3>${isNew?"運営ミーティングを追加":"運営ミーティングを編集"}</h3>
+  <p class="small muted" style="margin:0 0 4px">運営メンバーだけに見えます（ほかのメンバーには表示されません）</p>
+  <label class="field"><span>タイトル<i>*</i></span><input class="in-t" id="mtt" maxlength="40" value="${esc(m.title)}"></label>
+  <label class="field"><span>日付<i>*</i></span><input class="in-t" type="date" id="mtd" value="${esc(m.date)}"></label>
+  <div class="two"><label class="field"><span>開始<i>*</i></span><input class="in-t" type="time" id="mts" value="${esc(m.start)}"></label><label class="field"><span>終了</span><input class="in-t" type="time" id="mte" value="${esc(m.end||"")}"></label></div>
+  <label class="field"><span>場所・URL</span><input class="in-t" id="mtp" maxlength="120" value="${esc(m.place||"")}" placeholder="例：オンライン（Zoom）"></label>
+  <label class="field"><span>メモ・話し合うこと</span><textarea class="in-t" id="mtm" maxlength="500" rows="3">${esc(m.memo||"")}</textarea></label>
+  <label class="row small" style="margin-top:6px;font-weight:700;gap:10px;min-height:48px"><input type="checkbox" id="mtn" ${isNew?"checked":""} style="width:24px;height:24px;accent-color:var(--g)">運営メンバーにプッシュ通知で知らせる</label>
+  <p class="ferr" id="mterr" role="alert"></p>
+  <div class="row" style="margin-top:8px">${isNew?"":`<button class="btn danger" id="mtdel" aria-label="削除">${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`}<button class="btn grow big" id="mtsv">${isNew?"追加する":"変更を保存"}</button></div>`,(sh,close)=>{
+  $("#mtsv",sh).onclick=async()=>{
+   const d={title:$("#mtt",sh).value.trim(),date:$("#mtd",sh).value,start:$("#mts",sh).value,end:$("#mte",sh).value,place:$("#mtp",sh).value.trim(),memo:$("#mtm",sh).value.trim()};
+   const er=$("#mterr",sh);if(!d.title||!d.date||!d.start){er.textContent="タイトル・日付・開始時刻を入れてください";return}
+   if(d.end&&d.end<=d.start){er.textContent="終了は開始より後の時刻にしてください";return}
+   const id=isNew?"mt_"+rid():m.id,now=Date.now();
+   try{await S.db.doc("staffMeetings/"+id).set({...d,by:isNew?S.me:(m.by||S.me),at:isNew?now:(m.at||now),updatedAt:now,updatedBy:S.me})}
+   catch(e){er.textContent=S.mode==="firebase"?"保存できませんでした。Firebase のルールの更新が必要かもしれません":"保存できませんでした";return}
+   const notify=$("#mtn",sh).checked;close();toast(isNew?"運営ミーティングを追加しました":"変更を保存しました");
+   if(notify){const to=activeIds().filter(x=>x!==S.me&&isStaff(x));
+    if(to.length)broadcastPush("event",`運営ミーティング${isNew?"":"（変更）"}：${d.title}`,`${fmtMD(d.date)} ${d.start}${d.end?"〜"+d.end:""}${d.place?" ・ "+d.place:""}`,to,"./#plan",true)}};
+  const del=$("#mtdel",sh);if(del)del.onclick=()=>{close();setTimeout(()=>confirmDel("この運営ミーティングを削除しますか？",()=>S.db.doc("staffMeetings/"+m.id).delete()),300)};
+ });
+}
+function homeMeeting(){
+ if(!STAFF_MT||!S.isAdmin||S.mode==="cloud")return "";if(S.meetingsErr)return MT_RULE_HINT;
+ const m=upcomingMeetings()[0];if(!m)return "";
+ return `<div class="card"><h2>次の運営ミーティング<span class="sp"></span><button class="btn sm ghost" id="hmt">予定へ</button></h2>${mtCard(m).replace('<div class="card mtcard">','<div class="mtcard">')}</div>`;
 }
 
 /* ========== notifications hub ==========
@@ -4064,121 +4112,185 @@ function fitScan(root){
  if(document.body)st();else document.addEventListener("DOMContentLoaded",st);
 }
 
-/* ========== TOEIC 文法問題（Part 5 形式・オリジナル問題） ==========
-   目標スコア別に5セット。各問題：[英文（空所は ___）, [選択肢A〜D], 正解の番号(0〜3), 解説]
-   400：時制・代名詞・前置詞・比較など基本
-   600：受け身・不定詞/動名詞・関係詞・接続詞と前置詞の区別
-   800：仮定法現在・倒置の基本・数の一致・分詞形容詞
-   900：ビジネスでよく出る言い回し・紛らわしい接続表現
-   990：満点を阻む引っかけ（倒置・一致・関係詞の格・語法） */
+/* ========== TOEIC 文法・語彙（Part 5 短文穴埋め形式・オリジナル問題） ==========
+   本番の Part 5 と同じく、会社・お店・ホテル・出張などビジネスの英文で、空所に入る1語（句）を4択から選ぶ。
+   出題の型も本番に合わせる：品詞（語の形）／動詞の形／代名詞／前置詞と接続詞／関係詞／比較／一致／倒置・仮定法／語彙
+   各問題：[英文（空所は ___）, [選択肢A〜D], 正解の番号(0〜3), 解説, 出題の型]
+   400：空所の前後だけで解ける基本（品詞・時制・代名詞・前置詞）
+   600：受け身・動名詞と不定詞・関係詞・前置詞と接続詞の区別
+   800：仮定法現在・倒置・主語と動詞の一致・分詞構文
+   900：ビジネス語彙・コロケーション・つなぎの言葉・未来完了
+   990：満点を阻む引っかけ（否定語の倒置・関係詞の格・語法） */
 const GRAM_SETS={
- "400":{name:"〜400点",sub:"基本の文法",q:[
-  ["Ms. Tanaka ___ to the office by train every day.",["go","goes","going","gone"],1,"主語が3人称単数（Ms. Tanaka）で、毎日の習慣なので現在形の goes。"],
-  ["Please send ___ the report by Friday.",["I","my","me","mine"],2,"動詞 send の目的語なので目的格の me。"],
-  ["The meeting will start ___ 10 a.m.",["at","on","in","for"],0,"時刻の前は at。"],
-  ["We ___ a new printer last week.",["buy","buys","bought","will buy"],2,"last week（先週）があるので過去形の bought。"],
-  ["This store is ___ than the one near the station.",["big","bigger","biggest","more big"],1,"than があるので比較級。big の比較級は bigger。"],
-  ["There are many ___ in the lobby.",["visitor","visitors","visiting","visited"],1,"many の後は名詞の複数形。"],
-  ["Mr. Lee is ___ honest worker.",["a","an","the","any"],1,"honest は h を発音せず母音の音で始まるので an。"],
-  ["The office is closed ___ Sundays.",["at","in","on","by"],2,"曜日の前は on。"],
-  ["Ken ___ working on the project now.",["is","are","be","been"],0,"now があるので現在進行形。主語 Ken は単数なので is working。"],
-  ["Could you tell me ___ the restroom is?",["what","where","who","which"],1,"場所をたずねているので where。"],
-  ["I have lived in Osaka ___ 2019.",["for","since","during","from"],1,"現在完了で「〜以来ずっと」は since ＋起点。for は期間の長さに使う。"],
-  ["The new menu is very ___.",["popular","popularity","popularly","popularize"],0,"be動詞の後で主語の様子を表すので形容詞の popular。"],
-  ["Please ___ quiet in the library.",["is","are","be","being"],2,"命令文は動詞の原形で始まる（Please be quiet）。"],
-  ["Each employee ___ a name card.",["have","has","having","to have"],1,"each ＋単数名詞は単数扱いなので has。"],
-  ["She finished the work ___.",["quick","quickly","quicker","quickest"],1,"動詞 finished を説明するので副詞の quickly。"],
-  ["We need ___ chairs for the event.",["much","a little","more","little"],2,"chairs は数えられる名詞の複数形。much / little は数えられない名詞に使う。"],
-  ["The bus was late ___ the heavy snow.",["because","because of","so","but"],1,"後ろが名詞（the heavy snow）なので because of。because の後には文（主語＋動詞）が来る。"],
-  ["Mr. Sato and I ___ in the same department.",["am","is","are","be"],2,"主語が2人（Mr. Sato and I）なので are。"],
-  ["This is the ___ hotel in the city.",["old","older","oldest","more old"],2,"the ＋ in the city で「市内で最も〜」の最上級。"],
-  ["Let's meet ___ the main entrance.",["at","on","to","of"],0,"「入口で」のように特定の地点は at。"]]},
- "600":{name:"600点",sub:"受け身・動名詞・関係詞",q:[
-  ["The package was ___ to the wrong address.",["deliver","delivers","delivered","delivering"],2,"荷物は「配達された」側なので was ＋過去分詞の受け身。"],
-  ["Applicants must submit their résumés ___ March 31.",["by","until","since","within"],0,"「〜までに（期限）」は by。until は「〜までずっと（継続）」。"],
-  ["The manager asked us ___ the files before the audit.",["organize","organizing","to organize","organized"],2,"ask ＋人＋ to 不定詞で「人に〜するよう頼む」。"],
-  ["The company ___ headquarters is in Tokyo has opened a branch in Seoul.",["who","whose","which","that"],1,"「その会社の本社」と所有を表すので whose。"],
-  ["___ the rain, the outdoor concert was held as planned.",["Although","Despite","Because","However"],1,"後ろが名詞（the rain）で「〜にもかかわらず」なので前置詞の despite。although の後は文。"],
-  ["Ms. Kim is responsible for ___ new staff members.",["train","trains","training","trained"],2,"前置詞 for の後は動名詞の training。"],
-  ["The results of the survey were ___ than expected.",["good","well","better","best"],2,"than があるので比較級の better。"],
-  ["Please contact the front desk if you need ___ assistance.",["far","further","farther","furthest"],1,"「さらなる〜」は further。farther は距離が「もっと遠く」。"],
-  ["The seminar was so ___ that many people asked for a second session.",["inform","information","informative","informatively"],2,"so ＋形容詞＋ that 〜。「有益な」は informative。"],
-  ["We look forward to ___ you at the conference.",["see","seeing","saw","be seen"],1,"look forward to の to は前置詞なので、後ろは動名詞の seeing。"],
-  ["Neither the director nor the assistants ___ available today.",["is","are","was","has"],1,"neither A nor B は動詞を B（the assistants＝複数）に合わせるので are。"],
-  ["The report must be ___ checked before it is published.",["careful","carefully","care","caring"],1,"be checked（動詞）を説明するので副詞の carefully。"],
-  ["Mr. Hill has worked here ___ more than ten years.",["since","for","during","by"],1,"期間の長さ（more than ten years）には for。"],
-  ["All employees are required to ___ the safety training.",["attend","attend to","attending","attendance"],0,"be required to ＋動詞の原形。attend は「〜に出席する」で前置詞はいらない。"],
-  ["The new software is easy to use, ___ it is also expensive.",["or","so","but","because"],2,"「使いやすい」と「高い」は対立する内容なので but。"],
-  ["___ you have any questions, please feel free to call us.",["If","Unless","Whether","Although"],0,"「もし質問があれば」なので If。"],
-  ["The museum, ___ was built in 1920, attracts many tourists.",["who","which","where","what"],1,"先行詞が物（The museum）で、コンマの後の非制限用法なので which。that はコンマの後に使えない。"],
-  ["Sales have increased ___ since the new campaign started.",["significant","significance","significantly","signify"],2,"動詞 increased を説明するので副詞の significantly。"],
-  ["The documents ___ on your desk this morning.",["left","were left","leaving","have left"],1,"書類は「置かれた」側なので受け身の were left。"],
-  ["Mr. Ono will stay in Singapore ___ next Monday.",["by","until","at","on"],1,"stay（滞在する）は続く動作なので、「来週の月曜日まで（ずっと）」の until。by は「〜までに（期限）」。"]]},
- "800":{name:"800点",sub:"仮定法・倒置・数の一致",q:[
-  ["The CEO insisted that the budget ___ reviewed again.",["is","be","was","will be"],1,"insist that 〜 の節では動詞の原形（仮定法現在）を使う → be reviewed。"],
-  ["The new policy will apply to all employees, ___ of their position.",["regardless","despite","although","instead"],0,"regardless of 〜で「〜に関係なく」。"],
-  ["Ms. Wong prepared the presentation ___, without any help from her team.",["she","her","hers","herself"],3,"「自分ひとりで」は再帰代名詞の herself（by herself と同じ意味）。"],
-  ["The workshop was ___ for beginners.",["designing","designed","design","designer"],1,"ワークショップは「作られた」側なので受け身の was designed。"],
-  ["Customers were ___ with the speed of the new service.",["impress","impressing","impressed","impressive"],2,"人が「感心させられた」ので過去分詞の impressed。impressive は「（物事が）印象的な」。"],
-  ["___ the end of the fiscal year, all expense reports must be submitted.",["By","Until","Since","While"],0,"期限の「〜までに」は by。"],
-  ["We will hire ___ is most qualified for the position.",["who","whom","whoever","whomever"],2,"「〜する人は誰でも」で、節の中では is の主語になるので whoever。"],
-  ["The shipment was delayed, ___ caused problems for several clients.",["that","which","what","it"],1,"前の文の内容全体を受ける関係代名詞は、コンマ＋ which。"],
-  ["Please arrive early ___ we can start the meeting on time.",["so that","in order to","such as","as if"],0,"「〜できるように」で後ろに文（主語＋動詞）が来るので so that。in order to の後は動詞の原形。"],
-  ["Only after the contract was signed ___ the project begin.",["can","did","was","had"],1,"Only after 〜 が文頭に来ると、後ろは倒置（did ＋主語＋動詞の原形）。"],
-  ["The number of applicants ___ increased this year.",["have","has","are","were"],1,"the number of 〜（〜の数）は単数扱いなので has。a number of 〜（多くの〜）は複数扱い。"],
-  ["The team leader asked ___ the deadline could be extended.",["that","whether","what","which"],1,"「〜かどうか」をたずねているので whether（if でも可）。"],
-  ["Had I known about the traffic, I ___ earlier.",["leave","left","would leave","would have left"],3,"Had I known 〜 は If I had known 〜（仮定法過去完了）の倒置 → would have ＋過去分詞。"],
-  ["The company's profits rose ___ 15 percent last quarter.",["at","by","for","on"],1,"増減の「幅（〜だけ）」は by。"],
-  ["Ms. Patel is one of the most ___ engineers in our division.",["experience","experienced","experiencing","experiences"],1,"「経験豊富な」は形容詞の experienced。"],
-  ["The hotel offers a shuttle service ___ the airport and the city center.",["among","between","through","across"],1,"2つの地点の間は between A and B。"],
-  ["Mr. Chen has ___ to submit his travel report.",["already","still","yet","ever"],2,"have yet to 〜で「まだ〜していない」。"],
-  ["Employees are encouraged to take advantage ___ the new training program.",["for","of","to","with"],1,"take advantage of 〜で「〜を活用する」。"],
-  ["The proposal was rejected because it was not ___ enough.",["detail","details","detailed","detailing"],2,"「詳細な」は形容詞の detailed。〜 enough の前は形容詞。"],
-  ["___ who wish to attend the seminar should register online.",["Those","These","They","Them"],0,"Those who 〜で「〜する人々」。"]]},
- "900":{name:"900点",sub:"ビジネス表現・紛らわしい語",q:[
-  ["___ the merger is approved, the two companies will combine their sales teams.",["Provided that","In case of","Even","Owing to"],0,"後ろが文で「〜という条件で（もし〜なら）」なので provided that。in case of / owing to の後は名詞。"],
-  ["The new regulations will take effect ___ April 1.",["as of","as for","as to","as long as"],0,"as of 〜で「〜付けで・〜から」。日付と一緒によく使う。"],
-  ["Please review the attached contract and notify us of any ___.",["discrepant","discrepancies","discrepantly","discrepancy's"],1,"any の後で前置詞 of の目的語になる名詞。「食い違い」の複数形 discrepancies。"],
-  ["The store introduced a system ___ customers earn points for every purchase.",["whereby","whereas","wherever","whether"],0,"whereby は「それによって〜する（仕組み）」で by which と同じ。"],
-  ["___ it not been for the generous donation, the library could not have been renovated.",["Had","Were","Should","Did"],0,"Had it not been for 〜 ＝ If it had not been for 〜（〜がなかったら・過去）。後半の could not have been と合う。"],
-  ["The CFO requested that every department ___ its spending by 10 percent.",["reduces","reduced","reduce","will reduce"],2,"request that 〜 の節は動詞の原形（仮定法現在）。主語が単数でも reduces にしない。"],
-  ["Ms. Rossi was promoted, ___ her outstanding performance last year.",["given","giving","give","gave"],0,"given 〜で「〜を考えると・〜があったので」（前置詞のように使う）。"],
-  ["The equipment must be inspected ___ to ensure worker safety.",["period","periodic","periodically","periodical"],2,"受け身 be inspected を説明するので副詞の periodically（定期的に）。"],
-  ["___ having limited experience, Mr. Diaz was chosen to lead the project.",["Although","Despite","Even though","Nevertheless"],1,"後ろが動名詞のかたまり（having 〜）なので前置詞の despite。although / even though の後は文。"],
-  ["The board will decide ___ to expand into Asian markets next year.",["whether","if","that","which"],0,"後ろが to 不定詞のとき「〜するかどうか」は whether to 〜。if to 〜 とは言わない。"],
-  ["The two proposals are similar; ___, the second one is less expensive.",["however","moreover","therefore","otherwise"],0,"「似ている」のに「2つ目のほうが安い」という対比なので however。"],
-  ["Our sales figures for May were ___ higher than those for April.",["consider","considerable","considerably","consideration"],2,"比較級 higher を強めるのは副詞の considerably（かなり）。"],
-  ["All visitors must sign in at the reception desk ___ arrival.",["on","in","at","by"],0,"on arrival（upon arrival）で「到着したらすぐに」。"],
-  ["The renovation, ___ was expected to take two months, was completed in six weeks.",["what","that","which","whom"],2,"コンマの後の非制限用法で、先行詞が物なので which。"],
-  ["Mr. Grant is ___ the most qualified candidate we have interviewed.",["by far","very","so","too"],0,"最上級を強めるのは by far。very は the very best の形でしか最上級に使わない。"],
-  ["Due to budget constraints, the project has been put on ___.",["hold","wait","stop","pause"],0,"put 〜 on hold で「〜を保留にする」。"],
-  ["The company has decided to ___ its contract with the supplier for another year.",["extend","expand","extent","expanse"],0,"契約などの期間を「延長する」は extend。expand は「（規模を）拡大する」。extent / expanse は名詞。"],
-  ["The training session was cancelled ___ a lack of participants.",["because","owing to","so that","as though"],1,"後ろが名詞（a lack of participants）なので owing to（〜のために）。"],
-  ["Please keep the receipt ___ you need to return the item.",["in case","in case of","unless","so as"],0,"後ろが文で「〜する場合に備えて」なので in case。in case of の後は名詞。"],
-  ["The quarterly report will be sent to shareholders ___ next week.",["sometimes","sometime","somewhat","somehow"],1,"sometime は「（未来の）いつか」。sometimes は「ときどき」。"]]},
- "990":{name:"990点",sub:"満点阻止の引っかけ",q:[
-  ["The committee members agreed that the proposal was worth ___.",["considering","to consider","being considered","consideration"],0,"be worth 〜ing（〜する価値がある）。能動の動名詞で受け身の意味になるので being considered は誤り。"],
-  ["Hardly ___ the meeting started when the fire alarm went off.",["did","had","was","has"],1,"Hardly had ＋主語＋過去分詞 〜 when …で「〜するとすぐに…」。"],
-  ["The CEO, along with her advisers, ___ expected to attend the summit.",["are","is","were","have been"],1,"A along with B は動詞を A（The CEO＝単数）に合わせるので is。advisers に引っぱられないこと。"],
-  ["No sooner had the product launched ___ orders began pouring in.",["when","then","than","that"],2,"No sooner had 〜 than …で「〜するとすぐに…」。when ではなく than。"],
-  ["It is essential that every participant ___ the safety guidelines.",["follows","follow","followed","will follow"],1,"It is essential that 〜 の節は動詞の原形（仮定法現在）。主語が単数でも follow。"],
-  ["Ms. Ito was one of the few employees who ___ fluent in three languages.",["is","are","was","were"],3,"who の先行詞は employees（複数）なので複数の動詞。時制は was に合わせて were。"],
-  ["___ by a renowned architect, the building attracts many tourists.",["Designing","Designed","Having designed","To design"],1,"建物は「設計された」側なので過去分詞の Designed（受け身の分詞構文）。Having designed だと建物が設計したことになる。"],
-  ["The board will appoint ___ it believes will best lead the company.",["whoever","whomever","whom","whose"],0,"appoint の目的語に見えるが、節の中では it believes をはさんで will lead の主語なので whoever。"],
-  ["Under no circumstances ___ confidential files be removed from the office.",["can","they can","should not","must not"],0,"否定の語句（Under no circumstances）が文頭なので倒置（can ＋主語）。すでに否定なので not を重ねない。"],
-  ["The data, ___ were collected over five years, show a clear trend.",["that","which","what","it"],1,"コンマの後の非制限用法は which。data は複数扱い（were / show）。"],
-  ["Mr. Park would rather his team ___ the report by tomorrow.",["finish","finishes","finished","will finish"],2,"would rather ＋主語＋過去形で「（人に）〜してほしい」。未来のことでも過去形を使う。"],
-  ["So complex ___ that the engineers needed an extra week.",["the problem was","was the problem","the problem is","is the problem"],1,"So ＋形容詞が文頭に来ると倒置（was the problem）。時制は needed に合わせて過去。"],
-  ["The supplier has agreed to replace the defective parts at no ___ cost.",["addition","additional","additionally","add"],1,"名詞 cost を説明するので形容詞の additional。no の直後でも形容詞が入る。"],
-  ["By the end of next week, every one of the applicants ___ interviewed.",["were","was","have been","will have been"],3,"未来のある時点（来週末）までに完了していることなので未来完了の will have been。"],
-  ["The manager suggested ___ the launch until the software was fully tested.",["to postpone","postponing","postpone","postponed"],1,"suggest は to 不定詞をとらない。動名詞（または that 節）をとる。"],
-  ["Not until the auditors arrived ___ the extent of the error.",["the staff realized","did the staff realize","the staff did realize","realized the staff"],1,"Not until 〜 が文頭に来ると、主節が倒置（did ＋主語＋原形）。"],
-  ["Ms. Lopez is the person to ___ all inquiries should be directed.",["who","whom","which","that"],1,"前置詞 to の直後の関係代名詞は whom。that は前置詞の直後に置けない。"],
-  ["The more carefully you prepare, ___ you will feel during the interview.",["the confident","the more confident","more confident","the most confident"],1,"The 比較級 〜, the 比較級 …で「〜すればするほど…」。"],
-  ["The firm's revenue, ___ its competitors', grew steadily throughout the recession.",["unlike","dislike","unlikely","not alike"],0,"unlike 〜（〜とは違って）は前置詞。unlikely は「ありそうもない」という形容詞。"],
-  ["Lest anyone ___ confused, the instructions have been printed in two languages.",["is","be","are","will be"],1,"lest 〜（〜しないように）の節は (should ＋) 動詞の原形。should が省略されて be になる。"]]}
+ "400":{name:"〜400点",sub:"品詞・時制・代名詞・前置詞の基本",q:[
+  ["Ms. Rivera will ___ the sales report to all team members on Friday.",["send","sends","sent","sending"],0,"助動詞 will の後は動詞の原形の send。助動詞の後に3単現の s や過去形は来ない。","動詞の形"],
+  ["The new copy machine is much faster ___ the old one.",["than","then","that","as"],0,"faster（比較級）があるので than。as は as fast as のように原級ではさむ。then（それから）とのつづり違いに注意。","比較"],
+  ["Please return the signed contract to ___ office by March 5.",["we","us","our","ours"],2,"名詞 office の前に置けるのは所有格の our（私たちの）。","代名詞"],
+  ["Delmont Bakery is ___ located near the central train station.",["convenience","convenient","conveniently","convenienced"],2,"is と located（過去分詞）の間で、located を説明するのは副詞の conveniently（便利に）。","品詞"],
+  ["Visitors must sign in at the front desk ___ entering the building.",["before","until","since","during"],0,"「建物に入る前に（before）受付で記帳」。during は後ろに名詞が来る前置詞で、-ing（動作）にはふつう使わない。","前置詞・接続詞"],
+  ["The training session will begin ___ 9:00 A.M. on Monday.",["at","in","on","for"],0,"時刻の前は at。曜日・日付は on、月・年は in。","前置詞・接続詞"],
+  ["Our customer service team ___ calls from 8 A.M. to 6 P.M. every weekday.",["answer","answers","answering","to answer"],1,"主語 team は単数（3人称）、every weekday は習慣なので現在形の answers。","動詞の形"],
+  ["The manager was very ___ with the results of the customer survey.",["please","pleasing","pleased","pleasure"],2,"人（manager）が「喜んだ」ので過去分詞の pleased。pleasing は「（物が人を）喜ばせる」。be pleased with 〜 で「〜に満足している」。","品詞"],
+  ["Mr. Chen ___ the company's Tokyo office last month.",["visit","visits","visited","will visit"],2,"last month（先月）があるので過去形の visited。","動詞の形"],
+  ["Each participant will receive a certificate ___ completing the course.",["after","while","during","until"],0,"「講座を終えた後に修了証を受け取る」。前置詞 after の後は動名詞（completing）。","前置詞・接続詞"],
+  ["The company cafeteria offers a wide ___ of healthy meals.",["vary","various","variety","variously"],2,"a wide ___ of の空所は名詞。a wide variety of 〜 で「さまざまな〜」。","品詞"],
+  ["Please read the instructions ___ before using the equipment.",["careful","carefully","care","caring"],1,"動詞 read を説明するのは副詞の carefully。形容詞は名詞を説明する。","品詞"],
+  ["Ms. Patel and her assistant prepared the presentation slides by ___.",["them","their","themselves","theirs"],2,"by oneself で「自分たちだけで」。主語が複数なので themselves。","代名詞"],
+  ["The store will be closed for repairs ___ Monday and Tuesday.",["on","in","at","to"],0,"曜日の前は on（on Monday）。at は時刻、in は月・年に使う。","前置詞・接続詞"],
+  ["If you have any questions, please ___ the human resources department.",["contact","contacts","contacting","contacted"],0,"please の後は命令文なので動詞の原形。contact は他動詞なので後ろに直接「人・部署」を置ける（contact to は誤り）。","動詞の形"],
+  ["Riverside Hotel is the ___ hotel in the city, with over 500 rooms.",["large","larger","largest","most large"],2,"the ＋ ___ ＋ in the city（街で一番）なので最上級。large の最上級は largest。","比較"],
+  ["Applicants should submit ___ résumés by e-mail.",["they","them","their","theirs"],2,"名詞 résumés（履歴書）の前は所有格の their。","代名詞"],
+  ["The shipment is expected to arrive ___ two days.",["within","among","along","beside"],0,"within ＋期間で「〜以内に」。among は「（3つ以上）の間で」。","前置詞・接続詞"],
+  ["Ticket prices for the concert are ___ than last year.",["high","higher","highest","highly"],1,"than があるので比較級の higher。highly は「非常に」という副詞。","比較"],
+  ["Our sales increased ___ because of the new advertising campaign.",["significant","significantly","significance","signify"],1,"動詞 increased を説明するので副詞の significantly（大きく）。","品詞"],
+  ["The meeting room is too small, ___ we will use the conference hall instead.",["so","but","or","because"],0,"「部屋が小さい、だから会議ホールを使う」という結果なので so。","前置詞・接続詞"],
+  ["Mr. Okada is ___ for ordering office supplies.",["responsible","response","responsibly","respond"],0,"be responsible for 〜 で「〜を担当している」。be動詞の後なので形容詞。","品詞"],
+  ["Please make sure to turn off the lights when you ___ the office.",["leave","leaves","left","leaving"],0,"主語は you なので原形と同じ形の leave。when の節は未来のことでも現在形を使う。","動詞の形"],
+  ["There ___ several new employees in the marketing department this year.",["is","are","be","being"],1,"There is/are の後の名詞が主語。employees は複数なので are。","一致"],
+  ["The museum offers free ___ to students on Wednesdays.",["admit","admission","admitted","admissible"],1,"形容詞 free の後は名詞。admission で「入場（料）」。","品詞"],
+  ["Ms. Kim has worked at Norland Electronics ___ ten years.",["for","since","from","at"],0,"現在完了で ten years（期間の長さ）の前は for。since は2015年のような「起点」に使う。","前置詞・接続詞"],
+  ["Customers can pay ___ cash or by credit card.",["either","both","neither","whether"],0,"either A or B で「AかBのどちらか」。both は and と、neither は nor と組む。","前置詞・接続詞"],
+  ["The quarterly report must be ___ by the end of the week.",["finish","finishes","finished","finishing"],2,"報告書は「仕上げられる」側なので受け身（be ＋過去分詞）。must be finished。","動詞の形"],
+  ["Our new online store is easy to ___.",["use","uses","used","using"],0,"to の後は動詞の原形（to 不定詞）。easy to use で「使いやすい」。","動詞の形"],
+  ["The director thanked the staff for their hard ___ on the project.",["work","worker","working","worked"],0,"their hard ___ の空所は名詞。hard work で「熱心な仕事ぶり」。worker（人）では意味が合わない。","品詞"]]},
+ "600":{name:"600点",sub:"受け身・動名詞・関係詞・前置詞と接続詞",q:[
+  ["The annual company picnic was ___ because of heavy rain.",["cancel","canceling","canceled","cancellation"],2,"ピクニックは「中止される」側なので受け身（was ＋過去分詞の canceled）。","動詞の形"],
+  ["___ the bad weather, the outdoor concert was held as scheduled.",["Despite","Although","Because","Even"],0,"空所の後は the bad weather（名詞のかたまり）なので前置詞の Despite（〜にもかかわらず）。Although は後ろに主語＋動詞が必要。","前置詞・接続詞"],
+  ["___ the flight was delayed, Mr. Ito arrived at the conference on time.",["Although","Despite","However","Because of"],0,"後ろが the flight was delayed（主語＋動詞）なので接続詞の Although。Despite・Because of は前置詞、However は副詞で文と文をつなげない。","前置詞・接続詞"],
+  ["We are looking forward to ___ with you again next year.",["work","works","working","worked"],2,"look forward to 〜ing（〜を楽しみにする）。この to は前置詞なので後ろは動名詞の working。","動詞の形"],
+  ["The employee ___ proposal was selected will receive a bonus.",["who","whose","whom","which"],1,"空所の後に名詞 proposal があり「その社員の提案」となるので所有格の whose。","関係詞"],
+  ["The documents ___ you requested are attached to this e-mail.",["who","whose","which","what"],2,"先行詞 documents（物）で、requested の目的語が抜けているので which。what は先行詞をふくむので前に名詞があると使えない。","関係詞"],
+  ["Ms. Harper decided ___ the job offer from Clarion Media.",["accept","accepting","to accept","accepted"],2,"decide は to 不定詞をとる（decide to do）。","動詞の形"],
+  ["Please avoid ___ your vehicle in front of the loading dock.",["park","parking","to park","parked"],1,"avoid は動名詞をとる（avoid parking）。to 不定詞は使えない。","動詞の形"],
+  ["The report was very ___, so it took only ten minutes to read.",["concise","concisely","conciseness","concision"],0,"be動詞と very の後で主語の様子を表すのは形容詞の concise（簡潔な）。","品詞"],
+  ["All visitors are required ___ a safety helmet in the factory.",["wear","wearing","to wear","worn"],2,"be required to do で「〜することが求められる」。","動詞の形"],
+  ["Sales of the new smartphone have been ___ than expected.",["strong","stronger","strongest","strongly"],1,"than expected（予想より）があるので比較級の stronger。","比較"],
+  ["The new policy will take effect ___ April 1.",["on","at","in","for"],0,"日付の前は on。take effect で「（規則などが）効力を持つ」。","前置詞・接続詞"],
+  ["Mr. Gomez will be out of the office ___ next Friday.",["until","by","since","within"],0,"「来週の金曜日まで（ずっと）不在」は継続なので until。by は「〜までに（終える）」という期限。","前置詞・接続詞"],
+  ["The new product line has been very ___ with younger customers.",["success","succeed","successful","successfully"],2,"be動詞（has been）と very の後なので形容詞の successful。","品詞"],
+  ["___ you need further assistance, please call our help desk.",["If","Unless","Whether","So"],0,"「さらに手助けが必要なら電話を」なので If。Unless は「〜でない限り」で意味が逆になる。","前置詞・接続詞"],
+  ["Our sales team exceeded ___ target for the third quarter.",["it","its","it's","itself"],1,"名詞 target の前なので所有格の its。it's は it is の短縮形。","代名詞"],
+  ["The workshop is designed for employees ___ want to improve their presentation skills.",["who","which","whose","whom"],0,"先行詞 employees（人）で、want の主語が抜けているので主格の who。","関係詞"],
+  ["The company's profits rose sharply ___ the second half of the year.",["during","while","when","since"],0,"後ろが名詞のかたまりなので前置詞の during（〜の間に）。while・when は接続詞で主語＋動詞が必要。","前置詞・接続詞"],
+  ["Ms. Lopez is ___ in learning more about the internship program.",["interest","interesting","interested","interestingly"],2,"人が「興味を持っている」ので interested。be interested in 〜。interesting は「（物が）興味深い」。","品詞"],
+  ["The seminar was so ___ that many participants stayed afterward to ask questions.",["inform","informative","information","informatively"],1,"so ＋形容詞 ＋ that 〜 で「とても…なので〜」。形容詞の informative（有益な）。","品詞"],
+  ["Construction of the new library is expected ___ by the end of next year.",["complete","completing","to complete","to be completed"],3,"建設は「完了させられる」側なので受け身の不定詞 to be completed。by the end of 〜 は期限。","動詞の形"],
+  ["Neither the manager nor her assistants ___ available this afternoon.",["is","are","being","has been"],1,"neither A nor B は動詞に近い B（assistants＝複数）に合わせるので are。","一致"],
+  ["Please let us know ___ you will attend the banquet.",["whether","either","unless","although"],0,"「出席するかどうか知らせて」なので whether（〜かどうか）。","前置詞・接続詞"],
+  ["The marketing director asked us to ___ the budget proposal before Thursday.",["review","reviews","reviewing","reviewed"],0,"ask ＋人＋ to do で「人に〜するよう頼む」。to の後は原形の review。","動詞の形"],
+  ["Fernwood Inc. ___ its headquarters to Chicago two years ago.",["moves","moved","has moved","is moving"],1,"two years ago（〜前）ははっきり過去を示すので過去形の moved。現在完了は ago と一緒に使えない。","動詞の形"],
+  ["The hotel's rooftop restaurant offers an ___ view of the harbor.",["impress","impressive","impression","impressively"],1,"an と名詞 view の間なので形容詞の impressive（印象的な）。","品詞"],
+  ["Mr. Wang will lead the project ___ Ms. Clark is on leave.",["while","during","between","among"],0,"後ろが Ms. Clark is on leave（主語＋動詞）なので接続詞の while。during は前置詞。","前置詞・接続詞"],
+  ["Customers ___ online can pick up their orders at any of our stores.",["order","ordering","orders","to order"],1,"文の動詞は can pick up。Customers を後ろから説明する現在分詞の ordering（オンラインで注文する客）。","動詞の形"],
+  ["The company will hire ___ staff members to handle the busy season.",["addition","additional","additionally","add"],1,"名詞 staff members の前なので形容詞の additional（追加の）。","品詞"],
+  ["It is important ___ all safety guidelines carefully.",["follow","following","to follow","followed"],2,"It is 形容詞 to do で「〜することは…だ」。","動詞の形"]]},
+ "800":{name:"800点",sub:"仮定法・倒置・主語と動詞の一致",q:[
+  ["The consultant recommended that the company ___ its delivery routes.",["review","reviews","reviewed","reviewing"],0,"recommend・suggest・request などの後の that 節では、主語に関係なく動詞の原形（review）を使う。","倒置・仮定法"],
+  ["___ you have any questions about your order, please contact customer support.",["Should","Would","Could","Had"],0,"If you should have 〜 の if を省いて Should を前に出した倒置。「万一〜なら」。","倒置・仮定法"],
+  ["Only after the budget was approved ___ the hiring process.",["the company began","did the company begin","the company begins","began the company"],1,"Only after 〜 が文頭に来ると、後ろは疑問文の語順（did ＋主語＋原形）になる。","倒置・仮定法"],
+  ["The number of applicants for the position ___ increased this year.",["have","has","having","are"],1,"主語は The number（数）なので単数扱いで has。a number of 〜（たくさんの〜）なら複数扱い。","一致"],
+  ["___ by the board of directors, the merger will be completed next month.",["Approve","Approving","Approved","To approve"],2,"合併は「承認される」側なので過去分詞で始まる分詞構文 Approved。","動詞の形"],
+  ["Ms. Novak, ___ team won the innovation award, will speak at the ceremony.",["who","whose","whom","that"],1,"「ノバクさんのチーム」となるので所有格の whose。","関係詞"],
+  ["The new software allows users to analyze data more ___ than before.",["efficient","efficiency","efficiently","efficiencies"],2,"動詞 analyze を説明するので副詞の efficiently。more ＋副詞 ＋ than で比較。","品詞"],
+  ["Employees are eligible ___ a bonus after one year of service.",["to","for","with","at"],1,"be eligible for ＋名詞で「〜の資格がある」。動詞なら be eligible to do。","前置詞・接続詞"],
+  ["All orders must be placed ___ noon to qualify for same-day shipping.",["by","until","within","since"],0,"「正午までに注文する」は期限なので by。until は「〜まで（ずっと）」の継続。","前置詞・接続詞"],
+  ["The CEO, along with several board members, ___ expected to attend the opening ceremony.",["is","are","were","being"],0,"along with 〜 は付け足しで、主語は The CEO（単数）。動詞は is。","一致"],
+  ["Had we known about the traffic delay, we ___ earlier.",["leave","would leave","would have left","had left"],2,"If we had known の倒置（仮定法過去完了）。結果は would have ＋過去分詞。","倒置・仮定法"],
+  ["The renovation will be finished ___ the end of the month at the latest.",["by","until","within","on"],0,"at the latest（遅くとも）があり期限を表すので by。","前置詞・接続詞"],
+  ["___ the increase in material costs, the company decided to raise its prices.",["Due to","Because","Although","Even though"],0,"後ろが名詞のかたまりなので前置詞の Due to（〜のため）。Because は接続詞（Because of なら可）。","前置詞・接続詞"],
+  ["The factory has reduced its energy consumption ___ 20 percent since last year.",["by","at","for","with"],0,"増減の「差」は by で表す（20％減らした）。to 20 percent なら「20％まで」。","前置詞・接続詞"],
+  ["Please refrain from ___ personal phone calls during working hours.",["make","making","to make","made"],1,"refrain from 〜ing で「〜を控える」。前置詞 from の後は動名詞の making。","動詞の形"],
+  ["Customers ___ purchases exceed $100 will receive free delivery.",["who","whose","whom","which"],1,"「その客の購入額」となるので所有格の whose。","関係詞"],
+  ["The marketing campaign was ___ successful that it was extended for another month.",["so","such","very","too"],0,"so ＋形容詞 ＋ that 〜 で「とても…なので〜」。such は such a 形容詞＋名詞 の形。","比較"],
+  ["It was ___ a popular product that it sold out within a week.",["so","such","too","very"],1,"a popular product（a ＋形容詞＋名詞）が続くので such。so なら so popular a product の語順。","比較"],
+  ["The proposal will be discussed at the meeting, ___ is scheduled for Thursday.",["that","which","what","where"],1,"コンマの後で補足説明する関係代名詞（非制限用法）は which。that はコンマの後に使えない。","関係詞"],
+  ["Mr. Davis is one of the few employees who ___ fluent in three languages.",["is","are","has","have"],1,"who の先行詞は employees（複数）なので are。one に合わせない。","一致"],
+  ["Every manager and supervisor ___ required to attend the training.",["is","are","were","have been"],0,"every がつくと A and B でも単数扱いなので is。","一致"],
+  ["The board approved the plan ___ some members expressed concerns about the cost.",["even though","despite","in spite of","regardless of"],0,"後ろが主語＋動詞なので接続詞の even though。他の3つは前置詞（句）。","前置詞・接続詞"],
+  ["The seminar will cover ___ topics as time management and team communication.",["such","so","much","like"],0,"such A as B で「BのようなA」。","前置詞・接続詞"],
+  ["Ms. Grant has been working on the project ___ she joined the firm.",["since","for","during","while"],0,"現在完了で「入社して以来」は since ＋主語＋過去形。","前置詞・接続詞"],
+  ["The discount applies to all orders, ___ they are placed before May 31.",["provided that","so that","even if","in order that"],0,"provided that 〜 で「〜という条件で」。","前置詞・接続詞"],
+  ["The survey results were ___ different from what the team had predicted.",["consider","considerable","considerably","consideration"],2,"形容詞 different を説明するので副詞の considerably（かなり）。","品詞"],
+  ["The new branch office is expected to open ___ the next six months.",["within","among","until","since"],0,"within the next 〜 で「今後〜以内に」。","前置詞・接続詞"],
+  ["Mr. Hill asked that the meeting ___ until next week.",["postpone","be postponed","postponed","was postponed"],1,"ask that 〜 の節は動詞の原形。会議は「延期される」側なので be postponed。","倒置・仮定法"],
+  ["The orientation is mandatory for all new employees, ___ of their department.",["regardless","despite","although","nevertheless"],0,"regardless of 〜 で「〜に関係なく」。","前置詞・接続詞"],
+  ["Because the printer was ___ repaired, the documents were printed on time.",["prompt","promptly","promptness","prompted"],1,"was と repaired の間で動詞を説明するので副詞の promptly（すぐに）。","品詞"]]},
+ "900":{name:"900点",sub:"ビジネス語彙・つなぎの言葉・時制",q:[
+  ["The hotel can ___ up to 300 guests in its main ballroom.",["accommodate","accompany","accumulate","acknowledge"],0,"accommodate で「（人数を）収容する」。accompany は「同行する」、accumulate は「ためる」。","語彙"],
+  ["All employees must ___ with the new data protection regulations.",["comply","obey","follow","observe"],0,"空所の後に with があるので comply（comply with 〜 で「〜に従う」）。obey・follow・observe は with を使わずに目的語をとる。","語彙"],
+  ["Please ___ the attached form and return it to the front desk.",["complete","fill","write","answer"],0,"用紙に「記入する」は complete a form（または fill out / fill in）。fill だけでは足りない。","語彙"],
+  ["Ms. Yamada's proposal was ___ approved by the committee.",["unanimously","mutually","equally","jointly"],0,"unanimously approved で「満場一致で承認された」。委員会の決定によく使う組み合わせ。","語彙"],
+  ["The figures in the report are only ___ and may change before the official release.",["preliminary","preventive","previous","premature"],0,"preliminary で「暫定の・予備的な」。「正式発表前に変わるかも」と合う。","語彙"],
+  ["The company has decided to ___ the launch of its new app until October.",["postpone","prevent","prolong","preserve"],0,"until October があるので postpone（延期する）。prolong は「（期間を）長引かせる」。","語彙"],
+  ["Mr. Ortiz is ___ for promotion because he has met all the requirements.",["eligible","capable","available","possible"],0,"be eligible for 〜 で「〜の資格がある」。capable は of、possible は人を主語にしない。","語彙"],
+  ["___ the contract is signed, construction can begin.",["Once","Until","Unless","Whereas"],0,"Once 〜 で「いったん〜したら」。","前置詞・接続詞"],
+  ["By the time the new CEO arrives next month, the restructuring ___.",["will have been completed","has been completed","will complete","is completing"],0,"By the time ＋未来のこと（来月着任するまでに）は未来完了。再編は「完了させられる」側なので受け身の will have been completed。","動詞の形"],
+  ["The seminar is open to ___ who are interested in starting a business.",["those","them","these","they"],0,"those who 〜 で「〜する人たち」。","代名詞"],
+  ["___ in 1985, Hartwell Foods has grown into a national brand.",["Founding","Founded","Having founded","To found"],1,"会社は「設立された」側なので過去分詞の Founded（＝Since it was founded）。","動詞の形"],
+  ["Please submit your expense reports ___ to the end of the month.",["prior","before","earlier","advance"],0,"空所の後が to なので prior（prior to 〜 で「〜より前に」）。before なら to は不要。","前置詞・接続詞"],
+  ["Ms. Bennett will attend the conference ___ behalf of the sales department.",["on","in","at","for"],0,"on behalf of 〜 で「〜を代表して」。","前置詞・接続詞"],
+  ["___ of the new regulations, all products must now display a recycling label.",["In light","Due","Owing","Thanks"],0,"In light of 〜 で「〜を踏まえて」。Due to・Owing to・Thanks to はどれも of ではなく to と組む。","前置詞・接続詞"],
+  ["The proposal was rejected, ___ it was well researched.",["even though","nevertheless","despite","however"],0,"後ろが主語＋動詞なので接続詞の even though。nevertheless・however は副詞、despite は前置詞。","前置詞・接続詞"],
+  ["Ms. Cho's presentation was well received; ___, several clients asked for a follow-up meeting.",["in fact","even though","despite","whereas"],0,"セミコロンとコンマにはさまれた位置は副詞（句）。in fact（実際）で前の内容を強める。","前置詞・接続詞"],
+  ["The renovations are expected to cost ___ $2 million.",["approximately","approximate","approximation","approximated"],0,"数字（$2 million）の前で「約」を表すのは副詞の approximately。","品詞"],
+  ["The company's new headquarters is ___ located in the business district.",["strategic","strategically","strategy","strategize"],1,"過去分詞 located を説明するので副詞の strategically（戦略的に）。","品詞"],
+  ["Applicants must have ___ three years of experience in sales.",["at least","at most","at last","at all"],0,"応募条件なので at least（少なくとも）。at last は「ついに」。","語彙"],
+  ["The audit revealed several ___ in the accounting records.",["discrepancies","disagreements","distributions","disruptions"],0,"会計記録の中の「食い違い・不一致」は discrepancies。","語彙"],
+  ["To ___ the delivery of your order, please choose express shipping.",["expedite","expand","expose","exceed"],0,"expedite で「（手続き・配送を）早める」。速達配送と合う。","語彙"],
+  ["Mr. Reyes has ___ agreed to lead the fundraising committee.",["graciously","gracious","grace","graced"],0,"has と agreed の間で動詞を説明するので副詞の graciously（快く）。","品詞"],
+  ["The new employee handbook is ___ on the company intranet.",["accessible","access","accessibly","accessing"],0,"be動詞の後で主語の状態を表す形容詞 accessible（閲覧できる）。","品詞"],
+  ["All visitors must be ___ by a staff member while in the laboratory.",["accompanied","accomplished","accommodated","accumulated"],0,"be accompanied by 〜 で「〜に付き添われる」。","語彙"],
+  ["Ms. Wong reviewed the contract ___ before signing it.",["thoroughly","thorough","thoroughness","through"],0,"動詞 reviewed を説明するので副詞の thoroughly（徹底的に）。through（〜を通って）と見間違えやすい。","品詞"],
+  ["The firm's revenue grew by 15 percent, ___ exceeding analysts' expectations.",["thereby","whereby","thereof","hereby"],0,"thereby 〜ing で「それによって〜する」。前の内容の結果を続ける。","語彙"],
+  ["The workshop will focus on strategies for ___ customer satisfaction.",["enhancing","enhance","enhances","to enhance"],0,"前置詞 for の後で、目的語（customer satisfaction）をとれるのは動名詞の enhancing。","動詞の形"],
+  ["Our products are ___ tested to ensure they meet safety standards.",["rigorously","rigorous","rigor","rigorousness"],0,"are と tested の間で動詞を説明するので副詞の rigorously（厳しく）。","品詞"],
+  ["The meeting has been rescheduled to ___ more participants to attend.",["allow","let","make","have"],0,"allow ＋人＋ to do で「人が〜できるようにする」。let・make・have は to のない原形をとる。","動詞の形"],
+  ["___ April 1, all employees will be required to use the new expense system.",["As of","Since","During","While"],0,"As of ＋日付で「〜付けで・〜から」。Since は未来の文に使えず、During は期間、While は節が必要。","前置詞・接続詞"]]},
+ "990":{name:"990点",sub:"満点を阻む倒置・一致・語法",q:[
+  ["Seldom ___ such a significant increase in quarterly profits.",["the company has seen","has the company seen","the company seen","seen the company has"],1,"否定の副詞 Seldom（めったに〜ない）が文頭に来ると倒置（has ＋主語＋過去分詞）。","倒置・仮定法"],
+  ["Not only ___ the deadline, but the team also came in under budget.",["the team met","did the team meet","met the team","the team did meet"],1,"Not only が文頭に来ると倒置（did ＋主語＋原形）。","倒置・仮定法"],
+  ["Please forward the inquiry to ___ is in charge of customer accounts.",["whoever","whomever","whichever","whatever"],0,"前置詞 to の後でも、節の中では is の主語なので主格の whoever。","関係詞"],
+  ["The award will be presented to ___ the committee selects.",["whoever","whomever","whose","who"],1,"節の中で selects の目的語になるので目的格の whomever。","関係詞"],
+  ["___ it not for the generous donations, the museum would have to close.",["Were","Was","Had","Should"],0,"If it were not for 〜（〜がなければ）の倒置で Were it not for 〜。","倒置・仮定法"],
+  ["___ the client's approval, the project would not have moved forward.",["Without","Unless","Except","Despite"],0,"後ろが名詞で、仮定法（would not have moved）の条件なので Without（〜がなかったら）。Unless は節が必要。","倒置・仮定法"],
+  ["The board members, ___ were present at the meeting, voted in favor of the merger.",["most of whom","most of them","most of who","most whom"],0,"コンマで文をつなぐには関係代名詞が必要。前置詞 of の後なので whom。most of them では文が2つになってしまう。","関係詞"],
+  ["Of the two proposals, the ___ is more cost-effective.",["latter","later","latest","last"],0,"2つのうちの「後者」は the latter。later・latest は時間の「後」。","語彙"],
+  ["___ employees attended the optional training session.",["Almost all","Most all","Almost","Mostly"],0,"almost は副詞なので名詞を直接修飾できない。Almost all employees（ほとんどすべての社員）。","語彙"],
+  ["The new regulations apply to ___ company that imports electronic goods.",["any","all","many","few"],0,"company が単数（imports も単数形）なので any。all・many・few の後は複数形。","一致"],
+  ["Ms. Taylor ___ the sales department for five years by the end of this month.",["will have led","will lead","has led","had led"],0,"by the end of this month（今月末までに）で、その時点までの継続を表すので未来完了の will have led。","動詞の形"],
+  ["The quality of the products ___ improved significantly since the new manager arrived.",["has","have","is","are"],0,"主語は The quality（品質）なので単数。since があるので現在完了の has。products に引っぱられない。","一致"],
+  ["The contract will be renewed ___ both parties agree to the revised terms.",["only if","if only","even if","as if"],0,"only if 〜 で「〜の場合に限り」。if only は「〜でありさえすれば（願望）」。","前置詞・接続詞"],
+  ["Hardly ___ the presentation when the projector stopped working.",["had she begun","she had begun","she began","did she begin"],0,"Hardly had ＋主語＋過去分詞 〜 when … で「〜するとすぐに…」。文頭の Hardly で倒置。","倒置・仮定法"],
+  ["The manager insisted that every report ___ reviewed twice before submission.",["be","is","was","being"],0,"insist that 〜（〜するよう強く求める）の節は動詞の原形。受け身なので be reviewed。","倒置・仮定法"],
+  ["So popular ___ that the restaurant now requires reservations.",["the dish has become","has the dish become","the dish became","did the dish became"],1,"So ＋形容詞が文頭に来ると倒置（has ＋主語＋過去分詞）。","倒置・仮定法"],
+  ["It was not until the final quarter ___ the company began to show a profit.",["that","when","which","since"],0,"It was not until 〜 that … で「〜になって初めて…」。","前置詞・接続詞"],
+  ["Employees ___ to attend the seminar should register by Friday.",["wishing","wished","wish","are wishing"],0,"文の動詞は should register。Employees を後ろから説明する現在分詞 wishing（参加を希望する社員）。","動詞の形"],
+  ["The project was completed on schedule, ___ the numerous technical problems.",["notwithstanding","nonetheless","nevertheless","however"],0,"後ろが名詞なので前置詞の notwithstanding（〜にもかかわらず）。他の3つは副詞。","前置詞・接続詞"],
+  ["The new procedure is ___ more efficient than the old one.",["considerably","very","so","too"],0,"比較級を強めるのは considerably・much・far など。very・so・too は比較級を強められない。","比較"],
+  ["The manager suggested ___ the launch until the software was fully tested.",["to postpone","postponing","postpone","postponed"],1,"suggest は to 不定詞をとらない。動名詞の postponing（または that 節）をとる。","動詞の形"],
+  ["The sales figures were ___ lower than projected.",["marginally","marginal","margin","margins"],0,"比較級 lower を説明するので副詞の marginally（わずかに）。","品詞"],
+  ["Customers are advised to keep their receipts ___ they need to return an item.",["in case","so that","unless","as though"],0,"in case 〜 で「〜する場合に備えて」。","前置詞・接続詞"],
+  ["___ the extensive renovations, the hotel remained open to guests.",["Throughout","Within","Among","Upon"],0,"Throughout 〜 で「〜の間ずっと」。改装期間中ずっと営業を続けた。","前置詞・接続詞"],
+  ["The company's growth is largely ___ to its strong customer service.",["attributed","contributed","distributed","dedicated"],0,"be attributed to 〜 で「〜のおかげ（〜が原因）とされる」。contribute は「〜に貢献する」で、受け身にすると意味が合わない。","語彙"],
+  ["Lest anyone ___ confused, the instructions have been printed in two languages.",["is","be","are","will be"],1,"lest 〜（〜しないように）の節は（should ＋）動詞の原形なので be。","倒置・仮定法"],
+  ["The shipment, ___ contents had been damaged, was returned to the supplier.",["whose","which","of which","its"],0,"「その荷物の中身」となるので所有格の whose。of which を使うなら the contents of which の形。","関係詞"],
+  ["Under no circumstances ___ confidential files be removed from the office.",["can","they can","should not","must not"],0,"否定の語句 Under no circumstances が文頭なので倒置（can ＋主語）。すでに否定なので not は不要。","倒置・仮定法"],
+  ["Every one of the applicants ___ interviewed by at least two managers.",["was","were","have been","are"],0,"Every one of 〜 は単数扱いなので was。applicants（複数）に引っぱられない。","一致"],
+  ["No sooner ___ the new product than orders began pouring in.",["had the company launched","the company had launched","did the company launched","the company launched"],0,"No sooner had ＋主語＋過去分詞 〜 than … で「〜するとすぐに…」。文頭の No sooner で倒置。","倒置・仮定法"]]}
 };
 const GRAM_KEYS=["400","600","800","900","990"];
+/* 同じ問題が続けて出ないように：セットごとに「まだ出ていない問題」から出す（端末ごと。localStorage の pp-gdeck-<セット>）。
+   全部出たら混ぜ直す。混ぜ直した直後も、直前に出た問題は後ろに回す。番号の配列を返す */
+function gramDeckNext(k,n=10){
+ const N=GRAM_SETS[k].q.length,key="pp-gdeck-"+k;let st=null;try{st=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
+ if(!st||!Array.isArray(st.left)||st.n!==N)st={n:N,left:[],recent:[]};
+ const out=[];
+ while(out.length<Math.min(n,N)){
+  if(!st.left.length){const recent=new Set(st.recent.slice(-Math.floor(N/3)).concat(out));const all=shuffle([...Array(N).keys()]);st.left=all.filter(i=>!recent.has(i)).concat(all.filter(i=>recent.has(i)&&!out.includes(i)))}
+  const i=st.left.shift();if(i==null||i>=N||out.includes(i))continue;out.push(i)}
+ st.recent=st.recent.concat(out).slice(-N);try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}
+ return out;
+}
 
 /* ========== start ========== */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleUnread()});

@@ -31,7 +31,7 @@ grep -q "All emulators ready" "$OUT/emulator.log" || echo "WARNING: emulator did
 total=0; failed=0
 (cd server && [ -d node_modules/web-push ] || npm install --silent >/dev/null 2>&1)
 (cd push-worker && [ -x node_modules/.bin/wrangler ] || npm install --silent >/dev/null 2>&1)
-for t in server.test.js ito.test.js teams.test.js trial.test.js split.test.js staff.test.js cloud.test.js ui.test.js notify.test.js emu.test.js emu.notify.test.js github-pages.test.js phrase.test.js games.test.js push-worker.test.js emu.push.test.js emu.react.test.js; do
+for t in server.test.js ito.test.js teams.test.js trial.test.js split.test.js staff.test.js cloud.test.js ui.test.js notify.test.js emu.test.js emu.notify.test.js github-pages.test.js phrase.test.js games.test.js push-worker.test.js emu.push.test.js emu.react.test.js v28.test.js; do
   timeout 400 node "test/$t" > "$OUT/$t.txt" 2>&1; rc=$?
   p=$(grep -c '^PASS' "$OUT/$t.txt"); f=$(grep -c '^FAIL' "$OUT/$t.txt")
   # a test that stops with an error (rc != 0) counts as failed even if it printed no FAIL line

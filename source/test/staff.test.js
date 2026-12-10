@@ -6,8 +6,8 @@ const results=[];const ok=(c,m,x="")=>{results.push([c?"PASS":"FAIL",m,x]);conso
  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();
  const errs=[];p.on("pageerror",e=>errs.push(e.message));
  await p.goto(FILE);await p.waitForSelector(".tut",{timeout:15000});await p.click("#tskip");await p.waitForTimeout(2200);
- const top=await p.evaluate(()=>{const v=document.querySelector("#view");const first=v.querySelector("section");return {id:first.id,text:(document.querySelector("#hstaff")||{}).innerText||"",meRing:document.querySelector("#meBtn").classList.contains("adm")}});
- ok(top.id==="h-staff"&&/運営者パネル/.test(top.text),"organizer's home starts with the 運営者パネル banner",top.text.replace(/\n/g," ").slice(0,60));
+ const top=await p.evaluate(()=>{const v=document.querySelector("#view");const all=v.querySelectorAll("section"),first=all[all.length-1];return {id:first.id,text:(document.querySelector("#hstaff")||{}).innerText||"",meRing:document.querySelector("#meBtn").classList.contains("adm")}});
+ ok(top.id==="h-staff"&&/運営者パネル/.test(top.text),"organizer's home ends with the 運営者パネル banner (v2.8)",top.text.replace(/\n/g," ").slice(0,60));
  ok(top.meRing,"the organizer's own icon (top right) has the red ring");
  await p.screenshot({path:OUT+"/staff1.png"});
  await p.click("#hstaff");await p.waitForTimeout(700);

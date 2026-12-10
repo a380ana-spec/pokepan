@@ -343,9 +343,11 @@ VIEWS.plan=()=>{
  const v={mount(root){el=root;
   root.innerHTML=`<div class="seg" id="pmode" style="margin:6px 0 4px"><span class="ind"></span><button data-m="cal">カレンダー</button><button data-m="list">予定リスト</button></div>
    ${S.isAdmin?`<button class="btn block big" id="padd" style="margin-top:12px">${I.plus.replace('<svg','<svg width="22" height="22"')}活動日を追加</button>`:""}
+   ${STAFF_MT&&S.isAdmin&&S.mode!=="cloud"?`<button class="btn block ghost" id="mtadd" style="margin-top:10px">${I.plus.replace('<svg','<svg width="20" height="20"')}運営ミーティングを追加（運営のみ）</button>`:""}
    <div id="pbody"></div>`;
   $$("#pmode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;lsSet("pp-cal-mode",mode);el.__built=false;v.update()});
   const pa=$("#padd");if(pa)pa.onclick=()=>eventForm(null,sel>=today()?sel:today());
+  const ma=$("#mtadd");if(ma)ma.onclick=()=>meetingForm(null,sel>=today()?sel:today());
   v.update()},
  update(){if(!el)return;
   requestAnimationFrame(()=>{const b=$(`#pmode button[data-m="${mode}"]`);if(!b)return;$$("#pmode button").forEach(x=>x.classList.toggle("on",x===b));const ind=$("#pmode .ind");ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"});
@@ -353,7 +355,7 @@ VIEWS.plan=()=>{
   if(!S.logsReady||!S.eventsReady){setH(pb,`<div class="grid7" style="margin-top:14px">${[...Array(35)].map(()=>`<div class="sk" style="height:58px"></div>`).join("")}</div>`);return}
   if(mode==="list"){listMode(pb);return}
   if(!el.__built||!$("#cw",pb)){pb.innerHTML=`<div class="calhead" style="margin-top:12px"><button class="iconbtn" id="pm" aria-label="前の月">${I.left}</button><b id="mt"></b><button class="btn sm ghost" id="tt">今日</button><button class="iconbtn" id="nm" aria-label="次の月">${I.right}</button></div>
-    <div class="legend"><span><i class="mk going">✓</i>出席</span><span><i class="mk late">遅</i>遅刻</span><span><i class="mk absent">✕</i>欠席</span><span><i class="mk none">?</i>未回答</span><span><i class="mk nx">✕</i>欠席扱い</span><span><i class="dot" style="background:var(--g)"></i>学習</span><span>🎯 受験日</span></div>
+    <div class="legend"><span><i class="mk going">✓</i>出席</span><span><i class="mk late">遅</i>遅刻</span><span><i class="mk absent">✕</i>欠席</span><span><i class="mk none">?</i>未回答</span><span><i class="mk nx">✕</i>欠席扱い</span><span><i class="dot" style="background:var(--g)"></i>学習</span><span>🎯 受験日</span>${STAFF_MT&&S.isAdmin&&S.mode!=="cloud"?`<span><i class="dot" style="background:var(--blue)"></i>運営MTG</span>`:""}</div>
     <div class="calwrap" id="cw"></div><div id="dayd"></div>`;el.__built=true;
    $("#pm").onclick=()=>shift(-1);$("#nm").onclick=()=>shift(1);$("#tt").onclick=()=>{cur=today().slice(0,7);sel=today();save();v.update()};
    let sx=null;const cw=$("#cw");cw.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});cw.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)shift(dx<0?1:-1);sx=null},{passive:true})}
@@ -364,8 +366,8 @@ VIEWS.plan=()=>{
   const exam=myProfile()&&myProfile().examDate;
   setH($("#cw"),`<div class="grid7">${WD.map((w,i)=>`<div class="wd ${i===0?"sun":i===6?"sat":""}">${w}</div>`).join("")}${cells.map(k=>{const ev=(byE[k]||[]).sort(evSort);
    let mk="";if(ev.length){const e=ev[0],r=myRsvp(e.id);mk=r?`<i class="mk ${r.status}">${{going:"✓",late:"遅",absent:"✕"}[r.status]}</i>`:evEnd(e)<Date.now()?`<i class="mk ${e.status==="confirmed"?"ev":"tent"}">●</i>`:Date.now()>=evDeadline(e)?`<i class="mk nx">✕</i>`:`<i class="mk none">?</i>`;if(ev.length>1)mk+=`<small class="num" style="font-size:13px;line-height:1">+${ev.length-1}</small>`}
-   const dots=byL[k]?'<span class="dots"><i style="background:var(--g)"></i></span>':"";
-   return `<button class="day ${k.slice(0,7)!==cur?"out":""} ${k===t?"today":""} ${k===sel?"sel":""}" data-d="${k}" aria-label="${fmtMD(k)}${ev.length?` 活動${ev.length}件`:""}">${+k.slice(8)}${exam===k?'<span style="font-size:13px;line-height:1">🎯</span>':mk}${dots}</button>`}).join("")}</div>`);
+   const mts=meetingsOn(k).length,dots=byL[k]||mts?`<span class="dots">${byL[k]?'<i style="background:var(--g)"></i>':""}${mts?'<i style="background:var(--blue)"></i>':""}</span>`:"";
+   return `<button class="day ${k.slice(0,7)!==cur?"out":""} ${k===t?"today":""} ${k===sel?"sel":""}" data-d="${k}" aria-label="${fmtMD(k)}${ev.length?` 活動${ev.length}件`:""}${mts?` 運営ミーティング${mts}件`:""}">${+k.slice(8)}${exam===k?'<span style="font-size:13px;line-height:1">🎯</span>':mk}${dots}</button>`}).join("")}</div>`);
   $$(".day",el).forEach(b=>b.onclick=()=>{sel=b.dataset.d;save();$$(".day",el).forEach(x=>x.classList.toggle("sel",x===b));dayDetail()});
   dayDetail()}};
  function save(){lsSet("pp-cal-month",cur);lsSet("pp-cal-sel",sel)}
@@ -376,7 +378,9 @@ VIEWS.plan=()=>{
   const wk=weekOf(sel),wp=weekProgress(wk),exam=myProfile()&&myProfile().examDate===sel;
   setH($("#dayd"),`<h3 class="sec-t">${fmtMD(sel)}${sel===today()?"（今日）":""}</h3>
    ${evs.map(e=>`<div class="card">${evCard(e)}</div>`).join("")}
+   ${S.isAdmin&&S.meetingsErr?MT_RULE_HINT:meetingsOn(sel).map(mtCard).join("")}
    ${S.isAdmin?`<button class="btn block ghost" id="dadd" style="margin-top:14px">${I.plus.replace('<svg','<svg width="20" height="20"')}この日に活動を追加</button>`:""}
+   ${STAFF_MT&&S.isAdmin&&S.mode!=="cloud"&&!S.meetingsErr?`<button class="btn block ghost" id="dmt" style="margin-top:10px">${I.plus.replace('<svg','<svg width="20" height="20"')}この日に運営ミーティングを追加</button>`:""}
    ${!evs.length&&!S.isAdmin?`<div class="card"><p class="muted" style="margin:0">この日の活動予定はありません</p></div>`:""}
    ${exam?`<div class="card row" style="gap:12px"><span style="font-size:30px">🎯</span><div class="grow"><b>受験日：${esc(scoreTxt(myProfile().target))}</b><div class="small muted">目標スコアの画面で変更できます</div></div><button class="btn sm ghost" id="dexam">開く</button></div>`:""}
    <div class="card"><h2>この週の目標<span class="sp"></span><span class="small muted">${fmtMD(wk).replace(/（.）/,"")}〜</span></h2>
@@ -389,6 +393,7 @@ VIEWS.plan=()=>{
     ${sel<=today()?`<button class="btn block ghost" id="drec" style="margin-top:12px">この日の学習を記録</button>`:""}</div>`);
   bindEvCards($("#dayd"));
   const da=$("#dadd");if(da)da.onclick=()=>eventForm(null,sel);
+  const dm=$("#dmt");if(dm)dm.onclick=()=>meetingForm(null,sel);bindMtCards($("#dayd"));
   const dx=$("#dexam");if(dx)dx.onclick=openTargetScore;
   $("#dgoal").onclick=()=>openGoals(wk);
   const dr=$("#drec");if(dr)dr.onclick=()=>{REC.date=sel;TIMER.mode="manual";saveTimer();go("record")};
@@ -397,11 +402,11 @@ VIEWS.plan=()=>{
   $$("[data-del]",$("#dayd")).forEach(b=>b.onclick=()=>confirmDel("この記録を削除しますか？",()=>deleteLog(b.dataset.del)));
  }
  function listMode(pb){
-  const up=upcomingEvents(),past=pastEvents();
-  setH(pb,`${unansweredEvents().length?`<div class="notice-bar" style="margin-top:14px">⚠️ 未回答の活動が ${unansweredEvents().length} 件あります。締め切りまでに回答がないと欠席扱いになります</div>`:""}
+  const up=upcomingEvents(),past=pastEvents(),umt=upcomingMeetings();
+  setH(pb,`${S.isAdmin&&S.meetingsErr?MT_RULE_HINT:umt.length?`<h3 class="sec-t">運営ミーティング（運営のみ）</h3>${umt.map(mtCard).join("")}<h3 class="sec-t">活動予定</h3>`:""}${unansweredEvents().length?`<div class="notice-bar" style="margin-top:14px">⚠️ 未回答の活動が ${unansweredEvents().length} 件あります。締め切りまでに回答がないと欠席扱いになります</div>`:""}
    ${up.length?up.map(e=>`<div class="card">${evCard(e)}</div>`).join(""):`<div class="card"><p class="muted" style="margin:0">これからの活動予定はありません</p></div>`}
    ${past.length?`<h3 class="sec-t">終わった活動</h3><div class="card" style="padding:6px 16px"><div class="list">${past.map(e=>`<button class="li" data-ev="${e.id}"><span class="grow"><b>${esc(e.title)}</b><div class="small muted">${fmtMD(e.date)} ${esc(e.start||"")}</div></span>${myRsvp(e.id)?`<span class="st-chip st-${myRsvp(e.id).status}">${RSVP_L[myRsvp(e.id).status]}</span>`:""}</button>`).join("")}</div></div>`:""}`);
-  el.__built=false;bindEvCards(pb);
+  el.__built=false;bindEvCards(pb);bindMtCards(pb);
  }
  return v;
 };
@@ -540,9 +545,9 @@ VIEWS.menu=()=>{
    setH(el,`<div class="row" style="gap:14px;margin:8px 2px 4px">${avatar(S.me,"lg")}<div class="grow"><b style="font-size:19px">${esc(p?p.name:"")}</b><div class="small muted">${esc(p?[p.university,p.grade].filter(Boolean).join(" "):"")}</div></div></div>
     <div class="mtiles">${tile("notice","📣","お知らせ",nu?`未読 ${nu}件`:"すべて既読",nu)}${tile("plan","📅","予定・出欠",un?`未回答 ${un}件`:"回答済み",un)}
      ${tile("goals","🎯","今週の目標",wp.items.length?`達成率 ${wp.pct}%`:"未設定",wp.items.length?0:"!")}${tile("score","📈","目標スコア",ti&&ti.days!=null&&ti.days>=0?`受験まで ${ti.days}日`:esc(scoreTxt(p&&p.target)))}
-     ${tile("members","👥","メンバーの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","ワード・ゲーム")}
+     ${tile("members","👥","メンバーの様子",`${Object.keys(S.profiles).filter(i=>i!==S.me&&presOf(i).state==="study").length}人が勉強中`)}${tile("split","👥","チーム分け",mySplitTeam()?`あなたは${teamName(mySplitTeam().id)}`:"メンバーを選んで作る")}${tile("play","🎮","あそぶ","単語・文法・ゲーム")}
      ${tile("me","🙂","マイページ","プロフィール")}${tile("notify","🔔","通知設定",PUSH.sub?"プッシュ通知オン":"音・振動・プッシュ")}
-     ${tile("tut","📘","使い方","いつでも見返せます")}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}</div>
+     ${tile("tut","📘","使い方","いつでも見返せます")}${S.trial?tile("trial","🧪","お試しモード","切り替え・最初に戻す"):S.mode==="cloud"?tile("trial","🧪","お試しモード","サンプルデータで練習"):""}${S.isAdmin?tile("admin","🛡️","運営者パネル","運営メンバー・予定・設定"):""}</div>
     <p class="small muted" style="text-align:center;margin:22px 0 0">Poke Pan ・ ${S.mode==="firebase"?"オンライン共有モード":S.mode==="cloud"?"claude.ai 共有モード":S.trial?"お試しモード（この端末だけ）":"この端末のみ（開発用）"}</p>`);
    $$("[data-go]",el).forEach(b=>b.onclick=()=>({notice:openNotices,plan:()=>go("plan"),goals:()=>openGoals(),score:openTargetScore,members:openMembers,split:openTeamSplit,play:openPlay,me:openMyPage,notify:()=>openNotifySettings(),tut:()=>openTutorial(false),admin:openAdmin,trial:()=>{if(S.trial)trialSheet();else confirmDel("お試しモードに切り替えますか？サンプルデータで練習できます（共有データはそのまま残ります）",()=>{lsSet("pp-mode","trial");try{location.hash="trial"}catch(e){}location.reload()},"切り替える")}})[b.dataset.go]())}};
  return v;
@@ -587,4 +592,59 @@ function weekGoalCard(){
  const tasks=(wp.goal&&wp.goal.tasks)||[];
  return `<div class="card"><h2>今週のゴール<span class="sp"></span><button class="btn sm ghost" id="hwg">編集</button></h2><div class="row" style="align-items:flex-end;gap:12px"><span class="pctbig num">${wp.pct}<small style="font-size:18px">%</small></span><span class="muted small grow">${wp.pct>=100?"すべて達成！":`残り${daysLeftInWeek()}日`}</span></div>${goalBars(wp,6)}
   ${tasks.length?`<div style="margin-top:10px">${tasks.slice(0,3).map((t,i)=>`<div class="task ${(t.count||0)>=t.target?"done":""}"><b class="grow" style="font-size:15px">${esc(t.label)}</b><span class="cnt">${t.count||0}/${t.target}${esc(t.unit||"")}</span><button class="btn sm" data-htp="${i}" aria-label="${esc(t.label)}を1つ進める">＋1</button></div>`).join("")}</div>`:""}</div>`;
+}
+
+/* ========== 運営ミーティング（運営だけが見る予定。Firestore: staffMeetings/{id}、ルールで運営以外は読めない） ========== */
+// 運営ミーティングの表示スイッチ：Firebase のルール（staffMeetings）を貼ってもらってから true にして公開する
+let STAFF_MT=false;
+let mtUnsub=null;
+function syncMeetings(){
+ const want=!!(STAFF_MT&&S.db&&S.me&&S.isAdmin&&S.mode!=="cloud");
+ if(want&&!mtUnsub){S.meetingsErr=false;
+  mtUnsub=S.db.collection("staffMeetings").onSnapshot(s=>{S.meetings=s.docs.map(d=>({id:d.id,...dataOf(d)}));S.meetingsErr=false;changed()},
+   ()=>{S.meetings=[];S.meetingsErr=true;changed()})}   // permission error = the Firebase rules are still the old ones
+ else if(!want&&mtUnsub)stopMeetings();
+}
+function stopMeetings(){if(mtUnsub){try{mtUnsub()}catch(e){}mtUnsub=null}S.meetings=[];S.meetingsErr=false}
+const mtSort=(a,b)=>((a.date||"")+(a.start||"")).localeCompare((b.date||"")+(b.start||""));
+const meetingsOn=d=>S.isAdmin?(S.meetings||[]).filter(m=>m.date===d).sort(mtSort):[];
+const upcomingMeetings=()=>S.isAdmin?(S.meetings||[]).filter(m=>m.date>=today()).sort(mtSort):[];
+const MT_RULE_HINT=`<div class="card"><p class="small" style="margin:0">⚠️ 運営ミーティングを使うには、Firebase のルールの更新が必要です（運営者向け）</p></div>`;
+function mtCard(m){
+ return `<div class="card mtcard"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip b">運営のみ</span><b class="grow">${esc(m.title||"運営ミーティング")}</b></div>
+  <div class="small" style="margin-top:6px"><b>${fmtMD(m.date)}</b> ${esc(m.start||"")}${m.end?`〜${esc(m.end)}`:""}${m.place?` ・ ${esc(m.place)}`:""}</div>
+  ${m.memo?`<div class="small muted" style="margin-top:4px;white-space:pre-wrap">${esc(m.memo)}</div>`:""}
+  <div class="row" style="margin-top:10px;gap:8px"><span class="small muted grow">${m.by?`${esc(nameOf(m.by))}が登録`:""}</span><button class="btn sm ghost" data-mted="${esc(m.id)}">編集</button></div></div>`;
+}
+function bindMtCards(root){$$("[data-mted]",root).forEach(b=>b.onclick=()=>meetingForm((S.meetings||[]).find(x=>x.id===b.dataset.mted)))}
+function meetingForm(m,date){
+ if(!S.isAdmin){toast("運営のみ操作できます");return}
+ const isNew=!m;m=m||{title:"運営ミーティング",date:date||today(),start:"20:00",end:"21:00",place:"",memo:""};
+ openSheet(`<h3>${isNew?"運営ミーティングを追加":"運営ミーティングを編集"}</h3>
+  <p class="small muted" style="margin:0 0 4px">運営メンバーだけに見えます（ほかのメンバーには表示されません）</p>
+  <label class="field"><span>タイトル<i>*</i></span><input class="in-t" id="mtt" maxlength="40" value="${esc(m.title)}"></label>
+  <label class="field"><span>日付<i>*</i></span><input class="in-t" type="date" id="mtd" value="${esc(m.date)}"></label>
+  <div class="two"><label class="field"><span>開始<i>*</i></span><input class="in-t" type="time" id="mts" value="${esc(m.start)}"></label><label class="field"><span>終了</span><input class="in-t" type="time" id="mte" value="${esc(m.end||"")}"></label></div>
+  <label class="field"><span>場所・URL</span><input class="in-t" id="mtp" maxlength="120" value="${esc(m.place||"")}" placeholder="例：オンライン（Zoom）"></label>
+  <label class="field"><span>メモ・話し合うこと</span><textarea class="in-t" id="mtm" maxlength="500" rows="3">${esc(m.memo||"")}</textarea></label>
+  <label class="row small" style="margin-top:6px;font-weight:700;gap:10px;min-height:48px"><input type="checkbox" id="mtn" ${isNew?"checked":""} style="width:24px;height:24px;accent-color:var(--g)">運営メンバーにプッシュ通知で知らせる</label>
+  <p class="ferr" id="mterr" role="alert"></p>
+  <div class="row" style="margin-top:8px">${isNew?"":`<button class="btn danger" id="mtdel" aria-label="削除">${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`}<button class="btn grow big" id="mtsv">${isNew?"追加する":"変更を保存"}</button></div>`,(sh,close)=>{
+  $("#mtsv",sh).onclick=async()=>{
+   const d={title:$("#mtt",sh).value.trim(),date:$("#mtd",sh).value,start:$("#mts",sh).value,end:$("#mte",sh).value,place:$("#mtp",sh).value.trim(),memo:$("#mtm",sh).value.trim()};
+   const er=$("#mterr",sh);if(!d.title||!d.date||!d.start){er.textContent="タイトル・日付・開始時刻を入れてください";return}
+   if(d.end&&d.end<=d.start){er.textContent="終了は開始より後の時刻にしてください";return}
+   const id=isNew?"mt_"+rid():m.id,now=Date.now();
+   try{await S.db.doc("staffMeetings/"+id).set({...d,by:isNew?S.me:(m.by||S.me),at:isNew?now:(m.at||now),updatedAt:now,updatedBy:S.me})}
+   catch(e){er.textContent=S.mode==="firebase"?"保存できませんでした。Firebase のルールの更新が必要かもしれません":"保存できませんでした";return}
+   const notify=$("#mtn",sh).checked;close();toast(isNew?"運営ミーティングを追加しました":"変更を保存しました");
+   if(notify){const to=activeIds().filter(x=>x!==S.me&&isStaff(x));
+    if(to.length)broadcastPush("event",`運営ミーティング${isNew?"":"（変更）"}：${d.title}`,`${fmtMD(d.date)} ${d.start}${d.end?"〜"+d.end:""}${d.place?" ・ "+d.place:""}`,to,"./#plan",true)}};
+  const del=$("#mtdel",sh);if(del)del.onclick=()=>{close();setTimeout(()=>confirmDel("この運営ミーティングを削除しますか？",()=>S.db.doc("staffMeetings/"+m.id).delete()),300)};
+ });
+}
+function homeMeeting(){
+ if(!STAFF_MT||!S.isAdmin||S.mode==="cloud")return "";if(S.meetingsErr)return MT_RULE_HINT;
+ const m=upcomingMeetings()[0];if(!m)return "";
+ return `<div class="card"><h2>次の運営ミーティング<span class="sp"></span><button class="btn sm ghost" id="hmt">予定へ</button></h2>${mtCard(m).replace('<div class="card mtcard">','<div class="mtcard">')}</div>`;
 }

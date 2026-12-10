@@ -222,7 +222,7 @@ export class PushHub extends DurableObject {
         const members = new Set(Array.isArray(r.members) ? r.members : []), items = [];
         for (const s of (await this.list("sub:")).values()) {
           if (!s.memberId || s.memberId === me.uid || !members.has(s.memberId) || !allowed(s, "chat")) continue;
-          items.push({ endpoint: s.subscription.endpoint, payload: { title, body: clip(m.text, 300), url: "./#room=" + room, category: "chat", tag: "chat-" + room }, ttl: 6 * 3600 });
+          items.push({ endpoint: s.subscription.endpoint, payload: { title, body: m.audio ? `🎤 音声メッセージ（${Math.floor((+m.dur || 0) / 60)}:${String(Math.round(+m.dur || 0) % 60).padStart(2, "0")}）` : clip(m.text, 300), url: "./#room=" + room, category: "chat", tag: "chat-" + room }, ttl: 6 * 3600 });
         }
         sent[key] = Date.now();                        // never push the same message twice (keep the last 300)
         const keys = Object.keys(sent); if (keys.length > 300) keys.sort((a, b) => sent[a] - sent[b]).slice(0, keys.length - 300).forEach((k) => delete sent[k]);
