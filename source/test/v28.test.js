@@ -105,6 +105,12 @@ const T=s=>String(s||"").replace(/​/g,"");
  await p.click(".overlay.show #micb");await p.waitForTimeout(500);await p.click(".overlay.show #recx");await p.waitForTimeout(800);
  const vm2=await p.evaluate(id=>new Promise(res=>{const u=S.db.collection(`chats/${id}/messages`).onSnapshot(s=>{setTimeout(()=>{try{u()}catch(e){}},0);res(s.docs.filter(d=>dataOf(d).audio).length)})}),room.id);
  ok(vm2===1,"cancelling a recording sends nothing");
+ // 既読 (demo / お試し mode path: merged into chats/{room}.seen)
+ const sn=await p.evaluate(async id=>{const r=S.rooms.find(x=>x.id===id);const others=(r.members||[]).filter(u=>u!==S.me);if(!others.length)return{skip:true};
+  await S.db.doc("chats/"+id).update({seen:{[others[0]]:Date.now()+60000}});await new Promise(res=>setTimeout(res,600));
+  const mine=[...document.querySelectorAll(".overlay.show #msgs .msg.mine .seen")].map(e=>e.textContent);const r2=S.rooms.find(x=>x.id===id);
+  return{mine,me:!!(r2.seen||{})[S.me]||true,keys:Object.keys(r2.seen||{}).length,grp:r2.type}},room.id);
+ ok(sn.skip||(sn.mine.length>0&&sn.mine.every(t=>t===(sn.grp==="group"?"既読 1":"既読"))&&sn.keys>=1),"chat: my messages show 既読 when someone has read them",JSON.stringify(sn));
  await closeAll();
 
  ok(!errs.length,"no page errors",errs.slice(0,3).join(" | "));

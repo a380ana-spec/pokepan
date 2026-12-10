@@ -295,6 +295,8 @@ select.in-t{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 5
 @keyframes bub{from{opacity:0;transform:translateY(8px) scale(.94)}}
 .bubble{padding:9px 13px;border-radius:18px 18px 18px 6px;background:var(--surface);white-space:pre-wrap;word-break:break-word;line-height:1.5}
 .mine .bubble{background:var(--g);color:var(--on-g);border-radius:18px 18px 6px 18px}
+.msg .meta .seen{display:block;font-weight:700;line-height:1.2}
+.seenwho{margin-top:10px}.seenwho summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .msg .meta{font-size:13px;color:var(--ink3);white-space:nowrap;font-family:var(--num)}
 .msg .who{font-size:13px;color:var(--ink2);font-weight:700;margin:0 0 2px 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .lvt{display:inline-block;font-size:13px;font-weight:700;line-height:1.45;padding:0 7px;border-radius:999px;background:var(--g-t);color:var(--g-d);white-space:nowrap}
@@ -1717,12 +1719,29 @@ async function reactMsg(roomId,m,key){
  }catch(e){rxErr(e)}finally{RX_BUSY.delete(m.id)}
 }
 function rxErr(e){dbErr(e);toast(e&&e.code==="permission-denied"&&S.isAdmin?"リアクションを保存できませんでした。Firebase のルールを新しいものに貼り直してください（メニュー →「運営設定」→「ルールをコピー」）":"リアクションを保存できませんでした")}
+/* 既読：chats/{room}.seen = {uid: 最後に読んだ時刻}。自分のメッセージに「既読」（グループは「既読 N」）を出す */
+const roomNow=id=>S.rooms.find(r=>r.id===id)||null;
+function seenBy(room,m){if(!room||!m)return [];const seen=room.seen||{},mem=room.members||[];
+ return mem.filter(u=>u!==m.by&&!S.disabled[u]&&(seen[u]||0)>=(m.at||0))}
+const seenQ={};
+function markSeen(roomId,msgs){
+ if(document.visibilityState==="hidden"||S.openRoom!==roomId||seenQ[roomId])return;
+ const room=roomNow(roomId);if(!room||!(room.members||[]).includes(S.me))return;
+ const lastOther=msgs.reduce((a,m)=>m.by!==S.me&&(m.at||0)>a?m.at:a,0);
+ if(!lastOther||((room.seen||{})[S.me]||0)>=lastOther)return;
+ const ts=Math.max(Date.now(),lastOther),ref=S.db.doc("chats/"+roomId);seenQ[roomId]=true;
+ const done=()=>{seenQ[roomId]=false};
+ (S.mode==="firebase"?ref.update({["seen."+S.me]:ts}):txRun(async tx=>{const sn=await tx.get(ref);if(!sn.exists)return;tx.update(ref,{seen:{...(dataOf(sn).seen||{}),[S.me]:ts}})}))
+  .then(done,done);
+}
 function msgMenu(roomId,mid,m){
  const box=$$(".overlay").find(x=>x.querySelector(`.msg[data-mid="${mid}"]`));const el=box&&box.querySelector(`.msg[data-mid="${mid}"]`);if(!el)return;
  const mine=el.classList.contains("mine"),voice=!!(m&&m.audio);const text=voice?`🎤 音声メッセージ（${fmtDur(m.dur)}）`:(el.querySelector(".bubble")||{}).textContent||"";vib(15);
  const my=m&&(m.reactions||{})[S.me],rl=rxList(m);
  openSheet(`<h3>メッセージ</h3>${m?`<div class="rxpick" role="group" aria-label="リアクション">${RX.map(([k,e])=>`<button data-k="${k}" class="${my===k?"on":""}" aria-pressed="${my===k}" aria-label="${e}${my===k?"（付けています。押すと外します）":""}">${e}</button>`).join("")}</div>`:""}
   <p class="small" style="margin:10px 0 0;white-space:pre-wrap;background:var(--surface);padding:10px 12px;border-radius:12px;max-height:120px;overflow:auto">${esc(text)}</p>
+  ${(()=>{const room=roomNow(roomId);if(!mine||!m||!room||room.type!=="group")return "";const who=seenBy(room,m),not=(room.members||[]).filter(u=>u!==S.me&&!S.disabled[u]&&!who.includes(u));
+   return `<details class="seenwho"><summary>既読 ${who.length}人${not.length?` ・ 未読 ${not.length}人`:""}</summary><div class="list">${who.map(u=>`<div class="li">${avatar(u,"sm")}<b class="grow">${esc(nameOf(u))}</b><span class="small muted">既読</span></div>`).join("")}${not.map(u=>`<div class="li">${avatar(u,"sm")}<b class="grow">${esc(nameOf(u))}</b><span class="small muted">未読</span></div>`).join("")}</div></details>`})()}
   ${rl.length?`<div class="rxwho list">${rl.flatMap(x=>x.who.map(u=>`<div class="li">${avatar(u,"sm")}<b class="grow">${esc(u===S.me?"あなた":nameOf(u))}</b><span style="font-size:22px" aria-label="${x.e}">${x.e}</span></div>`)).join("")}</div>`:""}
   <div class="row" style="margin-top:14px">${voice?"":`<button class="btn ghost grow" id="mcp">コピー</button>`}${mine||S.isAdmin?`<button class="btn danger grow" id="mdl">${mine?"削除する":"削除（運営）"}</button>`:""}</div>`,(sh,close)=>{
   $$(".rxpick button",sh).forEach(b=>b.onclick=()=>{close();reactMsg(roomId,m,b.dataset.k)});
@@ -1813,18 +1832,21 @@ async function openRoom(id,hint){
  const unsub=S.db.collection(`chats/${id}/messages`).orderBy("at","desc").limit(200).onSnapshot(s=>{
   const nm=s.docs.map(d=>({id:d.id,...dataOf(d)})).reverse();const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;const known=new Set(msgs.map(m=>m.id));msgs=nm;draw(known);
   if(first||nearBottom||nm.some(m=>!known.has(m.id)&&m.by===S.me))requestAnimationFrame(()=>box.scrollTo({top:box.scrollHeight,behavior:first?"auto":"smooth"}));first=false;
-  const last=nm[nm.length-1];if(last)markRead("room:"+id,Math.max(Date.now(),last.at||0));scheduleUnread();
+  const last=nm[nm.length-1];if(last)markRead("room:"+id,Math.max(Date.now(),last.at||0));scheduleUnread();markSeen(id,nm);
   if(nm.length&&!lsGet("pp-rx-hint")){lsSet("pp-rx-hint","1");setTimeout(()=>toast("メッセージを長押しでリアクションできます"),900)}
  },e=>{dbErr(e);setH(list,`<div class="empty">メッセージを読み込めませんでした</div>`)});
  const lt=setTimeout(()=>{if(first)setH(list,`<div class="empty">メッセージをまだ読み込めません。通信状況を確認してください</div>`)},10000);
  ov.cleanup.push(()=>{unsub();clearTimeout(lt);if(S.openRoom===id)S.openRoom=null;scheduleUnread()});
+ const onVis=()=>{if(document.visibilityState==="visible")markSeen(id,msgs)};document.addEventListener("visibilitychange",onVis);ov.cleanup.push(()=>document.removeEventListener("visibilitychange",onVis));
+ let seenSig="";const seenLive=()=>{const r=roomNow(id);const sig=JSON.stringify(r&&r.seen||{});if(sig===seenSig)return;seenSig=sig;if(msgs.length)draw(new Set(msgs.map(m=>m.id)))};
+ listeners.add(seenLive);ov.cleanup.push(()=>listeners.delete(seenLive));
  function draw(known){
   if(!msgs.length){setH(list,`<div class="empty">最初のメッセージを送りましょう</div>`);return}
-  let html="",lastDay="",unreadShown=false;
+  let html="",lastDay="",unreadShown=false;const rNow=roomNow(id)||r0,grp=rNow.type==="group";
   msgs.forEach((m,i)=>{const d=ymd(jd(m.at));if(d!==lastDay){html+=`<div class="sep">${d===today()?"今日":fmtMD(d)}</div>`;lastDay=d}
    if(!unreadShown&&readAtOpen&&m.at>readAtOpen&&m.by!==S.me){html+=`<div class="sep unread">ここから未読</div>`;unreadShown=true}
    const mine=m.by===S.me,prev=msgs[i-1],first=!mine&&(!prev||prev.by!==m.by),showWho=first&&r0.type==="group";const anim=known&&known.size&&!known.has(m.id)?"":"animation:none";
-   html+=`<div class="msg ${mine?"mine":""} ${rxList(m).length?"hasrx":""}" data-mid="${m.id}" style="${anim}">${!mine?(!prev||prev.by!==m.by?avatar(m.by,"sm"):'<span style="width:30px;flex:none"></span>'):""}<div>${first?`<div class="who">${showWho?esc(nameOf(m.by)):""}<span class="lvt">${esc(lvTitleOf(m.by))}</span></div>`:""}${m.audio?`<div class="bubble"><div class="vmsg"><button class="vplay" data-vp="${m.id}" aria-label="音声メッセージを再生"><span>${VOICE.id===m.id&&VOICE.playing?I.pause.replace('<svg','<svg width="16" height="16"'):I.play.replace('<svg','<svg width="16" height="16"')}</span></button><span class="vbar"><i style="width:${VOICE.id===m.id?VOICE.pct:0}%"></i></span><span class="vdur">${fmtDur(m.dur)}</span></div></div>`:`<div class="bubble">${esc(m.text)}</div>`}${m.party&&m.party.id?partyInviteCard(m.party):""}${rxChips(m)}</div><span class="meta">${fmtHM(m.at)}</span></div>`});
+   html+=`<div class="msg ${mine?"mine":""} ${rxList(m).length?"hasrx":""}" data-mid="${m.id}" style="${anim}">${!mine?(!prev||prev.by!==m.by?avatar(m.by,"sm"):'<span style="width:30px;flex:none"></span>'):""}<div>${first?`<div class="who">${showWho?esc(nameOf(m.by)):""}<span class="lvt">${esc(lvTitleOf(m.by))}</span></div>`:""}${m.audio?`<div class="bubble"><div class="vmsg"><button class="vplay" data-vp="${m.id}" aria-label="音声メッセージを再生"><span>${VOICE.id===m.id&&VOICE.playing?I.pause.replace('<svg','<svg width="16" height="16"'):I.play.replace('<svg','<svg width="16" height="16"')}</span></button><span class="vbar"><i style="width:${VOICE.id===m.id?VOICE.pct:0}%"></i></span><span class="vdur">${fmtDur(m.dur)}</span></div></div>`:`<div class="bubble">${esc(m.text)}</div>`}${m.party&&m.party.id?partyInviteCard(m.party):""}${rxChips(m)}</div><span class="meta">${mine?(()=>{const n=seenBy(rNow,m).length;return n?`<span class="seen">${grp?`既読 ${n}`:"既読"}</span>`:""})():""}${fmtHM(m.at)}</span></div>`});
   setH(list,html);
  }
  const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px";sb.disabled=!ta.value.trim()};

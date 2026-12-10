@@ -89,9 +89,30 @@ async function login(page,email){
  ok(c1==="😂1* 👏1"&&c2==="😂1 👏1*"&&db.reactions[u1]==="haha"&&db.reactions[u2]==="clap","two people reacting at the same moment: both kept",`${c1} / ${c2} ${JSON.stringify(db.reactions)}`);
  ok(da.text==="Hello everyone"&&da.reactions[u1]==="like"&&da.reactions[u2]===null&&db.text==="Nice to meet you","saved in the database as expected, text untouched",JSON.stringify(da.reactions));
  await p2.screenshot({path:OUT+"/react-2.png"});
+ // ---- 既読 (read receipts) ----
+ const seenTxt=(pg,mid)=>pg.evaluate(mid=>{const e=document.querySelector(`#msgs .msg[data-mid="${mid}"] .seen`);return e?e.textContent.replace(/\u200B/g,""):""},mid);
+ const waitSeen=async(pg,mid,want,ms=8000)=>{const t0=Date.now();let c="";while(Date.now()-t0<ms){c=await seenTxt(pg,mid);if(c===want)return c;await sleep(150)}return c};
+ ok(await waitSeen(p1,"msg_a","既読 1")==="既読 1","my message shows 既読 1 after one person opened the chat",await seenTxt(p1,"msg_a"));
+ ok(await seenTxt(p2,"msg_a")==="","既読 is shown only on my own messages");
+ const rs=await get("chats/room_all");
+ ok(rs.seen&&rs.seen[u1]>0&&rs.seen[u2]>0&&!(u3 in rs.seen)&&rs.members.length===3&&rs.lastText==="Nice to meet you","read times are saved per person in the chat (other fields untouched)",JSON.stringify(Object.keys(rs.seen||{}).length));
+ await menu(p1,"msg_a");const sw=await p1.evaluate(()=>{const d=document.querySelector(".seenwho");if(!d)return "";d.open=true;return d.textContent.replace(/\s|\u200B/g,"")});
+ ok(/既読1人・未読1人/.test(sw)&&/メンバー2既読/.test(sw)&&/メンバー3未読/.test(sw),"the message menu lists who has read it and who has not",sw);
+ await p1.keyboard.press("Escape");await p1.evaluate(()=>{const o=S.overlays.filter(x=>x.sheet&&!x.closed).pop();if(o)o.close()});await sleep(500);
+ await p2.evaluate(()=>{const ta=document.querySelector(".overlay.show #mt");ta.value="Are you coming?";ta.dispatchEvent(new Event("input",{bubbles:true}))});await p2.click(".overlay.show #sendb");
+ await sleep(800);const newId=await p2.evaluate(()=>{const m=[...document.querySelectorAll("#msgs .msg.mine")].pop();return m&&m.dataset.mid});
+ ok(await waitSeen(p2,newId,"既読 1")==="既読 1","a new message is marked 既読 1 live while the other person has the chat open",await seenTxt(p2,newId));
+ const bubbleTxt=await p2.evaluate(id=>document.querySelector(`#msgs .msg[data-mid="${id}"] .bubble`).textContent,newId);
+ ok(!/既読/.test(bubbleTxt),"既読 is outside the message text (copy is unaffected)",bubbleTxt);
+ // a 1-on-1 chat shows just 既読
+ await put("chats/dm_x/messages/msg_e",{by:u2,text:"ok",at:Date.now()-1000});await put("chats/dm_x",{type:"dm",members:[u1,u2],createdAt:now-864e5,lastAt:Date.now()-1000,lastText:"ok",lastBy:u2,createdBy:u1});
+ await p1.evaluate(()=>openRoom("dm_x"));await p1.waitForSelector('#msgs .msg[data-mid="msg_e"]',{timeout:10000});
+ await p2.evaluate(()=>openRoom("dm_x"));await p2.waitForSelector('#msgs .msg[data-mid="msg_d"]',{timeout:10000});
+ ok(await waitSeen(p1,"msg_d","既読")==="既読"&&await waitSeen(p2,"msg_e","既読")==="既読","1-on-1 chat: 既読 (no number) on both sides");
+ await sleep(900); await p2.evaluate(()=>openRoom("room_all"));await p2.waitForSelector('.overlay.show #msgs .msg[data-mid="msg_a"] .rx',{timeout:10000});await sleep(900);
  // dark mode: chips stay readable
  await p2.emulateMedia({colorScheme:"dark"});await p2.waitForTimeout(300);
- const cr=await p2.evaluate(()=>{const b=document.querySelector("#msgs .rx");if(!b)return null;const cs=getComputedStyle(b),n=getComputedStyle(b.querySelector("b"));return {bg:cs.backgroundColor,fg:n.color}});
+ const cr=await p2.evaluate(()=>{const b=document.querySelector(".overlay.show #msgs .rx");if(!b)return null;const cs=getComputedStyle(b),n=getComputedStyle(b.querySelector("b"));return {bg:cs.backgroundColor,fg:n.color}});
  const lum=c=>{const v=c.match(/\d+(\.\d+)?/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
  const ratio=cr?((a,b2)=>(Math.max(a,b2)+.05)/(Math.min(a,b2)+.05))(lum(cr.bg),lum(cr.fg)):0;
  ok(ratio>=4.5,"count on the chip is readable in dark mode",`${ratio.toFixed(2)}:1`);
